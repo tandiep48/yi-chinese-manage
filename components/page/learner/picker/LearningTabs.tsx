@@ -18,8 +18,8 @@ export function LearningTabs() {
   const tabs = [
     { href: "/learner/hsk", label: t("books.tab_hsk") },
     { href: "/learner/books", label: t("books.tab_books") },
-    { href: "/learner/practice", label: t("nav.practice") },
-    { href: "/learner/exam", label: t("nav.exam") },
+    { href: "/learner/practice", label: t("books.tab_practice") },
+    { href: "/learner/exam", label: t("books.tab_exam") },
   ];
 
   // The four routes are distinct prefixes, so a startsWith match also lights the
