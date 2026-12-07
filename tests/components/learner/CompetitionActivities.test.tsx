@@ -201,6 +201,66 @@ describe("TypingActivity in competition mode", () => {
   });
 });
 
+describe("TypingActivity skips the reveal audio on demand", () => {
+  function captureAudio() {
+    const captured: HTMLAudioElement[] = [];
+    const RealAudio = window.Audio;
+    window.Audio = function () {
+      const a = new RealAudio();
+      captured.push(a);
+      return a;
+    } as unknown as typeof Audio;
+    return { captured, restore: () => (window.Audio = RealAudio) };
+  }
+
+  it.each([
+    ["solo", false, "lesson.continue"],
+    ["Learn Together", true, "lesson.next"],
+  ])("%s: the button advances at once, stops the clip, and never advances twice", (_, auto, label) => {
+    const { captured, restore } = captureAudio();
+    const pause = vi.spyOn(window.HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    try {
+      const onAdvance = vi.fn();
+      render(
+        <TypingActivity activity={activity("typing")} onRecord={vi.fn()} onAdvance={onAdvance} autoAdvance={auto} />
+      );
+      typeInto(0, "水");
+      typeInto(1, "火");
+
+      fireEvent.click(screen.getByText(label));
+      expect(onAdvance).toHaveBeenCalledTimes(1);
+      expect(pause).toHaveBeenCalled();
+
+      // Neither the clip ending nor the safety cap advances a second time.
+      act(() => void captured[captured.length - 1].dispatchEvent(new Event("ended")));
+      act(() => void vi.advanceTimersByTime(5000));
+      expect(onAdvance).toHaveBeenCalledTimes(1);
+    } finally {
+      restore();
+      pause.mockRestore();
+    }
+  });
+
+  it("does not advance after unmounting mid-audio", () => {
+    const { captured, restore } = captureAudio();
+    try {
+      const onAdvance = vi.fn();
+      const { unmount } = render(
+        <TypingActivity activity={activity("typing")} onRecord={vi.fn()} onAdvance={onAdvance} />
+      );
+      typeInto(0, "水");
+      typeInto(1, "火");
+      unmount();
+
+      act(() => void captured[captured.length - 1].dispatchEvent(new Event("ended")));
+      act(() => void vi.advanceTimersByTime(5000));
+      expect(onAdvance).not.toHaveBeenCalled();
+    } finally {
+      restore();
+    }
+  });
+});
+
 describe("MatchActivity in competition mode", () => {
   function solvePair(word: string) {
     const left = document.querySelectorAll(".bt-match-col")[0];
