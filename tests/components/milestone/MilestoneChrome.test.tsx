@@ -29,11 +29,11 @@ describe("MilestoneBar", () => {
 
   it("labels every step with its number and title", () => {
     renderBar();
-    expect(screen.getByRole("button", { name: "Step 1 of 6: Vocab Summary" })).toHaveTextContent(
-      "Step 1Vocab Summary"
+    expect(screen.getByRole("button", { name: "Step 1 of 6: View Vocabulary" })).toHaveTextContent(
+      "Step 1View Vocabulary"
     );
-    expect(screen.getByRole("button", { name: "Step 2 of 6: Vocab Learner" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Step 6 of 6: Lesson Trainer" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Step 2 of 6: Learn Vocabulary" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Step 6 of 6: Practice Lesson" })).toBeInTheDocument();
     // Six step tiles plus the previous / next arrows.
     expect(screen.getAllByRole("button")).toHaveLength(8);
   });
