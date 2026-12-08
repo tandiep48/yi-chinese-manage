@@ -89,7 +89,7 @@ export function LessonSidebar({
     // From the grammar/translation pages the passage is the same, so clicking its
     // part must still navigate back to the lesson view (it was silently ignored).
     if (domain === "lesson" && id === passageId) return;
-    router.push(`/learner/lesson?passage_id=${encodeURIComponent(id)}`);
+    router.push(`/learner/lesson?lesson_id=${encodeURIComponent(id)}`);
   };
 
   const navigateToDomain = (target: StudyDomain) => {
@@ -100,7 +100,7 @@ export function LessonSidebar({
     }
     const route =
       target === "grammar" ? "/learner/grammar" : "/learner/translation";
-    router.push(`${route}?passage_id=${encodeURIComponent(passageId)}`);
+    router.push(`${route}?lesson_id=${encodeURIComponent(passageId)}`);
   };
 
   // Master Vocab / Master Lesson: the whole-lesson trainer sequence. In the lesson
@@ -113,7 +113,7 @@ export function LessonSidebar({
       return;
     }
     router.push(
-      `/learner/lesson?passage_id=${encodeURIComponent(passageId)}&master=${engine}`,
+      `/learner/lesson?lesson_id=${encodeURIComponent(passageId)}&master=${engine}`,
     );
   };
 

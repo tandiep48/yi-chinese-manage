@@ -24,7 +24,7 @@ vi.mock("@/lib/api/learner/lessons", () => ({
 const mockStart = vi.mocked(startLessonSession);
 
 const TASK: LessonTask = {
-  passage_id: "H1_2_1",
+  lesson_id: "H1_2_1",
   line_id: 1,
   type: "meaning",
   content: "学习",
@@ -40,14 +40,14 @@ function renderTrainer(opts: Parameters<typeof useLessonTrainer>[0] = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
-  window.history.replaceState({}, "", "/learner/lesson-training?passage_id=H9_9_9");
+  window.history.replaceState({}, "", "/learner/lesson-training?lesson_id=H9_9_9");
   mockStart.mockResolvedValue({ session_id: 42, tasks: [TASK] });
 });
 
 describe("useLessonTrainer — passage ids as props", () => {
   it("starts from the given ids without touching sessionStorage or the URL", async () => {
     const getItem = vi.spyOn(Storage.prototype, "getItem");
-    sessionStorage.setItem("lessonWideLessonTrainer", JSON.stringify({ passage_ids: ["H5_5_5"] }));
+    sessionStorage.setItem("lessonWideLessonTrainer", JSON.stringify({ lesson_ids: ["H5_5_5"] }));
 
     const { result } = renderTrainer({ passageIds: ["H1_2_1"] });
 
@@ -85,7 +85,7 @@ describe("useLessonTrainer — passage ids as props", () => {
   });
 
   it("still resolves from the URL when no ids are passed", async () => {
-    window.history.replaceState({}, "", "/learner/lesson-training?passage_id=H1_2_1");
+    window.history.replaceState({}, "", "/learner/lesson-training?lesson_id=H1_2_1");
     const { result } = renderTrainer();
     await waitFor(() => expect(result.current.screen).toBe("training"));
     expect(mockStart).toHaveBeenCalledWith(["H1_2_1"], "part");
@@ -129,7 +129,7 @@ describe("useLessonTrainer — embedded blocked states", () => {
 
 describe("useLessonTrainer — standalone still redirects", () => {
   it("sends the pinyin placeholder to its guide page", async () => {
-    window.history.replaceState({}, "", "/learner/lesson-training?passage_id=H1_1_1");
+    window.history.replaceState({}, "", "/learner/lesson-training?lesson_id=H1_1_1");
     const { result } = renderTrainer();
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/learner/lesson/basic-pinyin"));
     expect(result.current.blockedKey).toBeNull();
@@ -155,12 +155,12 @@ describe("useLessonTrainer — exit", () => {
   });
 
   it("falls back to router.push when no onExit is given", async () => {
-    window.history.replaceState({}, "", "/learner/lesson-training?passage_id=H1_2_1");
+    window.history.replaceState({}, "", "/learner/lesson-training?lesson_id=H1_2_1");
     const { result } = renderTrainer();
     await waitFor(() => expect(result.current.screen).toBe("training"));
 
     act(() => result.current.goHome());
 
-    expect(push).toHaveBeenCalledWith("/learner/lesson?passage_id=H1_2_1");
+    expect(push).toHaveBeenCalledWith("/learner/lesson?lesson_id=H1_2_1");
   });
 });

@@ -74,10 +74,10 @@ describe("useLearnerHome — writing the URL", () => {
   });
 
   it("keeps unrelated query params", () => {
-    setSearch("tab=review&passage_id=H1_2_1");
+    setSearch("tab=review&lesson_id=H1_2_1");
     const { result } = renderHook(() => useLearnerHome());
     act(() => result.current.requestTab("lesson"));
-    expect(lastUrl()).toContain("passage_id=H1_2_1");
+    expect(lastUrl()).toContain("lesson_id=H1_2_1");
     expect(lastUrl()).toContain("tab=lesson");
   });
 });

@@ -18,7 +18,7 @@ vi.mock("@/components/page/learner/trainer/TrainerShell", () => ({
 
 const TASK: LessonTask = {
   type: "reorder",
-  passage_id: "H2_2_1",
+  lesson_id: "H2_2_1",
   line_id: 1,
   content: "你好",
   correct_answer: "你好",

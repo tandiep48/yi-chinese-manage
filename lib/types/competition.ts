@@ -46,7 +46,7 @@ export interface CompetitionRoom {
   room_code: string;
   host_user_id: number;
   level: number;
-  passage_ids: string[];
+  lesson_ids: string[];
   word_count: number;
   max_users: number;
   section_timeout_minutes: number;
@@ -99,7 +99,7 @@ export interface CompetitionRoomSettings {
   category: CompetitionCategory;
   activity_type: string;
   level: number;
-  passage_ids: string[];
+  lesson_ids: string[];
   max_users: number;
   section_timeout_minutes: number;
 }

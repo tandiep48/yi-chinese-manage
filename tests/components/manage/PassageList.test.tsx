@@ -25,7 +25,7 @@ describe("Passage list", () => {
     ]);
     vi.mocked(listPassages).mockResolvedValue({
       items: [{
-        passage_id: "AML_1_1", hsk_level: null, book_code: "AML", title_en: "AI", title_vn: null,
+        lesson_id: "AML_1_1", hsk_level: null, book_code: "AML", title_en: "AI", title_vn: null,
       }],
       total: 1, page: 1, page_size: 20, total_pages: 1,
     });
@@ -59,7 +59,7 @@ describe("Passage list", () => {
     await user.type(screen.getByLabelText(/^Passage ID/), "H1_9_1");
     await user.click(screen.getAllByRole("button", { name: "Add Passage" })[1]);
 
-    expect(createPassage).toHaveBeenCalledWith({ passage_id: "H1_9_1", hsk_level: undefined });
+    expect(createPassage).toHaveBeenCalledWith({ lesson_id: "H1_9_1", hsk_level: undefined });
     expect(push).toHaveBeenCalledWith("/manage/passage/H1_9_1");
   });
 });

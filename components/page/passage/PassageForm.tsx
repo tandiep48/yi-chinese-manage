@@ -36,7 +36,7 @@ export function PassageForm({ open, onClose, onSubmit }: PassageFormProps) {
     setSaving(true);
     setError("");
     try {
-      await onSubmit({ passage_id: passageId.trim(), hsk_level: hskLevel || undefined });
+      await onSubmit({ lesson_id: passageId.trim(), hsk_level: hskLevel || undefined });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed.");
     } finally {

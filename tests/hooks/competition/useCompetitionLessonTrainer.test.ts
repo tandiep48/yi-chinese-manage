@@ -16,7 +16,7 @@ vi.mock("@/components/i18n/I18nProvider", () => ({
 const TASKS: LessonTask[] = [
   {
     type: "listening",
-    passage_id: "H1_10_1",
+    lesson_id: "H1_10_1",
     line_id: 4,
     content: "你好",
     correct_answer: "hello",
@@ -24,7 +24,7 @@ const TASKS: LessonTask[] = [
   },
   {
     type: "reorder",
-    passage_id: "H1_10_1",
+    lesson_id: "H1_10_1",
     line_id: 5,
     content: "我是学生",
     correct_answer: "我是学生",

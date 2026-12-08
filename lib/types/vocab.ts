@@ -69,7 +69,7 @@ export interface VocabTableResponse {
   total: number;
   total_pages: number;
   // Present only for standard mode with a single selected part; null otherwise.
-  passage_id?: string | null;
+  lesson_id?: string | null;
 }
 
 // Form data shapes (partial — all fields optional except required ones)

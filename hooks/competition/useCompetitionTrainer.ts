@@ -46,9 +46,9 @@ export function useCompetitionTrainer({
 
   // Keyed on a primitive, not the room object: every room_state broadcast (a member
   // joining, the host saving settings) hands back a fresh room with a fresh
-  // passage_ids array, which would otherwise cancel the in-flight word fetch and
+  // lesson_ids array, which would otherwise cancel the in-flight word fetch and
   // rebuild the activities mid-game.
-  const passageKey = (room?.passage_ids ?? []).join(",");
+  const passageKey = (room?.lesson_ids ?? []).join(",");
   const activityType = room?.activity_type;
   const isBook = room?.category === "book";
   const sessionId = session?.id ?? null;
@@ -61,7 +61,7 @@ export function useCompetitionTrainer({
 
     const load = isBook
       ? getSessionBookWords(sessionId as number)
-      : resolveTrainerWords({ passage_ids: passageIds });
+      : resolveTrainerWords({ lesson_ids: passageIds });
 
     load.then((rows) => {
       if (cancelled) return;

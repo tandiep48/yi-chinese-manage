@@ -6,8 +6,8 @@ import type { LessonPassageDetail } from "@/lib/types/lesson";
 
 vi.mock("@/lib/api/learner/vocab");
 
-const HSK: LessonPassageDetail = { passage_id: "H2_2_2", hsk_level: "HSK2", lines: [] };
-const BOOK: LessonPassageDetail = { passage_id: "AML_1_1", hsk_level: null, book_code: "AML", lines: [] };
+const HSK: LessonPassageDetail = { lesson_id: "H2_2_2", hsk_level: "HSK2", lines: [] };
+const BOOK: LessonPassageDetail = { lesson_id: "AML_1_1", hsk_level: null, book_code: "AML", lines: [] };
 
 describe("useSavedWords", () => {
   beforeEach(() => vi.resetAllMocks());

@@ -14,7 +14,7 @@ export interface MilestoneStep {
 }
 
 export interface Milestone {
-  passage_id: string;
+  lesson_id: string;
   total_steps: number;
   // The lowest incomplete step, or total_steps + 1 when the part is finished.
   current_step: number;
@@ -23,7 +23,7 @@ export interface Milestone {
 
 export function getMilestone(passageId: string): Promise<Milestone> {
   return legacyApiFetch<Milestone>(
-    `/api/lesson/milestone?passage_id=${encodeURIComponent(passageId)}`
+    `/api/lesson/milestone?lesson_id=${encodeURIComponent(passageId)}`
   );
 }
 
@@ -34,6 +34,6 @@ export function getMilestone(passageId: string): Promise<Milestone> {
 export function markMilestoneStep(passageId: string, step: number): Promise<Milestone> {
   return legacyApiFetch<Milestone>(`/api/lesson/milestone`, {
     method: "POST",
-    body: JSON.stringify({ passage_id: passageId, step }),
+    body: JSON.stringify({ lesson_id: passageId, step }),
   });
 }

@@ -6,12 +6,12 @@
 // ── Learner dashboard — mirrors the raw (non-enveloped) JSON shapes from
 // Learning/web_app/routes/user/user_routes.py and routes/practice/practice_routes.py.
 export interface DashboardLesson {
-  passage_id: string;
+  lesson_id: string;
   hsk_level: string;
   level: number;
   lesson: number;
   part: number;
-  passage_ids: string[];
+  lesson_ids: string[];
   updated_at: string | null;
 }
 

@@ -17,7 +17,7 @@ interface UseSavedWordsReturn {
 }
 
 export function useSavedWords(passage: LessonPassageDetail | null): UseSavedWordsReturn {
-  const passageId = passage?.passage_id ?? "";
+  const passageId = passage?.lesson_id ?? "";
   const enabled = Boolean(passage?.book_code && passageId);
   const [saved, setSaved] = useState<Set<string>>(new Set());
 

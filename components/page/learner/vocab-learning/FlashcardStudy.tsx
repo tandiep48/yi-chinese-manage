@@ -82,7 +82,7 @@ export function FlashcardStudy({
     }
     router.push(
       passageId
-        ? `/learner/vocab-training-batch?mode=6&passage_id=${encodeURIComponent(passageId)}`
+        ? `/learner/vocab-training-batch?mode=6&lesson_id=${encodeURIComponent(passageId)}`
         : "/learner/vocab-training-batch"
     );
   }

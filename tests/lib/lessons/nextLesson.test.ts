@@ -8,7 +8,7 @@ import { describe, it, expect } from "vitest";
 import { nextLessonFirstPassageId } from "@/lib/lessons/lessons";
 import type { PickerPassage } from "@/lib/types/lesson";
 
-const p = (id: string): PickerPassage => ({ passage_id: id, hsk_level: "HSK2" });
+const p = (id: string): PickerPassage => ({ lesson_id: id, hsk_level: "HSK2" });
 
 // Lesson 2 (parts 1-2), lesson 3 (parts 1-2), lesson 10 (part 1), given out of order.
 const PASSAGES: PickerPassage[] = [

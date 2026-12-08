@@ -34,7 +34,7 @@ export default function PassagePage() {
 
   const handleCreate = async (data: PassageFormData) => {
     await createPassage(data);
-    router.push(`/manage/passage/${data.passage_id}`);
+    router.push(`/manage/passage/${data.lesson_id}`);
   };
 
   return (

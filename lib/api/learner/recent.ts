@@ -11,14 +11,14 @@ export function getRecentLearning(): Promise<RecentLearning | null> {
   return legacyApiFetch<{ recent: RecentLearning | null }>(
     "/api/user/recent-learning"
   )
-    .then((r) => (r.recent?.passage_id ? r.recent : null))
+    .then((r) => (r.recent?.lesson_id ? r.recent : null))
     .catch(() => null);
 }
 
 export function saveRecentLearning(passageId: string): Promise<void> {
   return legacyApiFetch("/api/user/recent-learning", {
     method: "POST",
-    body: JSON.stringify({ passage_id: passageId }),
+    body: JSON.stringify({ lesson_id: passageId }),
   })
     .then(() => undefined)
     // Saving recent progress is best-effort — never block navigation on it.

@@ -10,9 +10,9 @@ vi.mock("@/lib/api/learner/lessons");
 vi.mock("@/lib/api/learner/books");
 
 const HSK2_PASSAGES: PickerPassage[] = [
-  { passage_id: "H2_2_2", hsk_level: "HSK2", title: "Too busy." },
-  { passage_id: "H2_2_1", hsk_level: "HSK2", title: "Lili likes to run." },
-  { passage_id: "H2_3_1", hsk_level: "HSK2", title: "Other lesson." },
+  { lesson_id: "H2_2_2", hsk_level: "HSK2", title: "Too busy." },
+  { lesson_id: "H2_2_1", hsk_level: "HSK2", title: "Lili likes to run." },
+  { lesson_id: "H2_3_1", hsk_level: "HSK2", title: "Other lesson." },
 ];
 
 const HSK2_PROGRESS: PickerProgressSummary = {
@@ -33,8 +33,8 @@ const BOOK: LearnerBookDetail = {
       part_count: 2,
       done_count: 0,
       parts: [
-        { part: 2, passage_id: "AML_1_2" },
-        { part: 1, passage_id: "AML_1_1" },
+        { part: 2, lesson_id: "AML_1_2" },
+        { part: 1, lesson_id: "AML_1_1" },
       ],
     },
   ],

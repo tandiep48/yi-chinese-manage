@@ -28,14 +28,14 @@ vi.mock("@/components/page/passage/PassageVocabManager", () => ({
 
 function line(n: number, content: string, patch: Partial<LessonLine> = {}): LessonLine {
   return {
-    id: n * 10, passage_id: "H1_1_1", line_id: n, speaker: "A", content, pinyin: null,
+    id: n * 10, lesson_id: "H1_1_1", line_id: n, speaker: "A", content, pinyin: null,
     audio_key: `H1_1_1_${n}`, translation_en: null, translation_vi: null,
     tokens: [content], flag: 1, ...patch,
   };
 }
 
 const passage = {
-  passage_id: "H1_1_1", hsk_level: "HSK1", book_code: null, title_en: "Hello", title_vn: null,
+  lesson_id: "H1_1_1", hsk_level: "HSK1", book_code: null, title_en: "Hello", title_vn: null,
 };
 
 async function openEditor() {

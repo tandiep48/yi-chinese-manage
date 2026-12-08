@@ -21,7 +21,7 @@ const AUDIO_TASK: LessonTask = { ...TASK_BASE(), audio_key: "line_1" };
 function TASK_BASE(): LessonTask {
   return {
     type: "typing",
-    passage_id: "H2_2_1",
+    lesson_id: "H2_2_1",
     line_id: 1,
     content: "你好",
     correct_answer: "你好",
@@ -32,7 +32,7 @@ function TASK_BASE(): LessonTask {
 
 const TASK: LessonTask = {
   type: "typing",
-  passage_id: "H2_2_1",
+  lesson_id: "H2_2_1",
   line_id: 1,
   content: "你好",
   correct_answer: "你好",

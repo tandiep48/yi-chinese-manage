@@ -59,7 +59,7 @@ export function getLessonPassageDetail(passageId: string): Promise<LessonPassage
 }
 
 export function getLessonPassageVocab(passageId: string): Promise<LessonVocabRow[]> {
-  return legacyApiFetch<{ passage_id: string; vocab: LessonVocabRow[] }>(
+  return legacyApiFetch<{ lesson_id: string; vocab: LessonVocabRow[] }>(
     `/api/lesson/vocab/${encodeURIComponent(passageId)}`
   ).then((r) => r.vocab);
 }
@@ -83,14 +83,14 @@ export function startLessonSession(
   return legacyApiFetch<LessonSessionResponse>(`/api/lesson/start`, {
     method: "POST",
     body: JSON.stringify(
-      mode === "master" ? { passage_ids: passageIds, mode } : { passage_id: passageIds[0], mode }
+      mode === "master" ? { lesson_ids: passageIds, mode } : { lesson_id: passageIds[0], mode }
     ),
   });
 }
 
 export interface LessonAnswerPayload {
   session_id: number;
-  passage_id: string;
+  lesson_id: string;
   line_id: number;
   type: string;
   user_answer: string;
@@ -120,7 +120,7 @@ export function completeLessonPart(
 ): Promise<void> {
   return legacyApiFetch<unknown>(`/api/lesson/part-complete`, {
     method: "POST",
-    body: JSON.stringify({ passage_id: passageId, total, correct, mode }),
+    body: JSON.stringify({ lesson_id: passageId, total, correct, mode }),
   })
     .then(() => undefined)
     .catch(() => undefined);

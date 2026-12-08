@@ -28,7 +28,7 @@ describe("useRecentLearning", () => {
 
   it("loads the recent passage id for a signed-in user", async () => {
     vi.mocked(useAuth).mockReturnValue(authValue(USER));
-    vi.mocked(recentApi.getRecentLearning).mockResolvedValue({ passage_id: "H2_3_1" });
+    vi.mocked(recentApi.getRecentLearning).mockResolvedValue({ lesson_id: "H2_3_1" });
 
     const { result } = renderHook(() => useRecentLearning());
     await waitFor(() => expect(result.current.loading).toBe(false));

@@ -37,7 +37,7 @@ function renderTrainer(opts: Parameters<typeof useVocabTrainer>[0] = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
-  window.history.replaceState({}, "", "/learner/vocab-training-batch?mode=6&passage_id=H1_1_3");
+  window.history.replaceState({}, "", "/learner/vocab-training-batch?mode=6&lesson_id=H1_1_3");
 });
 
 describe("useVocabTrainer — words as props", () => {

@@ -27,8 +27,8 @@ const LESSON: PickerLessonSummary = {
   lesson: "2",
   title: "Lesson 2",
   parts: [
-    { passage_id: "H2_2_1", hsk_level: "HSK2", title: "Part one" },
-    { passage_id: "H2_2_2", hsk_level: "HSK2", title: "Part two" },
+    { lesson_id: "H2_2_1", hsk_level: "HSK2", title: "Part one" },
+    { lesson_id: "H2_2_2", hsk_level: "HSK2", title: "Part two" },
   ],
   partCount: 2,
   progress: { learnedWords: 3, totalWords: 9, progressPct: 40 },
@@ -66,11 +66,11 @@ describe("PartPickerPage Grammar / Translation links", () => {
 
     expect(grammar.closest("a")).toHaveAttribute(
       "href",
-      "/learner/grammar?passage_id=H2_2_1"
+      "/learner/grammar?lesson_id=H2_2_1"
     );
     expect(translation.closest("a")).toHaveAttribute(
       "href",
-      "/learner/translation?passage_id=H2_2_1"
+      "/learner/translation?lesson_id=H2_2_1"
     );
   });
 

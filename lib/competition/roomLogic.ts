@@ -11,7 +11,7 @@ import type { PickerPassage } from "@/lib/types/lesson";
 // One passage id split into its parts. `lessonKey` scopes a lesson to its HSK level
 // ("H1_2") so lesson numbers never collide across levels.
 export interface PassageInfo {
-  passage_id: string;
+  lesson_id: string;
   hsk: string;
   level: number;
   lesson: string;
@@ -21,7 +21,7 @@ export interface PassageInfo {
 
 // The picker only needs a passage's id — the HSK list endpoint returns richer rows
 // and the book endpoint returns ids alone, so both feed the same cascade.
-export type SourcePassage = Pick<PickerPassage, "passage_id">;
+export type SourcePassage = Pick<PickerPassage, "lesson_id">;
 
 export type PassageByLesson = Record<string, PassageInfo[]>;
 
@@ -74,7 +74,7 @@ export function parsePassageId(passageId: string): PassageInfo {
   const level = Number(String(hsk).replace(/\D/g, "")) || 0;
   const hasStructure = parts.length >= 2;
   return {
-    passage_id: passageId,
+    lesson_id: passageId,
     hsk,
     level,
     lesson: hasStructure ? parts[1] : "Other",
@@ -109,7 +109,7 @@ export function groupPassagesByLesson<K extends string | number>(
   const grouped: PassageByLesson = {};
   sources.forEach((key) => {
     (passagesBySource[key] || []).forEach((passage) => {
-      const info = parsePassageId(passage.passage_id);
+      const info = parsePassageId(passage.lesson_id);
       if (!grouped[info.lessonKey]) grouped[info.lessonKey] = [];
       grouped[info.lessonKey].push(info);
     });
@@ -158,7 +158,7 @@ export function buildPartOptions(
       .sort((a, b) => Number(a.part) - Number(b.part))
       .forEach((passage) => {
         options.push({
-          value: passage.passage_id,
+          value: passage.lesson_id,
           label: `${labels.partPrefix} ${passage.part}`,
           group: showGroups ? groupLabel : null,
         });
@@ -212,7 +212,7 @@ export function collectRoomSettings(form: RoomFormValues) {
     category: form.mode,
     activity_type: form.types.length ? form.types.join(",") : "all",
     level: levels.length ? Math.min(...levels) : 1,
-    passage_ids: form.passageIds,
+    lesson_ids: form.passageIds,
     max_users: form.maxUsers,
     section_timeout_minutes: form.sectionTimeoutMinutes,
   };
@@ -238,7 +238,7 @@ export interface RoomSummary {
 }
 
 export function roomSummary(room: CompetitionRoom): RoomSummary {
-  const passageIds = room.passage_ids || [];
+  const passageIds = room.lesson_ids || [];
   const infos = passageIds.map(parsePassageId);
   const hskLevels = Array.from(new Set(infos.map((i) => i.level).filter(Boolean))).sort(
     (a, b) => a - b
@@ -286,8 +286,8 @@ export function roomSummary(room: CompetitionRoom): RoomSummary {
 
 // The per-task identity a lesson answer is recorded under, matching
 // emitLessonAnswer() in competition.js (and itemKey() in lesson_trainer_core.js).
-export function lessonItemKey(task: { passage_id?: string; line_id?: number | null }) {
-  return `${task.passage_id || ""}:${task.line_id != null ? task.line_id : ""}`;
+export function lessonItemKey(task: { lesson_id?: string; line_id?: number | null }) {
+  return `${task.lesson_id || ""}:${task.line_id != null ? task.line_id : ""}`;
 }
 
 export function isRoomHost(room: CompetitionRoom | null, userId: number | null | undefined) {

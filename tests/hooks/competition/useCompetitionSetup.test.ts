@@ -55,9 +55,9 @@ describe("useCompetitionSetup book mode", () => {
 
   it("builds the lesson cascade from the book's parts, headed by the book code", async () => {
     vi.mocked(competitionApi.getBookPassages).mockResolvedValue([
-      { passage_id: "AML_1_1" },
-      { passage_id: "AML_1_2" },
-      { passage_id: "AML_2_1" },
+      { lesson_id: "AML_1_1" },
+      { lesson_id: "AML_1_2" },
+      { lesson_id: "AML_2_1" },
     ]);
     const { result } = renderHook(() => useCompetitionSetup());
     await act(async () => await result.current.setMode("book"));
@@ -77,7 +77,7 @@ describe("useCompetitionSetup book mode", () => {
 
   it("clears the source picks and the cascade when the mode changes", async () => {
     vi.mocked(competitionApi.getBookPassages).mockResolvedValue([
-      { passage_id: "AML_1_1" },
+      { lesson_id: "AML_1_1" },
     ]);
     const { result } = renderHook(() => useCompetitionSetup());
     await act(async () => await result.current.setMode("book"));

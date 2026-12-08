@@ -11,7 +11,7 @@ import { I18nProvider } from "@/components/i18n/I18nProvider";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
-  useSearchParams: () => new URLSearchParams("passage_id=H2_2_1"),
+  useSearchParams: () => new URLSearchParams("lesson_id=H2_2_1"),
 }));
 
 vi.mock("@/hooks/shared/useTranslation", () => ({
@@ -66,7 +66,7 @@ describe("TranslationPage — next lesson from the last sentence", () => {
       )!
     );
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/learner/lesson?passage_id=H2_3_1"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/learner/lesson?lesson_id=H2_3_1"));
     expect(resolveNext).toHaveBeenCalledWith("H2_2_1");
     expect(saveRecent).toHaveBeenCalledWith("H2_3_1");
   });

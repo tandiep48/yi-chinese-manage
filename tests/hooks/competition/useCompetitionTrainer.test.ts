@@ -35,7 +35,7 @@ function room(over: Partial<CompetitionRoom> = {}): CompetitionRoom {
     room_code: "ABC123",
     host_user_id: 1,
     level: 1,
-    passage_ids: ["H1_10_1"],
+    lesson_ids: ["H1_10_1"],
     word_count: 5,
     max_users: 8,
     section_timeout_minutes: 15,
@@ -62,7 +62,7 @@ describe("useCompetitionTrainer", () => {
 
     expect(result.current.status).toBe("loading");
     await waitFor(() => expect(result.current.status).toBe("playing"));
-    expect(trainerApi.resolveTrainerWords).toHaveBeenCalledWith({ passage_ids: ["H1_10_1"] });
+    expect(trainerApi.resolveTrainerWords).toHaveBeenCalledWith({ lesson_ids: ["H1_10_1"] });
     expect(result.current.activity?.type).toBe("typing");
     expect(result.current.counterText).toBe("vocab_trainer.group_counter");
   });
@@ -118,7 +118,7 @@ describe("useCompetitionTrainer", () => {
     const session = { id: 42 } as CompetitionSession;
     const { result } = renderHook(() =>
       useCompetitionTrainer({
-        room: room({ category: "book", passage_ids: ["GCS_1_2"] }),
+        room: room({ category: "book", lesson_ids: ["GCS_1_2"] }),
         session,
         onAnswer: vi.fn(),
         onFinish: vi.fn(),
@@ -134,7 +134,7 @@ describe("useCompetitionTrainer", () => {
     vi.mocked(competitionApi.getSessionBookWords).mockResolvedValue(WORDS);
     const { result } = renderHook(() =>
       useCompetitionTrainer({
-        room: room({ category: "book", passage_ids: ["GCS_1_2"] }),
+        room: room({ category: "book", lesson_ids: ["GCS_1_2"] }),
         session: null,
         onAnswer: vi.fn(),
         onFinish: vi.fn(),

@@ -11,8 +11,8 @@ import { legacyApiFetch } from "../client";
 // words and/or passage ids; the server unions and de-dupes them.
 export interface TrainerWordsPayload {
   words?: string[];
-  passage_id?: string;
-  passage_ids?: string[];
+  lesson_id?: string;
+  lesson_ids?: string[];
 }
 
 // POST /api/vocab/words -> { words: normalized rows }. Returns [] on any failure

@@ -37,7 +37,7 @@ function LessonPageContent() {
   const { t } = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const passageId = searchParams.get("passage_id") ?? "";
+  const passageId = searchParams.get("lesson_id") ?? "";
 
   // HSK parts open on the vocab (Word Summary) domain in the legacy flow; book
   // parts pass ?view=lesson to land on Lesson Summary, matching learning.js.
@@ -121,7 +121,7 @@ function LessonPageContent() {
           JSON.stringify(types),
         );
         router.push(
-          `/learner/vocab-training-batch?mode=6&passage_id=${encodeURIComponent(passageId)}`,
+          `/learner/vocab-training-batch?mode=6&lesson_id=${encodeURIComponent(passageId)}`,
         );
       } else {
         sessionStorage.setItem(
@@ -129,7 +129,7 @@ function LessonPageContent() {
           JSON.stringify(types),
         );
         router.push(
-          `/learner/lesson-training?passage_id=${encodeURIComponent(passageId)}`,
+          `/learner/lesson-training?lesson_id=${encodeURIComponent(passageId)}`,
         );
       }
     } catch {
@@ -137,8 +137,8 @@ function LessonPageContent() {
       // without a pre-filtered skill set.
       router.push(
         engine === "vocab"
-          ? `/learner/vocab-training-batch?mode=6&passage_id=${encodeURIComponent(passageId)}`
-          : `/learner/lesson-training?passage_id=${encodeURIComponent(passageId)}`,
+          ? `/learner/vocab-training-batch?mode=6&lesson_id=${encodeURIComponent(passageId)}`
+          : `/learner/lesson-training?lesson_id=${encodeURIComponent(passageId)}`,
       );
     }
   }
@@ -178,7 +178,7 @@ function LessonPageContent() {
           error={vocabError}
           onLearn={() =>
             router.push(
-              `/learner/vocab-learning?passage_id=${encodeURIComponent(passageId)}&flow=lesson-part`,
+              `/learner/vocab-learning?lesson_id=${encodeURIComponent(passageId)}&flow=lesson-part`,
             )
           }
           onTrain={() => setTrainEngine("vocab")}
@@ -190,7 +190,7 @@ function LessonPageContent() {
           error={error}
           onLearn={() =>
             router.push(
-              `/learner/lesson-learning?passage_id=${encodeURIComponent(passageId)}`,
+              `/learner/lesson-learning?lesson_id=${encodeURIComponent(passageId)}`,
             )
           }
           onTrain={() => setTrainEngine("lesson")}

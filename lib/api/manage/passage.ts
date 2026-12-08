@@ -94,8 +94,8 @@ export function reorderPassageLines(
 
 export function listPassageVocab(
   passageId: string
-): Promise<{ passage_id: string; items: Vocab[]; total: number }> {
-  return apiFetch<{ passage_id: string; items: Vocab[]; total: number }>(
+): Promise<{ lesson_id: string; items: Vocab[]; total: number }> {
+  return apiFetch<{ lesson_id: string; items: Vocab[]; total: number }>(
     `/api/admin/passage/${passageId}/vocabulary`
   );
 }
@@ -103,7 +103,7 @@ export function listPassageVocab(
 export function addPassageVocab(
   passageId: string,
   cn: string
-): Promise<{ message: string; passage_id: string; cn: string }> {
+): Promise<{ message: string; lesson_id: string; cn: string }> {
   return apiFetch(`/api/admin/passage/${passageId}/vocabulary`, {
     method: "POST",
     body: JSON.stringify({ cn }),

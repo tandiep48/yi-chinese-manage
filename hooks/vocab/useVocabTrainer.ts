@@ -143,20 +143,20 @@ export function useVocabTrainer(opts: VocabTrainerOptions = {}): UseVocabTrainer
       Array.isArray(rawTypes) && rawTypes.length ? (rawTypes as VocabActivityType[]) : undefined;
 
     const selectedWords = peekJson<string[]>(WORDS_KEY);
-    const wide = peekJson<{ passage_ids?: string[] }>(WIDE_KEY);
+    const wide = peekJson<{ lesson_ids?: string[] }>(WIDE_KEY);
     let payload: TrainerWordsPayload | null = null;
     const keysToClear: string[] = [];
     if (Array.isArray(selectedWords) && selectedWords.length) {
       payload = { words: selectedWords.filter(Boolean) };
       keysToClear.push(WORDS_KEY, TYPES_KEY);
-    } else if (Array.isArray(wide?.passage_ids) && wide.passage_ids.length) {
+    } else if (Array.isArray(wide?.lesson_ids) && wide.lesson_ids.length) {
       // Lesson-wide (master) run from the part picker: union all the lesson's parts.
-      payload = { passage_ids: wide.passage_ids };
+      payload = { lesson_ids: wide.lesson_ids };
       keysToClear.push(WIDE_KEY, TYPES_KEY);
-    } else if (params.get("mode") === "6" && params.get("passage_id")) {
-      const pid = params.get("passage_id")!;
+    } else if (params.get("mode") === "6" && params.get("lesson_id")) {
+      const pid = params.get("lesson_id")!;
       setPassageId(pid);
-      payload = { passage_id: pid };
+      payload = { lesson_id: pid };
       keysToClear.push(TYPES_KEY);
     }
 
@@ -266,7 +266,7 @@ export function useVocabTrainer(opts: VocabTrainerOptions = {}): UseVocabTrainer
       return;
     }
     if (passageId) {
-      router.push(`/learner/lesson?passage_id=${encodeURIComponent(passageId)}`);
+      router.push(`/learner/lesson?lesson_id=${encodeURIComponent(passageId)}`);
       return;
     }
     router.push("/learner/vocab");

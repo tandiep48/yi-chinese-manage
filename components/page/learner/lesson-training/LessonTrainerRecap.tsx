@@ -60,7 +60,7 @@ export function LessonTrainerRecap({
               </thead>
               <tbody>
                 {missed.map((m, i) => (
-                  <tr key={`${m.task.passage_id}-${m.task.line_id}-${m.task.type}-${i}`}>
+                  <tr key={`${m.task.lesson_id}-${m.task.line_id}-${m.task.type}-${i}`}>
                     <td>{m.task.type}</td>
                     <td>{m.task.content || t("lesson.audio_fallback")}</td>
                     <td className="recap-your-answer">{m.userAnswer}</td>

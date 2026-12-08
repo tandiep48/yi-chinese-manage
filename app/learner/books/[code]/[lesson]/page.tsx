@@ -56,8 +56,8 @@ export default function BookPartsPage({
             <div className="part-list">
               {parts.map((part) => (
                 <Link
-                  key={part.passage_id}
-                  href={lessonHrefForPassage(part.passage_id, "lesson")}
+                  key={part.lesson_id}
+                  href={lessonHrefForPassage(part.lesson_id, "lesson")}
                   className="part-list-item"
                 >
                   <div className="part-list-title">

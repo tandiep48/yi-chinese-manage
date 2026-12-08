@@ -114,7 +114,7 @@ function milestone(done: number[]): Milestone {
   }));
   const incomplete = steps.filter((s) => !s.completed).map((s) => s.step);
   return {
-    passage_id: PASSAGE,
+    lesson_id: PASSAGE,
     total_steps: 6,
     current_step: incomplete.length ? incomplete[0] : 7,
     steps,
@@ -142,7 +142,7 @@ beforeEach(() => {
   mockOverview.mockReturnValue({
     loading: false,
     error: null,
-    passage: { passage_id: PASSAGE, hsk_level: "HSK1", lines: [] } as never,
+    passage: { lesson_id: PASSAGE, hsk_level: "HSK1", lines: [] } as never,
     vocab: [],
     vocabError: null,
   });
@@ -231,7 +231,7 @@ describe("MilestoneRunner — graded steps", () => {
 
   it("resolves the trainer words through the same endpoint the standalone route uses", async () => {
     renderRunner({ initialStep: 3 });
-    await waitFor(() => expect(mockResolve).toHaveBeenCalledWith({ passage_id: PASSAGE }));
+    await waitFor(() => expect(mockResolve).toHaveBeenCalledWith({ lesson_id: PASSAGE }));
   });
 
   it("says so when the part has no vocabulary to train", async () => {
@@ -426,7 +426,7 @@ describe("MilestoneRunner — auto-advance across parts", () => {
     }));
     const incomplete = steps.filter((s) => !s.completed).map((s) => s.step);
     return {
-      passage_id: passageId,
+      lesson_id: passageId,
       total_steps: 6,
       current_step: incomplete.length ? incomplete[0] : 7,
       steps,

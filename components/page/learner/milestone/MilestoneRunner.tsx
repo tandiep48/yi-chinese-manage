@@ -185,7 +185,7 @@ function MilestonePart({
   useEffect(() => {
     if (step !== VOCAB_TRAINER_STEP || trainerWords || !passageId) return;
     let cancelled = false;
-    resolveTrainerWords({ passage_id: passageId }).then((rows) => {
+    resolveTrainerWords({ lesson_id: passageId }).then((rows) => {
       if (!cancelled) setTrainerWords(rows);
     });
     return () => {

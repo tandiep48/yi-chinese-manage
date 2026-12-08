@@ -20,7 +20,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 vi.mock("@/hooks/lesson/useCurrentLesson", () => ({
-  useCurrentLesson: () => ({ loading: false, lesson: { passage_id: "H1_3_1" } }),
+  useCurrentLesson: () => ({ loading: false, lesson: { lesson_id: "H1_3_1" } }),
 }));
 
 // Expose the milestone seam: a button fires onStepChange(step), another reports the

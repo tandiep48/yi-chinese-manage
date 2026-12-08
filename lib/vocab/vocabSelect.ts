@@ -51,9 +51,9 @@ export function wordKey(row: VocabRow): string {
 export function groupPassagesByLesson(passages: PickerPassage[]): Record<string, PassageMeta[]> {
   const grouped: Record<string, PassageMeta[]> = {};
   passages.forEach((passage) => {
-    const parts = String(passage.passage_id || "").split("_");
+    const parts = String(passage.lesson_id || "").split("_");
     const lesson = parts.length >= 2 ? parts[1] : "Other";
-    const part = parts.length >= 3 ? parts[2] : passage.passage_id;
+    const part = parts.length >= 3 ? parts[2] : passage.lesson_id;
     (grouped[lesson] ||= []).push({ ...passage, lesson, part });
   });
   return grouped;
@@ -86,7 +86,7 @@ export function buildPartOptions(
       .sort((a, b) => Number(a.part) - Number(b.part))
       .forEach((passage) => {
         options.push({
-          value: passage.passage_id,
+          value: passage.lesson_id,
           label: partLabel(passage.part),
           group: showGroups ? groupLabel : null,
         });
