@@ -10,7 +10,7 @@ const BOOK: LearnerBookDetail = {
   book_code: "AML",
   book_name: "A Month in Life",
   lessons: [
-    { lesson: 1, title: "Arrival", part_count: 3, done_count: 1, parts: [{ part: 1, passage_id: "AML_1_1", completed: true }] },
+    { lesson: 1, title: "Arrival", part_count: 3, done_count: 1, parts: [{ part: 1, lesson_id: "AML_1_1", completed: true }] },
   ],
 };
 

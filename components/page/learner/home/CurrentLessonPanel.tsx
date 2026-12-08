@@ -22,7 +22,7 @@ export function CurrentLessonPanel() {
   const { t } = useT();
   const { loading, lesson } = useCurrentLesson();
   // Called unconditionally (hooks rule); an empty id is a no-op inside the hook.
-  const milestone = useLessonMilestone(lesson?.passage_id ?? "");
+  const milestone = useLessonMilestone(lesson?.lesson_id ?? "");
 
   if (loading) {
     return (
@@ -35,7 +35,7 @@ export function CurrentLessonPanel() {
     );
   }
 
-  if (!lesson?.passage_id) {
+  if (!lesson?.lesson_id) {
     return (
       <aside className="learner-home-aside">
         <h2 className="learner-home-aside-kicker">{t("home.current_lesson")}</h2>

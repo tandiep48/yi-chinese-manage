@@ -5,7 +5,7 @@ import { I18nProvider } from "@/components/i18n/I18nProvider";
 import type { LessonPassageDetail } from "@/lib/types/lesson";
 
 const PASSAGE: LessonPassageDetail = {
-  passage_id: "H2_2_2",
+  lesson_id: "H2_2_2",
   hsk_level: "HSK2",
   lines: [
     {

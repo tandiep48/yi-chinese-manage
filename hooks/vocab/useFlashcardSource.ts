@@ -42,7 +42,7 @@ function toLessonVocabRow(row: RawWord): LessonVocabRow {
 export function useFlashcardSource() {
   const searchParams = useSearchParams();
   const source = searchParams.get("source");
-  const passageId = searchParams.get("passage_id") || "";
+  const passageId = searchParams.get("lesson_id") || "";
 
   const [words, setWords] = useState<LessonVocabRow[]>([]);
   const [loading, setLoading] = useState(true);

@@ -43,7 +43,7 @@ export function MasterTrainerStage({ engine, passageIds, onDone }: MasterTrainer
   useEffect(() => {
     if (engine !== "vocab") return;
     let cancelled = false;
-    resolveTrainerWords({ passage_ids: passageIds }).then((rows) => {
+    resolveTrainerWords({ lesson_ids: passageIds }).then((rows) => {
       if (!cancelled) setWords(rows);
     });
     return () => {

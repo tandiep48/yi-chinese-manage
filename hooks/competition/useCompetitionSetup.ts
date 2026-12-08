@@ -69,7 +69,7 @@ export function useCompetitionSetup(initialMode: CompetitionCategory = "vocab") 
       setTypes(parseTypeValues(room.activity_type, roomMode));
       setMaxUsers(room.max_users || DEFAULT_MAX_USERS);
       setTimeoutMinutes(room.section_timeout_minutes || DEFAULT_TIMEOUT);
-      await prefillSources(roomMode === "book", room.passage_ids || []);
+      await prefillSources(roomMode === "book", room.lesson_ids || []);
     },
     [prefillSources]
   );

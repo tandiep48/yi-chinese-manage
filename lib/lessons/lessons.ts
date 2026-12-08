@@ -91,7 +91,7 @@ export function getPartNumber(passageId: string): number {
 }
 
 export function sortPartsByNumber(passages: PickerPassage[]): PickerPassage[] {
-  return [...passages].sort((a, b) => getPartNumber(a.passage_id) - getPartNumber(b.passage_id));
+  return [...passages].sort((a, b) => getPartNumber(a.lesson_id) - getPartNumber(b.lesson_id));
 }
 
 export function sortLessonNums(lessonNums: string[]): string[] {
@@ -119,7 +119,7 @@ export function filterLessonsByQuery<T extends { lesson: string; title?: string 
 
 // Lesson title = the part-1 passage's title, falling back to any part with one.
 export function lessonTitle(passages: PickerPassage[]): string | undefined {
-  const part1 = passages.find((p) => p.passage_id.split('_')[2] === '1');
+  const part1 = passages.find((p) => p.lesson_id.split('_')[2] === '1');
   if (part1?.title) return part1.title;
   return passages.find((p) => p.title)?.title ?? undefined;
 }
@@ -142,7 +142,7 @@ export function nextLessonFirstPassageId(
   const idx = lessonNums.indexOf(currentLesson);
   if (idx < 0 || idx + 1 >= lessonNums.length) return null;
   const nextParts = sortPartsByNumber(grouped[lessonNums[idx + 1]] ?? []);
-  return nextParts[0]?.passage_id ?? null;
+  return nextParts[0]?.lesson_id ?? null;
 }
 
 // Group a level's passages by lesson number, applying the same HSK1 lesson-1
@@ -154,16 +154,16 @@ export function groupPassagesByLesson(
   let list = passages;
 
   if (levelKey.toUpperCase() === 'HSK1') {
-    list = list.filter((p) => !p.passage_id.startsWith('H1_1_'));
-    list = [...list, { passage_id: PINYIN_PASSAGE_ID, hsk_level: 'HSK1' }];
-    if (!list.some((p) => p.passage_id === NUMBER_PART_ID)) {
-      list = [...list, { passage_id: NUMBER_PART_ID, hsk_level: 'HSK1', title: 'Number' }];
+    list = list.filter((p) => !p.lesson_id.startsWith('H1_1_'));
+    list = [...list, { lesson_id: PINYIN_PASSAGE_ID, hsk_level: 'HSK1' }];
+    if (!list.some((p) => p.lesson_id === NUMBER_PART_ID)) {
+      list = [...list, { lesson_id: NUMBER_PART_ID, hsk_level: 'HSK1', title: 'Number' }];
     }
   }
 
   const grouped: Record<string, PickerPassage[]> = {};
   for (const p of list) {
-    const idParts = p.passage_id.split('_');
+    const idParts = p.lesson_id.split('_');
     const lessonNum = idParts.length >= 2 ? idParts[1] : 'Other';
     (grouped[lessonNum] ??= []).push(p);
   }

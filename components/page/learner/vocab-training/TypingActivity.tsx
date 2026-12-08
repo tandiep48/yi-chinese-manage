@@ -12,6 +12,8 @@
 //   - autoAdvance (Learn Together): no Check button — each word locks in and scores
 //     as soon as it is typed correctly, the group advances once every word is done,
 //     and a Skip button reveals whatever is left (scored wrong) before Next.
+// Either way a finished group auto-advances after the last word's reveal audio, but
+// its Continue / Next button is live at once: clicking it stops the clip and moves on.
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -64,14 +66,37 @@ export function TypingActivity({
   const completedAtRef = useRef<(number | null)[]>(words.map(() => null));
   const inputRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  // Pending auto-advance timer (solo all-correct), cleared on unmount.
+  // Pending auto-advance: its timer, and the reveal audio's "ended" listener.
   const advanceTimerRef = useRef<number | null>(null);
-  useEffect(
-    () => () => {
-      if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current);
-    },
-    []
-  );
+  const endedListenerRef = useRef<(() => void) | null>(null);
+  // Set once the group has moved on, so the auto-advance and a Continue / Next click
+  // can never both fire (that skipped the following group).
+  const advancedRef = useRef(false);
+
+  function cancelPendingAdvance() {
+    if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current);
+    advanceTimerRef.current = null;
+    if (endedListenerRef.current) audioRef.current?.removeEventListener("ended", endedListenerRef.current);
+    endedListenerRef.current = null;
+  }
+
+  // Tear down on unmount: no late advance, and the clip stops with the group.
+  useEffect(() => {
+    advancedRef.current = false;
+    return () => {
+      advancedRef.current = true;
+      cancelPendingAdvance();
+      audioRef.current?.pause();
+    };
+  }, []);
+
+  function advanceOnce() {
+    if (advancedRef.current) return;
+    advancedRef.current = true;
+    cancelPendingAdvance();
+    audioRef.current?.pause();
+    onAdvance();
+  }
 
   // Once the group finishes — solo all-correct, or Learn Together all-locked — wait
   // for the last word's reveal audio to end before moving on; the fixed pause used to
@@ -80,17 +105,12 @@ export function TypingActivity({
   function advanceWhenAudioDone(hasAudio: boolean) {
     const audio = audioRef.current;
     if (!hasAudio || !audio) {
-      advanceTimerRef.current = window.setTimeout(onAdvance, AUTO_ADVANCE_DELAY_MS);
+      advanceTimerRef.current = window.setTimeout(advanceOnce, AUTO_ADVANCE_DELAY_MS);
       return;
     }
-    const done = () => {
-      audio.removeEventListener("ended", done);
-      if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current);
-      advanceTimerRef.current = null;
-      onAdvance();
-    };
-    audio.addEventListener("ended", done);
-    advanceTimerRef.current = window.setTimeout(done, AUDIO_ADVANCE_MAX_MS);
+    endedListenerRef.current = advanceOnce;
+    audio.addEventListener("ended", advanceOnce);
+    advanceTimerRef.current = window.setTimeout(advanceOnce, AUDIO_ADVANCE_MAX_MS);
   }
 
   // Grow a field to fit its content so an unusually long answer wraps onto new
@@ -216,8 +236,12 @@ export function TypingActivity({
     setLocked(words.map(() => true));
   }
 
+  // Learn Together: once every word is locked (solved or revealed) the group is done
+  // and Skip becomes Next.
+  const groupDone = revealed || locked.every(Boolean);
+
   const primaryLabel = autoAdvance
-    ? revealed
+    ? groupDone
       ? t("lesson.next")
       : t("vocab_trainer.skip")
     : checked
@@ -226,11 +250,11 @@ export function TypingActivity({
 
   const onPrimary = () => {
     if (autoAdvance) {
-      if (revealed) onAdvance();
+      if (groupDone) advanceOnce();
       else revealUnsolved();
       return;
     }
-    if (checked) onAdvance();
+    if (checked) advanceOnce();
     else scoreGroup();
   };
 

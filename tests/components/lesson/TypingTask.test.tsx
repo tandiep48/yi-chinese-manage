@@ -21,7 +21,7 @@ const AUDIO_TASK: LessonTask = { ...TASK_BASE(), audio_key: "line_1" };
 function TASK_BASE(): LessonTask {
   return {
     type: "typing",
-    passage_id: "H2_2_1",
+    lesson_id: "H2_2_1",
     line_id: 1,
     content: "你好",
     correct_answer: "你好",
@@ -32,7 +32,7 @@ function TASK_BASE(): LessonTask {
 
 const TASK: LessonTask = {
   type: "typing",
-  passage_id: "H2_2_1",
+  lesson_id: "H2_2_1",
   line_id: 1,
   content: "你好",
   correct_answer: "你好",
@@ -68,40 +68,51 @@ describe("TypingTask skip reveal", () => {
   });
 });
 
-describe("TypingTask audio gate", () => {
+describe("TypingTask answer audio", () => {
   function typeCorrect() {
     fireEvent.change(document.querySelector("textarea") as HTMLTextAreaElement, {
       target: { value: "你好" },
     });
   }
 
-  it("keeps Next disabled until the answer audio has ended", () => {
+  function playedAudio(): HTMLAudioElement {
+    return vi.mocked(window.HTMLMediaElement.prototype.play).mock.contexts[0] as HTMLAudioElement;
+  }
+
+  it("offers Next at once, and clicking it stops the audio and advances once", () => {
+    const pause = vi.spyOn(window.HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
     const onAdvance = vi.fn();
     render(<TypingTask task={AUDIO_TASK} onResolved={vi.fn()} onAdvance={onAdvance} />);
     typeCorrect();
 
+    const audio = playedAudio();
     const next = screen.getByText("lesson.next") as HTMLButtonElement;
-    expect(next).toBeDisabled();
+    expect(next).not.toBeDisabled();
     fireEvent.click(next);
-    expect(onAdvance).not.toHaveBeenCalled();
+    expect(onAdvance).toHaveBeenCalledTimes(1);
+    expect(pause).toHaveBeenCalled();
 
-    const audio = vi.mocked(window.HTMLMediaElement.prototype.play).mock.contexts[0] as HTMLAudioElement;
+    // The clip's end handler is detached, so it cannot advance a second time.
+    expect(audio.onended).toBeNull();
+    pause.mockRestore();
+  });
+
+  it("still auto-advances when the audio ends without a click", async () => {
+    const onAdvance = vi.fn();
+    render(<TypingTask task={AUDIO_TASK} onResolved={vi.fn()} onAdvance={onAdvance} />);
+    typeCorrect();
+
     act(() => {
-      audio.onended?.(new Event("ended"));
+      playedAudio().onended?.(new Event("ended"));
     });
-    expect(screen.getByText("lesson.next")).not.toBeDisabled();
+    await waitFor(() => expect(onAdvance).toHaveBeenCalledTimes(1));
   });
 
-  it("unlocks Next when the audio fails to play", async () => {
+  it("auto-advances when the audio fails to play", async () => {
     window.HTMLMediaElement.prototype.play = vi.fn().mockRejectedValue(new Error("blocked"));
-    render(<TypingTask task={AUDIO_TASK} onResolved={vi.fn()} onAdvance={vi.fn()} />);
+    const onAdvance = vi.fn();
+    render(<TypingTask task={AUDIO_TASK} onResolved={vi.fn()} onAdvance={onAdvance} />);
     typeCorrect();
-    await waitFor(() => expect(screen.getByText("lesson.next")).not.toBeDisabled());
-  });
-
-  it("does not lock Next when there is no audio to wait for", () => {
-    render(<TypingTask task={TASK} onResolved={vi.fn()} onAdvance={vi.fn()} />);
-    typeCorrect();
-    expect(screen.getByText("lesson.next")).not.toBeDisabled();
+    await waitFor(() => expect(onAdvance).toHaveBeenCalledTimes(1));
   });
 });

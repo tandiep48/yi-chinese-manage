@@ -119,11 +119,11 @@ async function loadHskParts(passageId: string, lessonNum: string): Promise<Loade
 
   return {
     parts: lessonParts.map((p) => ({
-      passageId: p.passage_id,
-      partNum: isNumberPart(p.passage_id) ? "" : partNumberOf(p.passage_id),
-      isNumber: isNumberPart(p.passage_id),
+      passageId: p.lesson_id,
+      partNum: isNumberPart(p.lesson_id) ? "" : partNumberOf(p.lesson_id),
+      isNumber: isNumberPart(p.lesson_id),
       title: p.title,
-      progress: partsProgress[p.passage_id] ? toProgress(partsProgress[p.passage_id]) : null,
+      progress: partsProgress[p.lesson_id] ? toProgress(partsProgress[p.lesson_id]) : null,
     })),
     lessonProgress: lessonEntry ? toProgress(lessonEntry) : null,
   };
@@ -138,7 +138,7 @@ async function loadBookParts(bookCode: string, lessonNum: string): Promise<Loade
 
   return {
     parts: parts.map((p) => ({
-      passageId: p.passage_id,
+      passageId: p.lesson_id,
       partNum: String(p.part),
       isNumber: false,
       title: null,

@@ -120,13 +120,13 @@ describe("LessonSidebar", () => {
 
     // Translation is a direct button now — one click navigates.
     fireEvent.click(screen.getByText("Translation"));
-    expect(push).toHaveBeenCalledWith("/learner/translation?passage_id=H2_2_2");
+    expect(push).toHaveBeenCalledWith("/learner/translation?lesson_id=H2_2_2");
   });
 
   it("navigates to the grammar page in one click from the lesson domain", () => {
     renderSidebar(true, "H2_2_2", "lesson");
     fireEvent.click(screen.getByText("Grammar"));
-    expect(push).toHaveBeenCalledWith("/learner/grammar?passage_id=H2_2_2");
+    expect(push).toHaveBeenCalledWith("/learner/grammar?lesson_id=H2_2_2");
   });
 
   it("renders a single Exam entry", () => {
@@ -172,7 +172,7 @@ describe("LessonSidebar", () => {
     fireEvent.click(screen.getByText("Exam"));
     fireEvent.click(screen.getByText("Vocab Trainer"));
     expect(push).toHaveBeenCalledWith(
-      "/learner/lesson?passage_id=H2_2_2&master=vocab",
+      "/learner/lesson?lesson_id=H2_2_2&master=vocab",
     );
   });
 
@@ -198,7 +198,7 @@ describe("LessonSidebar", () => {
   it("navigates to a part when clicked, but not the current part", () => {
     renderSidebar();
     fireEvent.click(screen.getByText("Lili likes to run."));
-    expect(push).toHaveBeenCalledWith("/learner/lesson?passage_id=H2_2_1");
+    expect(push).toHaveBeenCalledWith("/learner/lesson?lesson_id=H2_2_1");
 
     push.mockClear();
     fireEvent.click(screen.getByText("Too busy."));

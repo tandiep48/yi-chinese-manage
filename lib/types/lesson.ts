@@ -5,7 +5,7 @@
 
 export interface LessonLine {
   id: number;
-  passage_id: string;
+  lesson_id: string;
   line_id: number | null;
   speaker: string | null;
   content: string | null;
@@ -18,7 +18,7 @@ export interface LessonLine {
 }
 
 export interface LessonPassage {
-  passage_id: string;
+  lesson_id: string;
   hsk_level: string | null;
   book_code: string | null;
   title_en: string | null;
@@ -29,7 +29,7 @@ export interface LessonPassage {
 // ── Lesson picker (HSK level → lesson → part) — mirrors the raw JSON shapes
 // from Learning/web_app/routes/lesson/lesson_routes.py.
 export interface PickerPassage {
-  passage_id: string;
+  lesson_id: string;
   hsk_level: string;
   line_count?: number;
   title?: string | null;
@@ -51,7 +51,7 @@ export interface PickerProgressSummary {
 // ── Recent learning (the "Continue where you left off" panel) — mirrors
 // GET/POST /api/user/recent-learning.
 export interface RecentLearning {
-  passage_id: string;
+  lesson_id: string;
 }
 
 // ── Lesson overview (passage content + linked vocab for one part) — mirrors
@@ -72,7 +72,7 @@ export interface LessonPassageLine {
 }
 
 export interface LessonPassageDetail {
-  passage_id: string;
+  lesson_id: string;
   hsk_level: string | null;
   book_code?: string | null;
   lines: LessonPassageLine[];
@@ -87,7 +87,7 @@ export type LessonTaskType = "listening" | "meaning" | "typing" | "reorder";
 
 export interface LessonTask {
   type: LessonTaskType;
-  passage_id: string;
+  lesson_id: string;
   line_id: number;
   content: string; // the Chinese sentence (shown, typed, or revealed)
   correct_answer: string;
@@ -142,7 +142,7 @@ export type LineFormData = {
 };
 
 export type PassageFormData = {
-  passage_id: string;
+  lesson_id: string;
   hsk_level?: string;
 };
 

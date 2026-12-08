@@ -29,11 +29,11 @@ describe("MilestoneBar", () => {
 
   it("labels every step with its number and title", () => {
     renderBar();
-    expect(screen.getByRole("button", { name: "Step 1 of 6: Vocab Summary" })).toHaveTextContent(
-      "Step 1Vocab Summary"
+    expect(screen.getByRole("button", { name: "Step 1 of 6: View Vocabulary" })).toHaveTextContent(
+      "Step 1View Vocabulary"
     );
-    expect(screen.getByRole("button", { name: "Step 2 of 6: Vocab Learner" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Step 6 of 6: Lesson Trainer" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Step 2 of 6: Learn Vocabulary" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Step 6 of 6: Practice Lesson" })).toBeInTheDocument();
     // Six step tiles plus the previous / next arrows.
     expect(screen.getAllByRole("button")).toHaveLength(8);
   });
@@ -95,6 +95,45 @@ describe("MilestoneBar", () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ left: 455, behavior: "smooth" });
 
     rect.mockRestore();
+    Reflect.deleteProperty(Element.prototype, "scrollTo");
+  });
+
+  it("re-centres the current step instantly whenever the strip is resized", () => {
+    // The strip's width settles after first paint (styles load, the outline docks),
+    // so centring only on step changes left the current step off-screen on load.
+    let onResize: (() => void) | null = null;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(cb: () => void) {
+          onResize = cb;
+        }
+        observe() {}
+        disconnect = disconnect;
+      }
+    );
+    let stripWidth = 1000;
+    const rect = vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: Element) {
+        if (this.classList.contains("milestone-segments")) return new DOMRect(50, 0, stripWidth, 56);
+        const tiles = Array.from(document.querySelectorAll(".milestone-segment"));
+        return new DOMRect(50 + tiles.indexOf(this) * 160, 0, 150, 56);
+      });
+    const scrollTo = vi.fn();
+    Element.prototype.scrollTo = scrollTo;
+
+    const { unmount } = renderBar(5);
+    // The strip narrows (e.g. the phone layout applies): tile 5 starts 640px in.
+    stripWidth = 200;
+    onResize!();
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 615, behavior: "auto" });
+
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+    rect.mockRestore();
+    vi.unstubAllGlobals();
     Reflect.deleteProperty(Element.prototype, "scrollTo");
   });
 

@@ -55,13 +55,13 @@ export function PassageTable({
               </tr>
             ) : (
               items.map((p) => (
-                <tr key={p.passage_id} className="hover:bg-slate-50 transition-colors">
+                <tr key={p.lesson_id} className="hover:bg-slate-50 transition-colors">
                   <td className={`${td} font-mono font-medium`}>
                     <Link
-                      href={`/manage/passage/${p.passage_id}`}
+                      href={`/manage/passage/${p.lesson_id}`}
                       className="text-slate-800 hover:text-indigo-600"
                     >
-                      {p.passage_id}
+                      {p.lesson_id}
                     </Link>
                   </td>
                   <td className={td}>
@@ -76,8 +76,8 @@ export function PassageTable({
                   </td>
                   <td className={`${td} text-right`}>
                     <Link
-                      href={`/manage/passage/${p.passage_id}`}
-                      aria-label={`Edit ${p.passage_id}`}
+                      href={`/manage/passage/${p.lesson_id}`}
+                      aria-label={`Edit ${p.lesson_id}`}
                       className="text-sm font-semibold text-indigo-600 hover:text-indigo-700"
                     >
                       Edit

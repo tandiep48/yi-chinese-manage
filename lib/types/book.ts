@@ -22,7 +22,7 @@ export interface LearnerBookSummary {
 
 export interface LearnerBookPart {
   part: string | number;
-  passage_id: string;
+  lesson_id: string;
   completed?: boolean;
 }
 

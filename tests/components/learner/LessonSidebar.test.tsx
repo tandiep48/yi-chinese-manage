@@ -36,7 +36,7 @@ describe("LessonSidebar part navigation", () => {
     // On the grammar page the Parts accordion starts collapsed — expand it first.
     fireEvent.click(screen.getByText("sidebar.lesson_parts"));
     fireEvent.click(screen.getByText("picker.part_prefix 1"));
-    expect(push).toHaveBeenCalledWith("/learner/lesson?passage_id=H1_1_1");
+    expect(push).toHaveBeenCalledWith("/learner/lesson?lesson_id=H1_1_1");
   });
 
   it("does not navigate when the already-active part is clicked on the lesson page", () => {
@@ -49,7 +49,7 @@ describe("LessonSidebar part navigation", () => {
   it("navigates to a different part on the lesson page", () => {
     render(<LessonSidebar passageId="H1_1_1" domain="lesson" open onOpenChange={() => {}} />);
     fireEvent.click(screen.getByText("picker.part_prefix 2"));
-    expect(push).toHaveBeenCalledWith("/learner/lesson?passage_id=H1_1_2");
+    expect(push).toHaveBeenCalledWith("/learner/lesson?lesson_id=H1_1_2");
   });
 
   it("switches the part in place via onSelectPart instead of navigating", () => {

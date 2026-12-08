@@ -19,15 +19,15 @@ import type { PickerPassage } from "@/lib/types/lesson";
 
 const LABELS = { lessonPrefix: "Lesson", partPrefix: "Part", other: "Other" };
 
-function passage(passage_id: string, hsk_level = "HSK1"): PickerPassage {
-  return { passage_id, hsk_level };
+function passage(lesson_id: string, hsk_level = "HSK1"): PickerPassage {
+  return { lesson_id, hsk_level };
 }
 
 describe("parsePassageId", () => {
   // Real ids use the "H1_" prefix, not "HSK1_".
   it("splits a real passage id", () => {
     expect(parsePassageId("H1_10_2")).toEqual({
-      passage_id: "H1_10_2",
+      lesson_id: "H1_10_2",
       hsk: "H1",
       level: 1,
       lesson: "10",
@@ -172,7 +172,7 @@ describe("collectRoomSettings", () => {
       category: "vocab",
       activity_type: "typing",
       level: 1,
-      passage_ids: ["H2_1_1", "H1_3_2"],
+      lesson_ids: ["H2_1_1", "H1_3_2"],
       max_users: 8,
       section_timeout_minutes: 15,
     });
@@ -197,7 +197,7 @@ describe("roomSummary", () => {
     room_code: "ABC123",
     host_user_id: 7,
     level: 1,
-    passage_ids: ["H1_1_1", "H1_1_2", "H2_3_1"],
+    lesson_ids: ["H1_1_1", "H1_1_2", "H2_3_1"],
     word_count: 12,
     max_users: 8,
     section_timeout_minutes: 15,
@@ -233,7 +233,7 @@ describe("roomSummary", () => {
   });
 
   it("falls back to the room's own level when the ids carry none", () => {
-    expect(roomSummary({ ...room, passage_ids: [], level: 4 }).sourceLabel).toBe("HSK 4");
+    expect(roomSummary({ ...room, lesson_ids: [], level: 4 }).sourceLabel).toBe("HSK 4");
   });
 
   it("counts tasks for a lesson room", () => {
@@ -250,7 +250,7 @@ describe("roomSummary", () => {
       roomSummary({
         ...room,
         category: "book",
-        passage_ids: ["GCS_1_1", "GCS_1_2", "AML_2_1"],
+        lesson_ids: ["GCS_1_1", "GCS_1_2", "AML_2_1"],
       })
     ).toMatchObject({
       sourceLabel: "GCS, AML",
@@ -262,18 +262,18 @@ describe("roomSummary", () => {
   });
 
   it("leaves a book room's source label empty when it has no parts", () => {
-    expect(roomSummary({ ...room, category: "book", passage_ids: [] }).sourceLabel).toBe("");
+    expect(roomSummary({ ...room, category: "book", lesson_ids: [] }).sourceLabel).toBe("");
   });
 });
 
 describe("lessonItemKey", () => {
   it("joins the passage and line the answer belongs to", () => {
-    expect(lessonItemKey({ passage_id: "H1_10_1", line_id: 4 })).toBe("H1_10_1:4");
+    expect(lessonItemKey({ lesson_id: "H1_10_1", line_id: 4 })).toBe("H1_10_1:4");
   });
 
   it("keeps line 0 and blanks a missing line", () => {
-    expect(lessonItemKey({ passage_id: "H1_10_1", line_id: 0 })).toBe("H1_10_1:0");
-    expect(lessonItemKey({ passage_id: "H1_10_1", line_id: null })).toBe("H1_10_1:");
+    expect(lessonItemKey({ lesson_id: "H1_10_1", line_id: 0 })).toBe("H1_10_1:0");
+    expect(lessonItemKey({ lesson_id: "H1_10_1", line_id: null })).toBe("H1_10_1:");
     expect(lessonItemKey({})).toBe(":");
   });
 });

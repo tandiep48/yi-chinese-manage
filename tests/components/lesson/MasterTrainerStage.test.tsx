@@ -54,7 +54,7 @@ describe("MasterTrainerStage — vocab", () => {
     render(<MasterTrainerStage engine="vocab" passageIds={["H2_2_1", "H2_2_2"]} onDone={vi.fn()} />);
 
     await waitFor(() => expect(screen.getByTestId("vocab-trainer")).toBeInTheDocument());
-    expect(mockResolve).toHaveBeenCalledWith({ passage_ids: ["H2_2_1", "H2_2_2"] });
+    expect(mockResolve).toHaveBeenCalledWith({ lesson_ids: ["H2_2_1", "H2_2_2"] });
     expect(vocabProps?.words).toEqual([{ word: "好" }]);
   });
 

@@ -9,9 +9,8 @@
 //     auto-advances (correct — after the audio finishes for typing/reorder, or a
 //     fixed delay for multiple choice) or turns Skip into Next (wrong / skipped).
 //   - the Skip button reveals the answer as a miss; Next advances.
-//   - a correct typing / reorder answer plays its sentence audio, and Next stays
-//     disabled until that audio has ended — or failed to play, so a missing or broken
-//     clip never strands the learner.
+//   - a correct typing / reorder answer plays its sentence audio and auto-advances
+//     when it ends, but Next is live at once: clicking it stops the clip and moves on.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -64,8 +63,6 @@ export function useLessonTaskFlow({
   const [answered, setAnswered] = useState(false);
   const [outcome, setOutcome] = useState<TaskOutcome>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  // False while a correct answer's reveal audio is still playing; gates Next.
-  const [audioDone, setAudioDone] = useState(true);
 
   const startRef = useRef(now());
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -74,8 +71,12 @@ export function useLessonTaskFlow({
   const audioSrc = useMemo(() => lessonTaskAudioUrl(task), [task]);
 
   useEffect(() => {
-    // One audio element + pending auto-advance per task; tear them down on unmount.
+    // One audio element + pending auto-advance per task; tear them down on unmount, and
+    // mark the task advanced so a late audio-safety timer cannot advance a stale host.
+    // Reset on (re)mount so StrictMode's dev double-invoke doesn't leave it latched.
+    advancedRef.current = false;
     return () => {
+      advancedRef.current = true;
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
@@ -87,9 +88,10 @@ export function useLessonTaskFlow({
     };
   }, []);
 
-  // A correct answer both auto-advances (after the MC delay / reveal audio) and now
-  // shows a Next button so the learner can move on at once. Whichever fires first
-  // wins; the other is a no-op, so a task never advances twice.
+  // A correct answer both auto-advances (after the MC delay / reveal audio) and shows
+  // a Next button so the learner can move on at once. Whichever fires first wins; the
+  // other is a no-op, so a task never advances twice. Moving on stops the clip so it
+  // does not play over the next question.
   function advanceOnce() {
     if (advancedRef.current) return;
     advancedRef.current = true;
@@ -97,6 +99,7 @@ export function useLessonTaskFlow({
       window.clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = null;
     }
+    stopAudio();
     onAdvance();
   }
 
@@ -130,6 +133,8 @@ export function useLessonTaskFlow({
     const el = audioRef.current;
     if (!el) return;
     try {
+      el.onended = null;
+      el.onerror = null;
       el.pause();
       el.currentTime = 0;
     } catch {
@@ -139,20 +144,15 @@ export function useLessonTaskFlow({
   }
 
   // Play the task audio and resolve when it ends (or fails), so typing/reorder answers
-  // let the audio finish before advancing. Resolves quickly when there is no audio.
+  // auto-advance once the audio finishes. Resolves quickly when there is no audio.
   function playAudioToEnd(): Promise<void> {
     const el = ensureAudio();
-    if (!el) {
-      setAudioDone(true);
-      return new Promise((r) => window.setTimeout(r, 500));
-    }
-    setAudioDone(false);
+    if (!el) return new Promise((r) => window.setTimeout(r, 500));
     return new Promise((resolve) => {
       let done = false;
       const finish = () => {
         if (done) return;
         done = true;
-        setAudioDone(true);
         resolve();
       };
       try {
@@ -186,7 +186,7 @@ export function useLessonTaskFlow({
   const skip = () => resolve("", false, true);
 
   // Skip before answering; once answered, Next is shown — a wrong/skipped answer waits
-  // for it, and a correct one offers it once its audio (if any) has finished.
+  // for it, and a correct one offers it alongside the auto-advance.
   // Portaled into the shared bottom bar.
   let button: React.ReactNode = null;
   if (!answered) {
@@ -200,7 +200,6 @@ export function useLessonTaskFlow({
       <button
         type="button"
         className="btn secondary bt-primary-action skip-bottom-btn"
-        disabled={!audioDone}
         onClick={advanceOnce}
       >
         {t("lesson.next")}

@@ -40,8 +40,8 @@ function partLabel(
   t: (k: string, v?: Record<string, string | number>) => string,
 ): string {
   if (p.title) return p.title;
-  if (isNumberPart(p.passage_id)) return t("picker.number_part");
-  return `${t("picker.part_prefix")} ${getPartNumber(p.passage_id)}`;
+  if (isNumberPart(p.lesson_id)) return t("picker.number_part");
+  return `${t("picker.part_prefix")} ${getPartNumber(p.lesson_id)}`;
 }
 
 export default function PartPickerPage({
@@ -80,7 +80,7 @@ export default function PartPickerPage({
   function launchTraining(engine: TrainerEngine, types: string[]) {
     setTrainEngine(null);
     const partIds = (current?.parts ?? [])
-      .map((p) => p.passage_id)
+      .map((p) => p.lesson_id)
       .filter((id) => !PINYIN_IDS.has(id));
     const ids =
       engine === "lesson" ? partIds.filter((id) => id !== NUMBER_ID) : partIds;
@@ -89,7 +89,7 @@ export default function PartPickerPage({
       if (engine === "vocab") {
         sessionStorage.setItem(
           "lessonWideVocabTrainer",
-          JSON.stringify({ passage_ids: ids }),
+          JSON.stringify({ lesson_ids: ids }),
         );
         sessionStorage.setItem(
           "vocabTrainerActivityTypes",
@@ -98,7 +98,7 @@ export default function PartPickerPage({
       } else {
         sessionStorage.setItem(
           "lessonWideLessonTrainer",
-          JSON.stringify({ passage_ids: ids }),
+          JSON.stringify({ lesson_ids: ids }),
         );
         sessionStorage.setItem(
           "lessonTrainerActivityTypes",
@@ -172,15 +172,15 @@ export default function PartPickerPage({
           ) : (
             <div className="part-list">
               {current.parts.map((p) => {
-                const progress = partsProgress[p.passage_id];
+                const progress = partsProgress[p.lesson_id];
                 return (
                   <Link
-                    key={p.passage_id}
-                    href={`/learner/lesson?passage_id=${encodeURIComponent(p.passage_id)}`}
+                    key={p.lesson_id}
+                    href={`/learner/lesson?lesson_id=${encodeURIComponent(p.lesson_id)}`}
                     className="part-list-item"
                     // Record this as the most-recent lesson so the learning
                     // page's "Continue" panel can offer it (best-effort POST).
-                    onClick={() => saveRecentLearning(p.passage_id)}
+                    onClick={() => saveRecentLearning(p.lesson_id)}
                   >
                     <div className="part-list-title">{partLabel(p, t)}</div>
                     {progress ? (
@@ -210,7 +210,7 @@ export default function PartPickerPage({
                   {/* Grammar / Translation are lesson-wide, so any part of this lesson
                       resolves them — open the first part's lesson. */}
                   <Link
-                    href={`/learner/grammar?passage_id=${encodeURIComponent(current.parts[0].passage_id)}`}
+                    href={`/learner/grammar?lesson_id=${encodeURIComponent(current.parts[0].lesson_id)}`}
                     className="part-list-item part-list-item-grammar"
                   >
                     <div className="part-list-title">
@@ -218,7 +218,7 @@ export default function PartPickerPage({
                     </div>
                   </Link>
                   <Link
-                    href={`/learner/translation?passage_id=${encodeURIComponent(current.parts[0].passage_id)}`}
+                    href={`/learner/translation?lesson_id=${encodeURIComponent(current.parts[0].lesson_id)}`}
                     className="part-list-item part-list-item-translation"
                   >
                     <div className="part-list-title">

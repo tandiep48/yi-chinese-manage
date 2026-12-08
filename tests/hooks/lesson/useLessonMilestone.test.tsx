@@ -29,7 +29,7 @@ function milestone(done: number[]): Milestone {
   }));
   const incomplete = steps.filter((s) => !s.completed).map((s) => s.step);
   return {
-    passage_id: PASSAGE,
+    lesson_id: PASSAGE,
     total_steps: 6,
     current_step: incomplete.length ? incomplete[0] : 7,
     steps,

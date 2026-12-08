@@ -126,7 +126,7 @@ export function useLessonTrainer(opts: LessonTrainerOptions = {}): UseLessonTrai
     if (!ids.length) return "/learner/hsk";
     return modeRef.current === "master"
       ? partPickerHref(ids[0])
-      : `/learner/lesson?passage_id=${encodeURIComponent(ids[0])}`;
+      : `/learner/lesson?lesson_id=${encodeURIComponent(ids[0])}`;
   }, []);
 
   const beginRound = useCallback((roundTasks: LessonTask[]) => {
@@ -163,12 +163,12 @@ export function useLessonTrainer(opts: LessonTrainerOptions = {}): UseLessonTrai
       typesRef.current =
         Array.isArray(rawTypes) && rawTypes.length ? (rawTypes as LessonTaskType[]) : undefined;
 
-      const wide = peekJson<{ passage_ids?: string[] }>(WIDE_KEY);
-      if (Array.isArray(wide?.passage_ids) && wide.passage_ids.length) {
-        passageIds = wide.passage_ids;
+      const wide = peekJson<{ lesson_ids?: string[] }>(WIDE_KEY);
+      if (Array.isArray(wide?.lesson_ids) && wide.lesson_ids.length) {
+        passageIds = wide.lesson_ids;
         mode = "master";
-      } else if (params.get("passage_id")) {
-        passageIds = [params.get("passage_id")!];
+      } else if (params.get("lesson_id")) {
+        passageIds = [params.get("lesson_id")!];
         mode = "part";
       }
     }
@@ -186,7 +186,7 @@ export function useLessonTrainer(opts: LessonTrainerOptions = {}): UseLessonTrai
     if (!passageIds.length || first === "H1_5_99") {
       bail(
         passageIds.length ? "trainer.not_a_graded_part" : "trainer.no_part_selected",
-        passageIds.length ? `/learner/lesson?passage_id=${encodeURIComponent(first)}` : "/learner/hsk"
+        passageIds.length ? `/learner/lesson?lesson_id=${encodeURIComponent(first)}` : "/learner/hsk"
       );
       return;
     }
@@ -229,7 +229,7 @@ export function useLessonTrainer(opts: LessonTrainerOptions = {}): UseLessonTrai
 
       submitLessonAnswer({
         session_id: sessionIdRef.current,
-        passage_id: task.passage_id,
+        lesson_id: task.lesson_id,
         line_id: task.line_id,
         type: task.type,
         user_answer: userAnswer,
@@ -293,7 +293,7 @@ export function useLessonTrainer(opts: LessonTrainerOptions = {}): UseLessonTrai
 
   const subtitle = useMemo(() => {
     if (!task) return "";
-    const parts = String(task.passage_id || "").split("_");
+    const parts = String(task.lesson_id || "").split("_");
     let hsk = task.hsk_level || "";
     if (hsk && !String(hsk).startsWith("HSK")) hsk = "HSK" + String(hsk).replace(/^H/, "");
     const lessonLabel = parts[1] ? `${t("picker.lesson_prefix")} ${parts[1]}` : "";

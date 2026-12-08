@@ -3,7 +3,8 @@
 // components/page/learner/milestone/MilestoneBar.tsx
 // The six step tiles above a lesson part's milestone ("Step 1 / Vocab Summary", …),
 // flanked by previous / next arrows: a check for a finished step, a pulsing dot on
-// the one showing. When the tiles overflow, the strip scrolls to centre that one.
+// the one showing. When the tiles overflow, the strip scrolls to centre that one —
+// on load, on each step change, and whenever the strip is resized.
 //
 // Gating is soft (docs/plans/dashboard-tabs.md §10.1): every completed step is
 // replayable, so the tiles are buttons. Steps ahead of the learner are not
@@ -30,6 +31,17 @@ export const STEP_TITLE_KEYS: Record<number, string> = {
   6: "milestone.step_lesson_trainer",
 };
 
+function centreCurrent(strip: HTMLElement | null, instant: boolean) {
+  const tile = strip?.querySelector(".is-current");
+  if (!strip || !tile) return;
+  const stripBox = strip.getBoundingClientRect();
+  const tileBox = tile.getBoundingClientRect();
+  strip.scrollTo?.({
+    left: strip.scrollLeft + tileBox.left - stripBox.left - (stripBox.width - tileBox.width) / 2,
+    behavior: instant ? "auto" : "smooth",
+  });
+}
+
 interface MilestoneBarProps {
   step: number;
   totalSteps: number;
@@ -44,20 +56,25 @@ export function MilestoneBar({ step, totalSteps, isCompleted, onSelect }: Milest
   // Only the strip scrolls: scrollIntoView would also move the page.
   const stripRef = useRef<HTMLOListElement>(null);
   const hasCentred = useRef(false);
+
   useEffect(() => {
-    const strip = stripRef.current;
-    const tile = strip?.querySelector(".is-current");
-    if (!strip || !tile) return;
-    const stripBox = strip.getBoundingClientRect();
-    const tileBox = tile.getBoundingClientRect();
     const instant =
       !hasCentred.current || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     hasCentred.current = true;
-    strip.scrollTo?.({
-      left: strip.scrollLeft + tileBox.left - stripBox.left - (stripBox.width - tileBox.width) / 2,
-      behavior: instant ? "auto" : "smooth",
-    });
+    centreCurrent(stripRef.current, instant);
   }, [step]);
+
+  // The strip's width settles after the first paint (styles and fonts load, the
+  // lesson outline docks beside it, a hidden tab is shown) and changes on resize or
+  // rotation. Re-centre on every size change so the current step stays in view on
+  // any screen, not only when the step itself changes.
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => centreCurrent(strip, true));
+    observer.observe(strip);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div className="milestone-bar">

@@ -30,10 +30,10 @@ export function getSavedBooks(): Promise<SavedBook[]> {
 // empty so they satisfy PickerPassage for the shared grouping helpers.
 export function getBookPassages(bookCode: string): Promise<PickerPassage[]> {
   if (!bookCode) return Promise.resolve([]);
-  return legacyApiFetch<{ passages: { passage_id: string }[] }>(
+  return legacyApiFetch<{ passages: { lesson_id: string }[] }>(
     `/api/competition/book-passages?book_code=${encodeURIComponent(bookCode)}`
   )
-    .then((r) => (r.passages ?? []).map((p) => ({ passage_id: p.passage_id, hsk_level: "" })))
+    .then((r) => (r.passages ?? []).map((p) => ({ lesson_id: p.lesson_id, hsk_level: "" })))
     .catch(() => []);
 }
 
@@ -48,22 +48,22 @@ export function lookupWordsBatch(words: string[]): Promise<VocabLookupMap> {
 }
 
 export function getSavedWords(passageId: string): Promise<string[]> {
-  return legacyApiFetch<{ passage_id: string; words: string[] }>(
-    `/api/vocab/saved?passage_id=${encodeURIComponent(passageId)}`
+  return legacyApiFetch<{ lesson_id: string; words: string[] }>(
+    `/api/vocab/saved?lesson_id=${encodeURIComponent(passageId)}`
   ).then((r) => r.words ?? []);
 }
 
 export function addSavedWord(passageId: string, cn: string): Promise<void> {
   return legacyApiFetch<unknown>(`/api/vocab/saved`, {
     method: "POST",
-    body: JSON.stringify({ passage_id: passageId, cn }),
+    body: JSON.stringify({ lesson_id: passageId, cn }),
   }).then(() => undefined);
 }
 
 export function removeSavedWord(passageId: string, cn: string): Promise<void> {
   return legacyApiFetch<unknown>(`/api/vocab/saved`, {
     method: "DELETE",
-    body: JSON.stringify({ passage_id: passageId, cn }),
+    body: JSON.stringify({ lesson_id: passageId, cn }),
   }).then(() => undefined);
 }
 

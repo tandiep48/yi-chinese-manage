@@ -22,7 +22,7 @@ function milestone(step: number, done: number[]) {
     loading: false,
     error: null,
     milestone: {
-      passage_id: "H2_3_1",
+      lesson_id: "H2_3_1",
       total_steps: 6,
       current_step: step,
       steps: [1, 2, 3, 4, 5, 6].map((s) => ({ step: s, completed: done.includes(s), completed_at: null })),
@@ -38,12 +38,12 @@ function milestone(step: number, done: number[]) {
 }
 
 const DASH_LESSON = {
-  passage_id: "H2_3_1",
+  lesson_id: "H2_3_1",
   hsk_level: "HSK2",
   level: 2,
   lesson: 3,
   part: 1,
-  passage_ids: ["H2_3_1", "H2_3_2"],
+  lesson_ids: ["H2_3_1", "H2_3_2"],
   updated_at: null,
 };
 

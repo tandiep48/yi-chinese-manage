@@ -55,7 +55,7 @@ describe("useFlashcardSource — selection", () => {
 
 describe("useFlashcardSource — lesson deep link", () => {
   it("fetches the lesson part's vocab and exposes the passageId", async () => {
-    search = "passage_id=H1_1_1";
+    search = "lesson_id=H1_1_1";
     mockLessonVocab.mockResolvedValue([
       { cn: "水", pinyin: "shui", meaning_vn: "nuoc", meaning_en: "water", audio_key: "w", hsk_level: "HSK1" },
     ]);
@@ -69,7 +69,7 @@ describe("useFlashcardSource — lesson deep link", () => {
   });
 
   it("surfaces an error when the lesson fetch fails", async () => {
-    search = "passage_id=H1_1_1";
+    search = "lesson_id=H1_1_1";
     mockLessonVocab.mockRejectedValue(new Error("boom"));
     const { result } = renderHook(() => useFlashcardSource());
     await waitFor(() => expect(result.current.loading).toBe(false));

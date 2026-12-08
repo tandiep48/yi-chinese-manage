@@ -89,7 +89,7 @@ export function useCompetitionSources(isBook: boolean) {
       const validLessons = keptLessons.filter((key) => nextGrouped[key]);
       setLessonKeysState(validLessons);
       const validIds = new Set(
-        validLessons.flatMap((key) => (nextGrouped[key] || []).map((p) => p.passage_id))
+        validLessons.flatMap((key) => (nextGrouped[key] || []).map((p) => p.lesson_id))
       );
       const keptParts = keep?.partIds ?? partIds;
       setPartIds(keptParts.filter((id) => validIds.has(id)));
@@ -172,7 +172,7 @@ export function useCompetitionSources(isBook: boolean) {
     (next: string[]) => {
       setLessonKeysState(next);
       const validIds = new Set(
-        next.flatMap((key) => (grouped[key] || []).map((p) => p.passage_id))
+        next.flatMap((key) => (grouped[key] || []).map((p) => p.lesson_id))
       );
       setPartIds((prev) => prev.filter((id) => validIds.has(id)));
     },

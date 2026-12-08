@@ -119,10 +119,10 @@ describe("useVocabSelect — history modes", () => {
 describe("useVocabSelect — standard cascade", () => {
   it("groups passages into lessons with 'Other' sorted last", async () => {
     mockPassages.mockResolvedValue([
-      { passage_id: "H1_2_1", hsk_level: "HSK1" },
-      { passage_id: "H1_1_1", hsk_level: "HSK1" },
-      { passage_id: "H1_1_2", hsk_level: "HSK1" },
-      { passage_id: "H1", hsk_level: "HSK1" }, // no lesson segment -> "Other"
+      { lesson_id: "H1_2_1", hsk_level: "HSK1" },
+      { lesson_id: "H1_1_1", hsk_level: "HSK1" },
+      { lesson_id: "H1_1_2", hsk_level: "HSK1" },
+      { lesson_id: "H1", hsk_level: "HSK1" }, // no lesson segment -> "Other"
     ]);
     const { result } = renderHook(() => useVocabSelect());
 
@@ -139,8 +139,8 @@ describe("useVocabSelect — standard cascade", () => {
 
   it("builds ungrouped part options for a single lesson, then loads the table", async () => {
     mockPassages.mockResolvedValue([
-      { passage_id: "H1_1_1", hsk_level: "HSK1" },
-      { passage_id: "H1_1_2", hsk_level: "HSK1" },
+      { lesson_id: "H1_1_1", hsk_level: "HSK1" },
+      { lesson_id: "H1_1_2", hsk_level: "HSK1" },
     ]);
     mockTable.mockResolvedValue(tableResponse([row("一"), row("二")]));
     const { result } = renderHook(() => useVocabSelect());
@@ -165,8 +165,8 @@ describe("useVocabSelect — standard cascade", () => {
 
   it("groups part options by lesson when multiple lessons are selected", async () => {
     mockPassages.mockResolvedValue([
-      { passage_id: "H1_1_1", hsk_level: "HSK1" },
-      { passage_id: "H1_2_1", hsk_level: "HSK1" },
+      { lesson_id: "H1_1_1", hsk_level: "HSK1" },
+      { lesson_id: "H1_2_1", hsk_level: "HSK1" },
     ]);
     const { result } = renderHook(() => useVocabSelect());
 
@@ -179,7 +179,7 @@ describe("useVocabSelect — standard cascade", () => {
   });
 
   it("changing mode clears the HSK level and lesson/part selections", async () => {
-    mockPassages.mockResolvedValue([{ passage_id: "H1_1_1", hsk_level: "HSK1" }]);
+    mockPassages.mockResolvedValue([{ lesson_id: "H1_1_1", hsk_level: "HSK1" }]);
     const { result } = renderHook(() => useVocabSelect());
 
     act(() => result.current.setHskLevel("HSK1"));
@@ -194,11 +194,11 @@ describe("useVocabSelect — standard cascade", () => {
 });
 
 describe("useVocabSelect — book cascade", () => {
-  it("drills book -> lesson -> part and loads the table filtered by passage_ids", async () => {
+  it("drills book -> lesson -> part and loads the table filtered by lesson_ids", async () => {
     mockSavedBooks.mockResolvedValue([{ book_code: "AML", name: "AML" }]);
     mockBookPassages.mockResolvedValue([
-      { passage_id: "AML_1_1", hsk_level: "" },
-      { passage_id: "AML_1_2", hsk_level: "" },
+      { lesson_id: "AML_1_1", hsk_level: "" },
+      { lesson_id: "AML_1_2", hsk_level: "" },
     ]);
     mockTable.mockResolvedValue(tableResponse([row("书"), row("本")]));
     const { result } = renderHook(() => useVocabSelect());

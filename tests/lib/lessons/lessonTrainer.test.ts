@@ -11,7 +11,7 @@ import type { LessonTask } from "@/lib/types/lesson";
 function task(over: Partial<LessonTask>): LessonTask {
   return {
     type: "typing",
-    passage_id: "H2_2_2",
+    lesson_id: "H2_2_2",
     line_id: 1,
     content: "你好",
     correct_answer: "你好",

@@ -55,7 +55,7 @@ export function LessonTab({ setRun }: HomePanelProps) {
 
   if (loading) return <p className="learner-home-note">{t("home.lesson_loading")}</p>;
 
-  if (!lesson?.passage_id) {
+  if (!lesson?.lesson_id) {
     return (
       <div className="learner-home-note">
         <p className="learner-home-note-text">{t("home.lesson_empty")}</p>
@@ -68,7 +68,7 @@ export function LessonTab({ setRun }: HomePanelProps) {
 
   return (
     <LessonFlow
-      passageId={lesson.passage_id}
+      passageId={lesson.lesson_id}
       initialStep={initialStep}
       onStepChange={onStepChange}
       onRunningChange={onRunningChange}

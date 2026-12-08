@@ -24,7 +24,7 @@ export default function GrammarPage() {
 function GrammarPageContent() {
   const { t } = useT();
   const searchParams = useSearchParams();
-  const passageId = searchParams.get("passage_id") ?? "";
+  const passageId = searchParams.get("lesson_id") ?? "";
   const { loading, error, sections } = useGrammar(passageId);
 
   const seg = passageId.split("_");

@@ -21,7 +21,7 @@ vi.mock("@/components/page/learner/trainer/TrainerShell", () => ({
 
 const TASK: LessonTask = {
   type: "meaning",
-  passage_id: "H2_2_1",
+  lesson_id: "H2_2_1",
   line_id: 1,
   content: "我喝水",
   correct_answer: "I drink water",

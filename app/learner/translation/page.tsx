@@ -30,7 +30,7 @@ export default function TranslationPage() {
 function TranslationPageContent() {
   const { t } = useT();
   const searchParams = useSearchParams();
-  const passageId = searchParams.get("passage_id") ?? "";
+  const passageId = searchParams.get("lesson_id") ?? "";
   const { loading, error, rows } = useTranslation(passageId);
   const router = useRouter();
   const [confirmNext, setConfirmNext] = useState(false);
@@ -50,7 +50,7 @@ function TranslationPageContent() {
     // Same bookkeeping as the in-flow roll: the next lesson becomes the current one.
     void saveRecentLearning(next);
     invalidateCurrentLesson();
-    router.push(`/learner/lesson?passage_id=${encodeURIComponent(next)}`);
+    router.push(`/learner/lesson?lesson_id=${encodeURIComponent(next)}`);
   }
 
   const seg = passageId.split("_");

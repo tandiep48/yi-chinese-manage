@@ -31,7 +31,7 @@ export function useRecentLearning(): UseRecentLearningReturn {
     let cancelled = false;
     setLoading(true);
     getRecentLearning()
-      .then((recent) => !cancelled && setPassageId(recent?.passage_id ?? null))
+      .then((recent) => !cancelled && setPassageId(recent?.lesson_id ?? null))
       .finally(() => !cancelled && setLoading(false));
 
     return () => {

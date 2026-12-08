@@ -19,12 +19,12 @@ function LessonLearningContent() {
   const { t } = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const passageId = searchParams.get("passage_id") ?? "";
+  const passageId = searchParams.get("lesson_id") ?? "";
   const { loading, error, passage } = useLessonOverview(passageId);
 
   // Summary / finish returns to the study page's Lesson Summary tab.
   const backToSummary = () =>
-    router.push(`/learner/lesson?passage_id=${encodeURIComponent(passageId)}&view=lesson`);
+    router.push(`/learner/lesson?lesson_id=${encodeURIComponent(passageId)}&view=lesson`);
 
   return (
     <LessonStudyShell passageId={passageId} domain="lesson">
