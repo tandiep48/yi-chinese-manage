@@ -12,8 +12,8 @@
 // in the same order. This hook only walks that list.
 
 import { useCallback, useState } from "react";
-import { useT } from "@/components/i18n/I18nProvider";
 import { lessonItemKey } from "@/lib/competition/roomLogic";
+import type { PlayProgress } from "@/lib/competition/playProgress";
 import type { CompetitionSession } from "@/lib/types/competition";
 import type { LessonTask } from "@/lib/types/lesson";
 
@@ -28,7 +28,6 @@ export function useCompetitionLessonTrainer({
   onAnswer: (itemKey: string, taskType: string, isCorrect: boolean, responseMs: number) => void;
   onFinish: () => void;
 }) {
-  const { t } = useT();
   const [index, setIndex] = useState(0);
 
   const tasks: LessonTask[] = session?.lesson_tasks ?? [];
@@ -61,9 +60,8 @@ export function useCompetitionLessonTrainer({
 
   const task = tasks[index] ?? null;
   const status: CompetitionLessonStatus = tasks.length ? "playing" : "empty";
-  const counterText = task
-    ? t("trainer.task_counter", { current: index + 1, total: tasks.length })
-    : "";
 
-  return { status, task, taskKey: index, counterText, recordAnswer, advance };
+  const progress: PlayProgress = { current: task ? index + 1 : 0, total: tasks.length };
+
+  return { status, task, taskKey: index, progress, recordAnswer, advance };
 }

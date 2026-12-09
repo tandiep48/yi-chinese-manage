@@ -59,9 +59,10 @@ describe("useCompetitionLessonTrainer", () => {
 
     expect(result.current.status).toBe("playing");
     expect(result.current.task?.type).toBe("listening");
-    expect(result.current.counterText).toBe("trainer.task_counter");
+    expect(result.current.progress).toEqual({ current: 1, total: TASKS.length });
 
     act(() => result.current.advance());
+    expect(result.current.progress.current).toBe(2);
     expect(result.current.task?.type).toBe("reorder");
     expect(result.current.taskKey).toBe(1);
   });

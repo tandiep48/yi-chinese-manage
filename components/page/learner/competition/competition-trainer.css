@@ -27,8 +27,8 @@
   font-size: 0.85rem;
   font-weight: 800;
   line-height: 1;
-  color: #ffffff;
-  background: var(--primary);
+  color: var(--learner-card);
+  background: var(--learner-jade-700);
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
   pointer-events: none;
@@ -50,12 +50,15 @@
   justify-content: flex-start;
   text-align: left;
   font-size: 1.05rem;
-  background: transparent;
-  border: 1px solid var(--primary);
-  color: var(--primary);
+  background: var(--learner-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  color: var(--text-main);
+  box-shadow: var(--learner-shadow-card);
 }
 .competition-shell .lesson-trainer .lt-mc-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  background: var(--learner-mint-soft);
+  border-color: var(--primary);
 }
 .competition-shell .lesson-trainer .lt-mc-btn.lt-correct {
   background: var(--success);

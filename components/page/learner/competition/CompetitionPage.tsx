@@ -52,7 +52,7 @@ export function CompetitionPage() {
   const setupError = setup.error || room.error;
 
   return (
-    <main className="competition-shell">
+    <main className={`competition-shell${room.screen === "section" ? " is-play" : ""}`}>
       {room.screen === "setup" && (
         <SetupScreen
           setup={setup}
@@ -87,6 +87,7 @@ export function CompetitionPage() {
           onVocabAnswer={room.sendVocabAnswer}
           onLessonAnswer={room.sendLessonAnswer}
           onFinish={room.finishTrainer}
+          onLeave={room.leaveRoom}
         />
       )}
 

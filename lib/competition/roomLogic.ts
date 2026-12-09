@@ -286,6 +286,15 @@ export function roomSummary(room: CompetitionRoom): RoomSummary {
   };
 }
 
+// The room chip on the play screen: the source ("HSK 2", or the book code) plus the
+// lesson number when the room plays exactly one lesson ("HSK 2 · Lesson 2").
+export function roomChipParts(room: CompetitionRoom): { source: string; lesson: string | null } {
+  const summary = roomSummary(room);
+  const first = parsePassageId((room.lesson_ids || [])[0] || "");
+  const lesson = summary.lessonCount === 1 && /^\d+$/.test(first.lesson) ? first.lesson : null;
+  return { source: summary.sourceLabel, lesson };
+}
+
 // The per-task identity a lesson answer is recorded under, matching
 // emitLessonAnswer() in competition.js (and itemKey() in lesson_trainer_core.js).
 export function lessonItemKey(task: { lesson_id?: string; line_id?: number | null }) {

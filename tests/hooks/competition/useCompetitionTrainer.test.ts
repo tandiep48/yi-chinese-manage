@@ -64,7 +64,8 @@ describe("useCompetitionTrainer", () => {
     await waitFor(() => expect(result.current.status).toBe("playing"));
     expect(trainerApi.resolveTrainerWords).toHaveBeenCalledWith({ lesson_ids: ["H1_10_1"] });
     expect(result.current.activity?.type).toBe("typing");
-    expect(result.current.counterText).toBe("vocab_trainer.group_counter");
+    expect(result.current.progress.current).toBe(1);
+    expect(result.current.progress.total).toBeGreaterThanOrEqual(1);
   });
 
   it("does not refetch or rebuild when a room_state brings an equal room object", async () => {
