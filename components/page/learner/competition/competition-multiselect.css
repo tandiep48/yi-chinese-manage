@@ -17,11 +17,11 @@
   justify-content: space-between;
   gap: 8px;
   padding: 7px 12px;
-  height: 38px;
+  height: 44px;
   box-sizing: border-box;
-  background: var(--secondary);
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
+  background: var(--learner-card);
+  border: 1.5px solid var(--learner-border-input);
+  border-radius: 12px;
   color: var(--text-main);
   font-family: inherit;
   font-size: 0.9rem;
@@ -33,7 +33,7 @@
 .competition-shell .ms-toggle:hover:not(:disabled) { border-color: var(--primary); }
 .competition-shell .ms-dropdown.open .ms-toggle {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--learner-jade-500) 20%, transparent);
 }
 .competition-shell .ms-toggle:disabled { opacity: 0.55; cursor: not-allowed; }
 .competition-shell .ms-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -54,8 +54,8 @@
   z-index: 40;
   background: #ffffff;
   border: 1px solid var(--border-soft);
-  border-radius: 8px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  border-radius: 12px;
+  box-shadow: var(--learner-shadow-lift);
   max-height: 240px;
   overflow-y: auto;
   padding: 4px;
@@ -71,7 +71,7 @@
   font-size: 0.9rem;
   color: var(--text-main);
 }
-.competition-shell .ms-option:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.competition-shell .ms-option:hover { background: var(--learner-mint-soft); }
 .competition-shell .ms-option-all {
   font-weight: 700;
   border-bottom: 1px solid var(--border-soft);
@@ -90,4 +90,13 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--primary);
+}
+/* The option rows are <label>s inside .competition-form, which stacks its labels in a
+   column; keep checkbox and text on one line. */
+.competition-shell .competition-form .ms-option {
+  flex-direction: row;
+  font-weight: 400;
+}
+.competition-shell .competition-form .ms-option-all {
+  font-weight: 700;
 }

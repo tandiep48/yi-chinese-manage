@@ -27,6 +27,21 @@
   --learner-slate:         #475569;
   --learner-slate-muted:   #94a3b8;
   --learner-surface-low:   #f8fafc;
+  /* Jade Academy accents (Learn Together): the jade ramp, deep ink, the page canvas,
+     the form-field border, the leaderboard medals and the card elevations. */
+  --learner-jade-500:      #10b981;
+  --learner-jade-600:      #059669;
+  --learner-jade-700:      #047857;
+  --learner-ink-deep:      #0f172a;
+  --learner-canvas:        #f4f7f5;
+  --learner-border-input:  #cbd5e1;
+  --learner-gold:          #f59e0b;
+  --learner-gold-deep:     #d97706;
+  --learner-silver:        #64748b;
+  --learner-silver-deep:   #475569;
+  --learner-ruby:          #ef4444;
+  --learner-shadow-card:   0 2px 8px -2px rgba(6, 78, 59, 0.04), 0 1px 3px 0 rgba(0, 0, 0, 0.02);
+  --learner-shadow-lift:   0 10px 20px -3px rgba(6, 78, 59, 0.08), 0 4px 6px -2px rgba(6, 78, 59, 0.03);
 
   min-height: 100%;
   background-color: var(--learner-bg);

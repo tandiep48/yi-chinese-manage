@@ -13,7 +13,12 @@ const read = (name: string) =>
 const SAGE = /#576856|#455544|#738a72|#90a496|rgba\(87, 104, 86/i;
 
 describe("Learn Together palette", () => {
-  it.each(["competition-shell.css", "competition-trainer.css", "competition-multiselect.css"])(
+  it.each([
+    "competition-shell.css",
+    "competition-trainer.css",
+    "competition-multiselect.css",
+    "competition-play.css",
+  ])(
     "%s has no sage colours",
     (name) => {
       expect(read(name)).not.toMatch(SAGE);
@@ -22,7 +27,12 @@ describe("Learn Together palette", () => {
 
   it("takes its accent and text colour from the learner theme", () => {
     const shell = read("competition-shell.css");
-    expect(shell).toContain("--primary: var(--learner-nav);");
-    expect(shell).toContain("--text-main: var(--learner-ink);");
+    expect(shell).toContain("--primary: var(--learner-jade-600);");
+    expect(shell).toContain("--text-main: var(--learner-ink-deep);");
+  });
+
+  // Colours are defined once, in the learner theme tokens — not hardcoded per rule.
+  it.each(["competition-shell.css", "competition-play.css"])("%s uses no hex colour literals", (name) => {
+    expect(read(name)).not.toMatch(/#[0-9a-f]{3,8}/i);
   });
 });
