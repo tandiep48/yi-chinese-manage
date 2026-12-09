@@ -10,6 +10,7 @@ export interface HskLevel {
   level: number; // 1
   label: string; // "HSK 1"
   color: string; // level-card background
+  hasCover: boolean; // false -> no cover artwork yet, show the label as text
 }
 
 export interface Progress {
@@ -43,10 +44,11 @@ export function isNumberPart(passageId: string): boolean {
 }
 
 // Passage-id prefix → HSK level key. Mirrors passage_picker.js / sidebar.js's
-// SIDEBAR_HSK_MAP (H79 is the HSK 7-9 band).
+// SIDEBAR_HSK_MAP (H79 is the legacy HSK 7-9 band; HSK v3 rows use H7/H8/H9).
 const PREFIX_TO_LEVEL: Record<string, string> = {
   H1: "HSK1", H2: "HSK2", H3: "HSK3", H4: "HSK4",
-  H5: "HSK5", H6: "HSK6", H79: "HSK7-9",
+  H5: "HSK5", H6: "HSK6", H7: "HSK7", H8: "HSK8", H9: "HSK9",
+  H79: "HSK7-9",
 };
 
 // The HSK level a passage belongs to, e.g. "H2_2_2" -> "HSK2".

@@ -5,6 +5,7 @@
 // returned as descriptors the components translate.
 
 import type { MultiSelectOption } from "@/components/shared/customer_ui/MultiSelect/MultiSelect";
+import { HSK_LEVELS as LESSON_LEVELS } from "@/lib/lessons/lessons";
 import type { CompetitionCategory, CompetitionRoom } from "@/lib/types/competition";
 import type { PickerPassage } from "@/lib/types/lesson";
 
@@ -58,7 +59,8 @@ const VOCAB_TYPE_TO_ACTIVITY: Record<string, "typing" | "listen" | "reading"> = 
   reading: "reading",
 };
 
-export const HSK_LEVELS = [1, 2, 3, 4, 5, 6];
+// HSK 1-9, from the same table the level picker renders.
+export const HSK_LEVELS = LESSON_LEVELS.map((l) => l.level);
 
 // Group header for a lesson/part option: "HSK 1" for HSK passages, or the book code
 // for book passages (whose first segment is the code, so the parsed level is 0).

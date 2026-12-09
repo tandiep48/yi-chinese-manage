@@ -45,21 +45,27 @@ export default function LessonPickerPage({
 
         <div className="picker-header-section" style={{ backgroundColor: hsk.color }}>
           <div className="picker-header-col1">
-            <GcsImage
-              className="picker-header-hsk-img"
-              src={hskImageUrl(hsk.level)}
-              alt={hsk.label}
-              // Fall back to a graduation-cap tile if the HSK cover is unavailable.
-              onFallbackFailed={(img) => {
-                img.style.display = "none";
-                img.parentElement
-                  ?.querySelector<HTMLElement>(".picker-header-image")
-                  ?.style.setProperty("display", "flex");
-              }}
-            />
-            <div className="picker-header-image" style={{ display: "none" }}>
-              <FontAwesomeIcon icon={faGraduationCap} />
-            </div>
+            {hsk.hasCover ? (
+              <>
+                <GcsImage
+                  className="picker-header-hsk-img"
+                  src={hskImageUrl(hsk.level)}
+                  alt={hsk.label}
+                  // Fall back to a graduation-cap tile if the HSK cover is unavailable.
+                  onFallbackFailed={(img) => {
+                    img.style.display = "none";
+                    img.parentElement
+                      ?.querySelector<HTMLElement>(".picker-header-image")
+                      ?.style.setProperty("display", "flex");
+                  }}
+                />
+                <div className="picker-header-image" style={{ display: "none" }}>
+                  <FontAwesomeIcon icon={faGraduationCap} />
+                </div>
+              </>
+            ) : (
+              <div className="picker-header-image picker-header-image-text">{hsk.label}</div>
+            )}
           </div>
           <div className="picker-header-col2">
             <h2>{t("picker.select_lesson")}</h2>
