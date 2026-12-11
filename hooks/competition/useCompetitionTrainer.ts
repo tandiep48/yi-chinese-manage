@@ -96,16 +96,13 @@ export function useCompetitionTrainer({
     [onAnswer]
   );
 
+  // onFinish sets state in the parent, so it must run from the event handler, never
+  // from inside a setIndex updater (React runs updaters during render).
   const advance = useCallback(() => {
-    setIndex((i) => {
-      const next = i + 1;
-      if (next >= activities.length) {
-        onFinish();
-        return i;
-      }
-      return next;
-    });
-  }, [activities.length, onFinish]);
+    const next = index + 1;
+    if (next >= activities.length) onFinish();
+    else setIndex(next);
+  }, [index, activities.length, onFinish]);
 
   const activity = activities[index] ?? null;
   const totalGroups = activities.length ? activities[activities.length - 1].groupIndex + 1 : 1;

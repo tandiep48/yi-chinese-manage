@@ -32,16 +32,13 @@ export function useCompetitionLessonTrainer({
 
   const tasks: LessonTask[] = session?.lesson_tasks ?? [];
 
+  // onFinish sets state in the parent, so it must run from the event handler, never
+  // from inside a setIndex updater (React runs updaters during render).
   const advance = useCallback(() => {
-    setIndex((i) => {
-      const next = i + 1;
-      if (next >= tasks.length) {
-        onFinish();
-        return i;
-      }
-      return next;
-    });
-  }, [tasks.length, onFinish]);
+    const next = index + 1;
+    if (next >= tasks.length) onFinish();
+    else setIndex(next);
+  }, [index, tasks.length, onFinish]);
 
   // The task components report (task, answer, isCorrect, skipped, ms); the socket needs
   // the task's identity and whether it was right. A skip is simply a wrong answer.
