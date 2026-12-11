@@ -1,0 +1,735 @@
+/* ─────────────────────────────────────────────
+   LEARN TOGETHER — the in-room play screen (Jade Academy).
+
+   Layout: room header on top; below it a fluid column (status card, the mint "eye
+   protection" canvas that hosts the trainer board, the action bar) beside a fixed-width
+   leaderboard column. The boards themselves are the solo trainers' .vocab-trainer /
+   .lesson-trainer components; their cards are re-skinned here, scoped to .cp-canvas.
+
+   Imported by SectionScreen. Colours come from the learner tokens (app/styles/
+   learner-theme.css) and the --primary / --success tokens of ./competition-shell.css.
+   ───────────────────────────────────────────── */
+
+/* ── Room header ── */
+.competition-shell .cp-room-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.competition-shell .cp-room-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--learner-ink-deep);
+  color: var(--learner-card);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  box-shadow: var(--learner-shadow-card);
+}
+.competition-shell .cp-room-pin-label {
+  color: var(--learner-slate-muted);
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.competition-shell .cp-room-pin strong {
+  color: var(--learner-jade-500);
+}
+.competition-shell .cp-room-copy {
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--learner-slate-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.competition-shell .cp-room-copy:hover {
+  color: var(--learner-card);
+}
+.competition-shell .cp-lesson-chip {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--learner-border-subtle);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ── Grid: play column + leaderboard ── */
+.competition-shell .cp-play-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+.competition-shell .cp-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ── Status card: round progress + countdown ── */
+.competition-shell .cp-status-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--learner-card);
+  box-shadow: var(--learner-shadow-card);
+}
+.competition-shell .cp-status-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+.competition-shell .cp-status-eyebrow {
+  color: var(--learner-slate-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.competition-shell .cp-status-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 2px;
+}
+.competition-shell .cp-status-title strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.competition-shell .cp-status-title span {
+  color: var(--learner-slate-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.competition-shell .cp-status-bar {
+  width: clamp(9rem, 22vw, 12rem);
+}
+.competition-shell .cp-status-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.competition-shell .cp-status-bar-labels strong {
+  color: var(--primary);
+  font-weight: 700;
+}
+.competition-shell .cp-bar-track {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--learner-border-subtle);
+}
+.competition-shell .cp-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--learner-jade-500), var(--learner-jade-600));
+  transition: width 0.5s ease;
+}
+.competition-shell .cp-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: var(--learner-ink-deep);
+  color: var(--learner-card);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.competition-shell .cp-timer svg {
+  color: var(--learner-jade-500);
+  animation: cpPulse 2s ease-in-out infinite;
+}
+@keyframes cpPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ── Canvas: the mint eye-protection board ── */
+.competition-shell .cp-canvas {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(420px, 60vh, 760px);
+  padding: clamp(16px, 3vw, 32px);
+  border: 2px solid var(--learner-bg-border);
+  border-radius: 24px;
+  background: var(--learner-bg);
+  box-shadow: inset 0 2px 8px color-mix(in srgb, var(--learner-emerald-deep) 8%, transparent);
+}
+
+/* The instruction becomes a caption pill (typing boards); the match board replaces it
+   with its own labels, so that one is hidden. */
+.competition-shell .cp-canvas .batch-activity .instruction {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 20px;
+  padding: 6px 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--learner-card) 75%, transparent);
+  color: var(--learner-emerald-deep);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.competition-shell .cp-canvas .bt-match > .instruction {
+  display: none;
+}
+
+/* ── Match boards (listening / reading) ── */
+.competition-shell .cp-canvas .bt-match-board-rows {
+  max-width: 880px;
+  gap: 24px;
+}
+.competition-shell .cp-canvas .bt-match-col {
+  justify-content: center;
+  gap: 12px;
+}
+.competition-shell .cp-canvas .bt-board-label,
+.competition-shell .cp-canvas .bt-board-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--learner-emerald-deep);
+}
+.competition-shell .cp-canvas .bt-board-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.competition-shell .cp-canvas .bt-board-label::before,
+.competition-shell .cp-canvas .bt-board-label::after,
+.competition-shell .cp-canvas .bt-board-divider::before,
+.competition-shell .cp-canvas .bt-board-divider::after {
+  content: "";
+  flex: 0 1 160px;
+  height: 1px;
+  background: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+.competition-shell .cp-canvas .bt-board-label::before,
+.competition-shell .cp-canvas .bt-board-label::after {
+  flex-basis: 48px;
+}
+.competition-shell .cp-canvas .bt-board-divider span {
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--learner-card) 70%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Cards: source row (Hanzi / audio) and meaning row. */
+.competition-shell .cp-canvas .bt-match-item {
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--learner-card);
+  color: var(--text-main);
+  box-shadow: var(--learner-shadow-card);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s, background-color 0.15s;
+}
+.competition-shell .cp-canvas .bt-match-item:hover:not(.solved) {
+  border-color: var(--learner-jade-500);
+  box-shadow: var(--learner-shadow-lift);
+}
+.competition-shell .cp-canvas .bt-match-item:active:not(.solved) {
+  transform: scale(0.96);
+}
+.competition-shell .cp-canvas .bt-match-item.bt-match-word,
+.competition-shell .cp-canvas .bt-match-item.bt-match-audio {
+  min-width: 112px;
+  padding-block: 14px;
+  padding-inline: 20px;
+}
+/* The 1-5 shortcut badge sits inside the card's left padding. */
+.competition-shell .cp-canvas .bt-match-item.bt-has-key {
+  padding-inline: 44px 16px;
+}
+.competition-shell .cp-canvas .bt-match-item.bt-match-word {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.competition-shell .cp-canvas .bt-match-item.bt-match-audio {
+  font-size: 1.75rem;
+  color: var(--learner-jade-700);
+}
+.competition-shell .cp-canvas .bt-match-col:last-child .bt-match-item {
+  min-width: 0;
+  padding: 12px 20px;
+  border: 1px solid color-mix(in srgb, var(--learner-emerald-deep) 10%, transparent);
+  background: color-mix(in srgb, var(--learner-card) 95%, transparent);
+  color: var(--learner-silver-deep);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.competition-shell .cp-canvas .bt-match-item.selected {
+  border-width: 2px;
+  border-color: var(--primary);
+  background: var(--learner-card);
+  color: var(--learner-jade-700);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--learner-jade-500) 30%, transparent),
+    var(--learner-shadow-lift);
+  transform: scale(1.04);
+}
+.competition-shell .cp-canvas .bt-match-col:last-child .bt-match-item.selected {
+  background: var(--learner-mint-soft);
+  color: var(--learner-emerald-deep);
+  font-weight: 700;
+}
+.competition-shell .cp-canvas .bt-match-item.solved {
+  border-color: var(--success);
+  background: var(--learner-mint-soft);
+  color: var(--learner-jade-700);
+  box-shadow: none;
+}
+.competition-shell .cp-canvas .bt-match-item.wrong {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--learner-card));
+}
+.competition-shell .cp-canvas .bt-playing {
+  margin-left: 4px;
+  color: var(--learner-jade-700);
+  font-size: 0.75rem;
+  font-weight: 700;
+  animation: cpPulse 1.2s ease-in-out infinite;
+}
+
+/* ── Typing board ── */
+.competition-shell .cp-canvas .bt-type-list {
+  max-width: 880px;
+  gap: 20px;
+}
+.competition-shell .cp-canvas .bt-type-row {
+  flex: 1 1 220px;
+  max-width: 280px;
+  padding: 20px;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--learner-card);
+  box-shadow: var(--learner-shadow-card);
+}
+.competition-shell .cp-canvas .bt-type-row:focus-within {
+  border: 2px solid var(--primary);
+  padding: 19px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--learner-jade-500) 20%, transparent),
+    var(--learner-shadow-lift);
+}
+.competition-shell .cp-canvas .bt-type-row.correct {
+  border-color: var(--success);
+  background: var(--learner-card);
+}
+.competition-shell .cp-canvas .bt-type-row.incorrect {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--learner-card));
+}
+.competition-shell .cp-canvas .bt-hanzi {
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+.competition-shell .cp-canvas .bt-type-input {
+  padding: 10px 12px;
+  border: 1.5px solid var(--learner-border-input);
+  border-radius: 12px;
+  font-size: 1.4rem;
+}
+.competition-shell .cp-canvas .bt-type-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--learner-jade-500) 20%, transparent);
+}
+
+/* ── Lesson-mode tasks on the canvas ── */
+.competition-shell .cp-canvas.lesson-trainer .lt-task {
+  gap: 20px;
+}
+
+/* ── Action bar: Leave room (left) + the activity's Skip / Next (right) ── */
+.competition-shell .cp-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 0;
+  margin-top: 0;
+  padding: 14px 24px;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--learner-card);
+  box-shadow: var(--learner-shadow-card);
+}
+.competition-shell .cp-quit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: var(--learner-surface-low);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, transform 0.1s;
+}
+.competition-shell .cp-quit:hover {
+  background: var(--learner-border-subtle);
+  color: var(--text-main);
+}
+.competition-shell .cp-quit:active {
+  transform: scale(0.97);
+}
+.competition-shell .cp-action-slot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+.competition-shell .cp-action-slot .btn {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 28px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.competition-shell .cp-action-slot .btn.secondary,
+.competition-shell .cp-action-slot .skip-bottom-btn.btn.secondary {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--learner-card);
+  box-shadow: var(--learner-shadow-lift);
+}
+
+/* ── Leaderboard ── */
+.competition-shell .cp-leaderboard {
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--learner-card);
+  box-shadow: var(--learner-shadow-card);
+}
+.competition-shell .cp-leaderboard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--learner-border-subtle);
+}
+.competition-shell .cp-leaderboard-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.competition-shell .cp-leaderboard-head h3 svg {
+  color: var(--learner-gold);
+  font-size: 1rem;
+}
+.competition-shell .cp-count-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--learner-mint-border);
+  border-radius: 6px;
+  background: var(--learner-mint-soft);
+  color: var(--learner-jade-700);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.competition-shell .cp-leaderboard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Medal cards */
+.competition-shell .cp-podium {
+  position: relative;
+  padding: 12px;
+  border: 2px solid var(--learner-silver);
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    var(--learner-surface-low),
+    var(--learner-border-subtle)
+  );
+  box-shadow: 0 10px 20px -5px color-mix(in srgb, var(--learner-silver) 22%, transparent);
+  transition: transform 0.3s;
+}
+.competition-shell .cp-podium:hover {
+  transform: scale(1.01);
+}
+.competition-shell .cp-podium-gold {
+  border-color: var(--learner-gold);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--learner-gold) 6%, var(--learner-card)),
+    color-mix(in srgb, var(--learner-gold) 22%, var(--learner-card))
+  );
+  box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--learner-gold) 30%, transparent);
+}
+.competition-shell .cp-podium-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.competition-shell .cp-podium-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.competition-shell .cp-rank-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--learner-silver), var(--learner-silver-deep));
+  color: var(--learner-card);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.competition-shell .cp-podium-gold .cp-rank-badge {
+  background: linear-gradient(135deg, var(--learner-gold), var(--learner-gold-deep));
+}
+.competition-shell .cp-crown {
+  position: absolute;
+  top: -10px;
+  left: 6px;
+  color: var(--learner-gold-deep);
+  font-size: 0.8rem;
+}
+.competition-shell .cp-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--learner-silver-deep);
+  color: var(--learner-card);
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--learner-slate-muted);
+}
+.competition-shell .cp-podium-gold .cp-avatar {
+  background: var(--learner-ink-deep);
+  color: var(--learner-gold);
+  box-shadow: 0 0 0 2px var(--learner-gold);
+}
+.competition-shell .cp-avatar-sm {
+  width: 20px;
+  height: 20px;
+  background: var(--learner-jade-600);
+  box-shadow: none;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+.competition-shell .cp-podium-name {
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.competition-shell .cp-tag {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--learner-slate-muted);
+  border-radius: 4px;
+  background: var(--learner-card);
+  color: var(--learner-silver-deep);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.competition-shell .cp-tag-you {
+  border-color: transparent;
+  background: var(--learner-gold);
+  color: var(--learner-card);
+}
+.competition-shell .cp-points {
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.competition-shell .cp-points small {
+  color: var(--learner-silver);
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+.competition-shell .cp-podium-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--learner-gold) 45%, transparent);
+  color: var(--learner-silver-deep);
+  font-size: 0.625rem;
+  font-weight: 500;
+}
+.competition-shell .cp-podium-progress .cp-bar-track {
+  height: 6px;
+}
+.competition-shell .cp-podium-progress strong {
+  font-weight: 800;
+}
+
+/* The rest of the room */
+.competition-shell .cp-others {
+  padding: 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--learner-surface-low) 60%, transparent);
+}
+.competition-shell .cp-others-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: var(--learner-slate-muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.competition-shell .cp-others ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.competition-shell .cp-others li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--learner-border-subtle);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.competition-shell .cp-others li:first-child {
+  border-top: 0;
+}
+.competition-shell .cp-others li.cp-other-me {
+  color: var(--text-main);
+  font-weight: 700;
+}
+.competition-shell .cp-other-who,
+.competition-shell .cp-other-points {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.competition-shell .cp-other-rank {
+  padding: 1px 4px;
+  border: 1px solid var(--learner-border-subtle);
+  border-radius: 4px;
+  background: var(--learner-surface-low);
+  color: var(--learner-slate-muted);
+  font-size: 0.5625rem;
+  font-weight: 700;
+}
+.competition-shell .cp-other-points {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.competition-shell .cp-other-points small {
+  color: var(--learner-slate-muted);
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+.competition-shell .cp-others-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--learner-border-subtle);
+  color: var(--learner-silver);
+  font-size: 0.625rem;
+  font-weight: 500;
+}
+.competition-shell .cp-others-foot button {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.625rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.competition-shell .cp-others-foot button:hover {
+  text-decoration: underline;
+}
+
+/* ── Responsive ── */
+@media (min-width: 1280px) {
+  .competition-shell .cp-play-grid {
+    grid-template-columns: minmax(0, 1fr) 384px;
+  }
+}
+@media (max-width: 900px) {
+  .competition-shell .cp-play-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .competition-shell .cp-canvas {
+    min-height: 320px;
+    border-radius: 16px;
+  }
+  .competition-shell .cp-action-bar {
+    padding: 12px;
+  }
+  .competition-shell .cp-quit span {
+    display: none;
+  }
+}

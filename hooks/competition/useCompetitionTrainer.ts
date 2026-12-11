@@ -13,10 +13,10 @@
 // endpoint rather than compute locally, so all players get an identical list.
 
 import { useCallback, useEffect, useState } from "react";
-import { useT } from "@/components/i18n/I18nProvider";
 import { resolveTrainerWords } from "@/lib/api/learner/vocabTrainer";
 import { getSessionBookWords } from "@/lib/api/learner/competition";
 import { vocabActivityTypes } from "@/lib/competition/roomLogic";
+import type { PlayProgress } from "@/lib/competition/playProgress";
 import { buildActivities, type Activity, type TrainerWord } from "@/lib/lessons/vocabTrainer";
 import type { CompetitionRoom, CompetitionSession } from "@/lib/types/competition";
 
@@ -39,7 +39,6 @@ export function useCompetitionTrainer({
   ) => void;
   onFinish: () => void;
 }) {
-  const { t } = useT();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [noWords, setNoWords] = useState(false);
   const [index, setIndex] = useState(0);
@@ -97,22 +96,20 @@ export function useCompetitionTrainer({
     [onAnswer]
   );
 
+  // onFinish sets state in the parent, so it must run from the event handler, never
+  // from inside a setIndex updater (React runs updaters during render).
   const advance = useCallback(() => {
-    setIndex((i) => {
-      const next = i + 1;
-      if (next >= activities.length) {
-        onFinish();
-        return i;
-      }
-      return next;
-    });
-  }, [activities.length, onFinish]);
+    const next = index + 1;
+    if (next >= activities.length) onFinish();
+    else setIndex(next);
+  }, [index, activities.length, onFinish]);
 
   const activity = activities[index] ?? null;
   const totalGroups = activities.length ? activities[activities.length - 1].groupIndex + 1 : 1;
-  const counterText = activity
-    ? t("vocab_trainer.group_counter", { current: activity.groupIndex + 1, total: totalGroups })
-    : "";
+  const progress: PlayProgress = {
+    current: activity ? activity.groupIndex + 1 : 0,
+    total: totalGroups,
+  };
 
-  return { status, activity, activityKey: index, counterText, recordAnswer, advance };
+  return { status, activity, activityKey: index, progress, recordAnswer, advance };
 }

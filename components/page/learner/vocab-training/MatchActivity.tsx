@@ -18,7 +18,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faVolumeHigh, faStop } from "@fortawesome/free-solid-svg-icons";
+import { faArrowDown, faVolumeHigh, faStop } from "@fortawesome/free-solid-svg-icons";
 import { useT } from "@/components/i18n/I18nProvider";
 import { vocabAudioUrl } from "@/lib/audio";
 import { now } from "@/lib/clock";
@@ -41,6 +41,7 @@ export function MatchActivity({
   onAdvance,
   autoAdvance = false,
   keyboardShortcuts = false,
+  boardLabels,
 }: {
   activity: Activity;
   onRecord: (
@@ -55,6 +56,9 @@ export function MatchActivity({
   // Learn Together plays without a Continue button; see the file header.
   autoAdvance?: boolean;
   keyboardShortcuts?: boolean;
+  // Learn Together's Jade board: a caption over the source row, a divider pill between
+  // the rows, and a "playing" tag on the audio card that is sounding. Solo omits them.
+  boardLabels?: { source: string; divider: string; playing: string };
 }) {
   const { t, lang } = useT();
   const slot = useTrainerActionSlot();
@@ -253,6 +257,11 @@ export function MatchActivity({
       <div className="bt-match">
         <div className="instruction">{t(`vocab_trainer.${matchCfg.instruction}`)}</div>
         <div className="bt-match-board bt-match-board-rows">
+          {boardLabels && (
+            <div className="bt-board-label">
+              <span>{boardLabels.source}</span>
+            </div>
+          )}
           <div className="bt-match-col">
             {words.map((row, idx) => {
               const keyChar = showKeys ? LEFT_KEYS[idx] : null;
@@ -276,10 +285,20 @@ export function MatchActivity({
                     row.word
                   )}
                   {keyChar && <span className="bt-key-hint">{keyChar.toUpperCase()}</span>}
+                  {boardLabels && playingWord === row.word && (
+                    <span className="bt-playing">{boardLabels.playing}</span>
+                  )}
                 </button>
               );
             })}
           </div>
+          {boardLabels && (
+            <div className="bt-board-divider">
+              <span>
+                <FontAwesomeIcon icon={faArrowDown} aria-hidden /> {boardLabels.divider}
+              </span>
+            </div>
+          )}
           <div className="bt-match-col">
             {rightWords.map((row) => (
               <button

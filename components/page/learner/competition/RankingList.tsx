@@ -10,7 +10,10 @@ export function RankingList({ scores }: { scores: CompetitionScore[] }) {
   return (
     <div className="ranking-list">
       {scores.map((score, index) => (
-        <div className="ranking-row" key={score.user_id}>
+        <div
+          className={`ranking-row${index === 0 ? " is-first" : index === 1 ? " is-second" : ""}`}
+          key={score.user_id}
+        >
           <span className="ranking-rank">#{score.rank || index + 1}</span>
           <strong>{score.username}</strong>
           <span>{score.total_points || 0} pts</span>

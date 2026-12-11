@@ -3,6 +3,7 @@
 // session start (already filtered to the room's types), reporting each answer under its
 // passage:line key.
 
+import { StrictMode } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useCompetitionLessonTrainer } from "@/hooks/competition/useCompetitionLessonTrainer";
@@ -59,9 +60,10 @@ describe("useCompetitionLessonTrainer", () => {
 
     expect(result.current.status).toBe("playing");
     expect(result.current.task?.type).toBe("listening");
-    expect(result.current.counterText).toBe("trainer.task_counter");
+    expect(result.current.progress).toEqual({ current: 1, total: TASKS.length });
 
     act(() => result.current.advance());
+    expect(result.current.progress.current).toBe(2);
     expect(result.current.task?.type).toBe("reorder");
     expect(result.current.taskKey).toBe(1);
   });
@@ -97,6 +99,21 @@ describe("useCompetitionLessonTrainer", () => {
 
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(result.current.taskKey).toBe(1);
+  });
+
+  // onFinish sets parent state, so it must not run inside a setState updater (React runs
+  // those during render, and twice under StrictMode).
+  it("calls onFinish once, outside any updater, even under StrictMode", () => {
+    const onFinish = vi.fn();
+    const { result } = renderHook(
+      () => useCompetitionLessonTrainer({ session: session(), onAnswer: vi.fn(), onFinish }),
+      { wrapper: StrictMode }
+    );
+
+    act(() => result.current.advance());
+    act(() => result.current.advance());
+
+    expect(onFinish).toHaveBeenCalledTimes(1);
   });
 
   it("shows the empty state for a session with no tasks, or none at all", () => {

@@ -5,6 +5,7 @@
 // member joins or the host saves settings can neither cancel the word fetch nor
 // rebuild the activities mid-game.
 
+import { StrictMode } from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { useCompetitionTrainer } from "@/hooks/competition/useCompetitionTrainer";
@@ -64,7 +65,8 @@ describe("useCompetitionTrainer", () => {
     await waitFor(() => expect(result.current.status).toBe("playing"));
     expect(trainerApi.resolveTrainerWords).toHaveBeenCalledWith({ lesson_ids: ["H1_10_1"] });
     expect(result.current.activity?.type).toBe("typing");
-    expect(result.current.counterText).toBe("vocab_trainer.group_counter");
+    expect(result.current.progress.current).toBe(1);
+    expect(result.current.progress.total).toBeGreaterThanOrEqual(1);
   });
 
   it("does not refetch or rebuild when a room_state brings an equal room object", async () => {
@@ -107,6 +109,22 @@ describe("useCompetitionTrainer", () => {
     await waitFor(() => expect(result.current.status).toBe("playing"));
 
     // One typing activity for five words, so a single advance ends the run.
+    act(() => result.current.advance());
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+
+  // onFinish sets parent state, so it must not run inside a setState updater: React runs
+  // updaters during render (the "Cannot update a component while rendering" warning) and
+  // StrictMode runs them twice, which would send participant_finished twice.
+  it("calls onFinish once, outside any updater, even under StrictMode", async () => {
+    vi.mocked(trainerApi.resolveTrainerWords).mockResolvedValue(WORDS);
+    const onFinish = vi.fn();
+    const { result } = renderHook(
+      () => useCompetitionTrainer({ room: room(), session: null, onAnswer: vi.fn(), onFinish }),
+      { wrapper: StrictMode }
+    );
+    await waitFor(() => expect(result.current.status).toBe("playing"));
+
     act(() => result.current.advance());
     expect(onFinish).toHaveBeenCalledTimes(1);
   });

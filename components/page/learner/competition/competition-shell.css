@@ -1,26 +1,32 @@
 /* ─────────────────────────────────────────────
-   LEARN TOGETHER (.competition-shell) — the real-time vocabulary competition.
-   Ported from Learning/web_app/static/competition/competition.css plus the shared
-   multi_select.css the legacy page loads alongside it. It wears the milestone
-   trainers' palette (teal accent, near-black text, mint cards), and the in-room
+   LEARN TOGETHER (.competition-shell) — the real-time vocabulary competition,
+   in the Jade Academy look: a porcelain-white card on a soft canvas, emerald actions,
+   hairline slate borders. Ported from Learning/web_app/static/competition/competition.css
+   plus the shared multi_select.css the legacy page loads alongside it. The in-room
    .vocab-trainer / .lesson-trainer boards resolve their colours against the tokens
-   defined here.
+   defined here; the play screen's own layout lives in ./competition-play.css.
    ───────────────────────────────────────────── */
 .competition-shell {
-  --primary: var(--learner-nav);
-  --primary-hover: var(--learner-emerald-deep);
+  --primary: var(--learner-jade-600);
+  --primary-hover: var(--learner-jade-700);
   --secondary: var(--learner-mint-soft);
-  --secondary-hover: var(--learner-bg);
-  --text-main: var(--learner-ink);
+  --secondary-hover: var(--learner-mint-border);
+  --text-main: var(--learner-ink-deep);
   --text-muted: var(--learner-slate);
   --card-bg: var(--learner-card);
-  --success: #10b981;
-  --danger: #ef4444;
-  --border-soft: color-mix(in srgb, var(--primary) 18%, transparent);
-  width: min(1120px, 100%);
-  margin: 0 auto;
-  padding: 32px 20px;
-  color: var(--learner-ink);
+  --success: var(--learner-jade-500);
+  --danger: var(--learner-ruby);
+  --border-soft: var(--learner-border-subtle);
+  width: min(1280px, 100%);
+  margin: 16px auto;
+  padding: clamp(16px, 3vw, 32px);
+  color: var(--text-main);
+  background: var(--learner-canvas);
+  border-radius: 24px;
+}
+/* The play screen gives the board room: the canvas and leaderboard sit edge to edge. */
+.competition-shell.is-play {
+  padding: clamp(12px, 2vw, 24px);
 }
 
 .competition-screen {
@@ -66,38 +72,48 @@
   /* min(100%, 300px) so a column can shrink below 300px on very small phones
      instead of overflowing the row (minmax(300px, …) can't go under 300). */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 16px;
+  gap: 24px;
 }
 
 .competition-shell .competition-panel {
-  background: var(--learner-bg);
-  border: 1px solid var(--learner-bg-border);
-  border-radius: 8px;
-  padding: 22px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  background: var(--learner-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--learner-shadow-card);
 }
 
 .competition-shell .competition-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .competition-shell .competition-form label {
   color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 .competition-shell .competition-form select,
 .competition-shell .competition-form input,
 .competition-shell .chat-input-row input {
   width: 100%;
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
+  border: 1.5px solid var(--learner-border-input);
+  border-radius: 12px;
   padding: 12px;
   color: var(--text-main);
-  background: #fff;
+  background: var(--learner-card);
   font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.competition-shell .competition-form select:focus,
+.competition-shell .competition-form input:focus,
+.competition-shell .chat-input-row input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--learner-jade-500) 20%, transparent);
 }
 .competition-shell .competition-form select:disabled {
   cursor: not-allowed;
@@ -105,41 +121,50 @@
 }
 
 .competition-shell .competition-error {
-  color: #a12626;
-  background: #fff1f1;
-  border: 1px solid #e9bcbc;
-  border-radius: 6px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--learner-card));
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-radius: 12px;
   padding: 10px 12px;
   margin: 0;
 }
 
-/* ── Buttons (styles.css .btn, scoped) ── */
+/* ── Buttons (styles.css .btn, scoped) ──
+   Primary: solid emerald. Secondary: mint wash with a mint hairline. */
 .competition-shell .btn {
-  padding: 15px 20px;
-  border: none;
-  border-radius: 8px;
+  padding: 12px 20px;
+  border: 1px solid var(--learner-mint-border);
+  border-radius: 12px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 1rem;
+  font-weight: 600;
   font-family: inherit;
   transition: all 0.2s;
   background: var(--secondary);
-  color: var(--text-main);
+  color: var(--learner-emerald-deep);
   text-align: left;
   display: flex;
   flex-direction: column;
 }
 .competition-shell .btn:hover {
   background: var(--secondary-hover);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
+}
+.competition-shell .btn:active {
+  transform: scale(0.97);
 }
 .competition-shell .btn.primary {
   background: var(--primary);
-  color: #fff;
+  border-color: transparent;
+  color: #ffffff;
+  font-weight: 700;
   text-align: center;
   align-items: center;
+  box-shadow: var(--learner-shadow-card);
 }
 .competition-shell .btn.primary:hover {
   background: var(--primary-hover);
+  box-shadow: var(--learner-shadow-lift);
 }
 .competition-shell .btn.primary:disabled {
   opacity: 0.6;
@@ -147,21 +172,26 @@
   transform: none;
 }
 
+/* The lobby's room-code bar. */
 .competition-room-bar {
-  background: var(--learner-bg);
-  border: 1px solid var(--learner-bg-border);
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 16px;
+  background: var(--learner-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  box-shadow: var(--learner-shadow-card);
 }
 .competition-shell .competition-label {
   display: block;
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   margin-bottom: 4px;
 }
 .competition-shell .competition-summary {
@@ -179,9 +209,9 @@
 .competition-shell .member-row,
 .competition-shell .chat-message,
 .competition-shell .ranking-row {
-  border: 1px solid var(--learner-bg-border);
-  border-radius: 8px;
-  background: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: var(--learner-card);
   padding: 10px 12px;
 }
 .competition-shell .member-row {
@@ -225,80 +255,13 @@
   gap: 8px;
 }
 
-.competition-section-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.competition-shell .competition-progress {
-  color: var(--text-muted);
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-/* In-room play: the shared vocab trainer on the left, live scoreboard on the right. */
-.competition-play-grid {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 16px;
-  align-items: start;
-}
-.competition-shell .competition-trainer {
-  /* The milestone trainer's task card: mint, with white cards inside. */
-  background: var(--learner-bg);
-  border: 1px solid var(--learner-bg-border);
-  border-radius: 16px;
-  box-shadow: 0 18px 44px color-mix(in srgb, var(--primary) 8%, transparent);
-  padding: clamp(18px, 4vw, 30px);
-  min-height: 360px;
-}
-.competition-shell .competition-scoreboard-panel {
-  background: var(--learner-bg);
-  border: 1px solid var(--learner-bg-border);
-  border-radius: 8px;
-  padding: 18px;
-}
-.competition-shell .competition-scoreboard-panel h3 {
-  margin-bottom: 12px;
-}
-.competition-shell .competition-scoreboard-panel .ranking-list {
-  margin: 0;
-}
-
-.competition-action-bar {
-  display: flex;
-  justify-content: center;
-  margin-top: 18px;
-  min-height: 52px;
-}
-.competition-shell .competition-action-bar .btn {
-  min-width: 220px;
-}
-/* The in-room action button matches the milestone trainer's Next/Check button
-   (.trainer-action-slot.milestone-nav-slot .btn): rounder corners and the same
-   padding/weight. Scoped to the play screen's action bar, so the lobby / setup /
-   ranking buttons keep their own look. */
-.competition-shell .competition-action-bar .btn.primary {
-  border-radius: 12px;
-  padding: 14px 28px;
-  font-weight: 600;
-}
-
 .competition-shell .competition-empty {
   text-align: center;
   color: var(--text-muted);
   padding: 40px 0;
 }
 
-.competition-shell .score-pill {
-  background: rgba(16, 185, 129, 0.13);
-  color: var(--success);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-weight: 800;
-}
-
+/* Waiting + final ranking: the leaderboard rows, with the podium places picked out. */
 .competition-shell .waiting-panel {
   text-align: center;
 }
@@ -313,10 +276,24 @@
   grid-template-columns: 56px 1fr auto;
   align-items: center;
   gap: 12px;
+  text-align: left;
 }
 .competition-shell .ranking-rank {
-  font-weight: 900;
+  font-weight: 800;
   color: var(--primary);
+}
+.competition-shell .ranking-row.is-first {
+  border: 2px solid var(--learner-gold);
+  background: color-mix(in srgb, var(--learner-gold) 10%, var(--learner-card));
+}
+.competition-shell .ranking-row.is-first .ranking-rank {
+  color: var(--learner-gold-deep);
+}
+.competition-shell .ranking-row.is-second {
+  border: 2px solid var(--learner-silver);
+}
+.competition-shell .ranking-row.is-second .ranking-rank {
+  color: var(--learner-silver-deep);
 }
 
 .competition-setup-actions,
@@ -331,14 +308,10 @@
 .competition-lobby-actions .competition-start-btn {
   margin-top: 0;
 }
-@media (max-width: 900px) {
-  .competition-play-grid {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 640px) {
   .competition-shell {
-    padding: 20px 12px;
+    margin: 8px auto;
+    border-radius: 16px;
   }
   .competition-room-bar {
     flex-direction: column;
@@ -355,14 +328,14 @@
 .competition-shell .competition-join-column {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
   min-width: 0;
 }
 .competition-shell .competition-open-rooms-empty {
   color: var(--text-muted);
   background: var(--secondary);
-  border: 1px dashed var(--border-soft);
-  border-radius: 8px;
+  border: 1px dashed var(--learner-mint-border);
+  border-radius: 12px;
   padding: 18px;
   margin: 0;
   text-align: center;
@@ -380,10 +353,15 @@
   flex-direction: column;
   align-items: stretch;
   gap: 10px;
-  background: #fff;
+  background: var(--learner-card);
   border: 1px solid var(--border-soft);
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 14px 16px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.competition-shell .open-room-card:hover {
+  border-color: var(--learner-mint-border);
+  box-shadow: var(--learner-shadow-lift);
 }
 .competition-shell .open-room-info {
   display: flex;
@@ -426,12 +404,6 @@
 }
 .competition-shell .open-room-page-btn {
   padding: 8px 16px;
-  background: var(--secondary);
-  color: var(--text-main);
-  border: 1px solid var(--border-soft);
-}
-.competition-shell .open-room-page-btn:hover:not(:disabled) {
-  background: var(--secondary-hover);
 }
 .competition-shell .open-room-page-btn:disabled {
   opacity: 0.5;

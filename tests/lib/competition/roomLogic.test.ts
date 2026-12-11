@@ -11,6 +11,7 @@ import {
   numericSort,
   parsePassageId,
   parseTypeValues,
+  roomChipParts,
   roomSummary,
   vocabActivityTypes,
 } from "@/lib/competition/roomLogic";
@@ -290,5 +291,26 @@ describe("host controls", () => {
   it("hides the host controls once the room is running", () => {
     expect(canManageRoom(room, 7)).toBe(true);
     expect(canManageRoom({ ...room, status: "running" }, 7)).toBe(false);
+  });
+});
+
+describe("roomChipParts", () => {
+  const room = (lesson_ids: string[], extra: Partial<CompetitionRoom> = {}) =>
+    ({ level: 2, category: "vocab", lesson_ids, activity_type: "all", members: [], ...extra }) as CompetitionRoom;
+
+  it("names the lesson when the room plays exactly one", () => {
+    expect(roomChipParts(room(["H2_2_1", "H2_2_2"]))).toEqual({ source: "HSK 2", lesson: "2" });
+  });
+
+  it("drops the lesson when several are mixed", () => {
+    expect(roomChipParts(room(["H2_2_1", "H2_3_1"]))).toEqual({ source: "HSK 2", lesson: null });
+  });
+
+  it("reads upper levels", () => {
+    expect(roomChipParts(room(["H8_4_1"], { level: 8 }))).toEqual({ source: "HSK 8", lesson: "4" });
+  });
+
+  it("shows the book code for a book room", () => {
+    expect(roomChipParts(room(["AML_1_1"], { category: "book" })).source).toBe("AML");
   });
 });

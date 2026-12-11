@@ -12,8 +12,8 @@
 // in the same order. This hook only walks that list.
 
 import { useCallback, useState } from "react";
-import { useT } from "@/components/i18n/I18nProvider";
 import { lessonItemKey } from "@/lib/competition/roomLogic";
+import type { PlayProgress } from "@/lib/competition/playProgress";
 import type { CompetitionSession } from "@/lib/types/competition";
 import type { LessonTask } from "@/lib/types/lesson";
 
@@ -28,21 +28,17 @@ export function useCompetitionLessonTrainer({
   onAnswer: (itemKey: string, taskType: string, isCorrect: boolean, responseMs: number) => void;
   onFinish: () => void;
 }) {
-  const { t } = useT();
   const [index, setIndex] = useState(0);
 
   const tasks: LessonTask[] = session?.lesson_tasks ?? [];
 
+  // onFinish sets state in the parent, so it must run from the event handler, never
+  // from inside a setIndex updater (React runs updaters during render).
   const advance = useCallback(() => {
-    setIndex((i) => {
-      const next = i + 1;
-      if (next >= tasks.length) {
-        onFinish();
-        return i;
-      }
-      return next;
-    });
-  }, [tasks.length, onFinish]);
+    const next = index + 1;
+    if (next >= tasks.length) onFinish();
+    else setIndex(next);
+  }, [index, tasks.length, onFinish]);
 
   // The task components report (task, answer, isCorrect, skipped, ms); the socket needs
   // the task's identity and whether it was right. A skip is simply a wrong answer.
@@ -61,9 +57,8 @@ export function useCompetitionLessonTrainer({
 
   const task = tasks[index] ?? null;
   const status: CompetitionLessonStatus = tasks.length ? "playing" : "empty";
-  const counterText = task
-    ? t("trainer.task_counter", { current: index + 1, total: tasks.length })
-    : "";
 
-  return { status, task, taskKey: index, counterText, recordAnswer, advance };
+  const progress: PlayProgress = { current: task ? index + 1 : 0, total: tasks.length };
+
+  return { status, task, taskKey: index, progress, recordAnswer, advance };
 }
