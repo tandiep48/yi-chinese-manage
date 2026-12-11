@@ -1,6 +1,6 @@
 // @vitest-environment node
 // tests/lib/lessons/hskLevels.test.ts
-// The HSK level table covers 1-9; only 1-6 have cover artwork so far.
+// The HSK level table covers 1-9.
 
 import { describe, it, expect } from "vitest";
 import { HSK_LEVELS, getLevel, hskLevelFromPassageId, partPickerHref } from "@/lib/lessons/lessons";
@@ -12,9 +12,8 @@ describe("HSK level table", () => {
     expect(HSK_LEVELS.map((l) => l.key)).toEqual(HSK_LEVELS.map((l) => `HSK${l.level}`));
   });
 
-  it("flags cover artwork only for HSK 1-6", () => {
-    expect(HSK_LEVELS.filter((l) => l.hasCover).map((l) => l.level)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(getLevel("hsk8")?.hasCover).toBe(false);
+  it("looks a level up by key, case-insensitively", () => {
+    expect(getLevel("hsk8")?.level).toBe(8);
   });
 
   it("feeds the Learn Together level select", () => {

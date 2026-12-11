@@ -1,15 +1,15 @@
 export const LESSON_CONSTANTS = {
   HSK_LEVELS: [
-    { key: "HSK1", level: 1, label: "HSK 1", color: "#d9d9d8", hasCover: true },
-    { key: "HSK2", level: 2, label: "HSK 2", color: "#d0f1d2", hasCover: true },
-    { key: "HSK3", level: 3, label: "HSK 3", color: "#99d8e9", hasCover: true },
-    { key: "HSK4", level: 4, label: "HSK 4", color: "#fce084", hasCover: true },
-    { key: "HSK5", level: 5, label: "HSK 5", color: "#fcb86f", hasCover: true },
-    { key: "HSK6", level: 6, label: "HSK 6", color: "#ee5550", hasCover: true },
-    // HSK 7-9 have no cover artwork yet: the pickers show the level as text instead.
-    { key: "HSK7", level: 7, label: "HSK 7", color: "#d8cbf2", hasCover: false },
-    { key: "HSK8", level: 8, label: "HSK 8", color: "#f4c6dc", hasCover: false },
-    { key: "HSK9", level: 9, label: "HSK 9", color: "#c3d0e0", hasCover: false },
+    { key: "HSK1", level: 1, label: "HSK 1", color: "#d9d9d8" },
+    { key: "HSK2", level: 2, label: "HSK 2", color: "#d0f1d2" },
+    { key: "HSK3", level: 3, label: "HSK 3", color: "#99d8e9" },
+    { key: "HSK4", level: 4, label: "HSK 4", color: "#fce084" },
+    { key: "HSK5", level: 5, label: "HSK 5", color: "#fcb86f" },
+    { key: "HSK6", level: 6, label: "HSK 6", color: "#ee5550" },
+    // HSK 7-9 use the cover artwork background (palette_config.json thumbnail_bg_hex).
+    { key: "HSK7", level: 7, label: "HSK 7", color: "#9b72cf" },
+    { key: "HSK8", level: 8, label: "HSK 8", color: "#566bc4" },
+    { key: "HSK9", level: 9, label: "HSK 9", color: "#8c3a52" },
   ],
   LESSONS_PER_LEVEL: 8,
   PARTS_PER_LESSON: 3

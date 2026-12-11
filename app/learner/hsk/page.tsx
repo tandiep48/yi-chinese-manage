@@ -31,29 +31,22 @@ export default function HskLevelPickerPage() {
               className="level-picker-card"
               style={{ backgroundColor: lvl.color }}
             >
-              {lvl.hasCover ? (
-                <>
-                  <div className="level-icon">
-                    <GcsImage
-                      src={hskImageUrl(lvl.level)}
-                      alt={lvl.label}
-                      // Fall back to the text label if the cover image is unavailable.
-                      onFallbackFailed={(img) => {
-                        img.style.display = "none";
-                        img.parentElement?.parentElement
-                          ?.querySelector<HTMLElement>(".level-name")
-                          ?.style.setProperty("display", "block");
-                      }}
-                    />
-                  </div>
-                  <div className="level-name" style={{ display: "none" }}>
-                    {lvl.label}
-                  </div>
-                </>
-              ) : (
-                // No cover artwork yet (HSK 7-9): the level itself is the card's content.
-                <div className="level-icon level-icon-text">{lvl.label}</div>
-              )}
+              <div className="level-icon">
+                <GcsImage
+                  src={hskImageUrl(lvl.level)}
+                  alt={lvl.label}
+                  // Fall back to the text label if the cover image is unavailable.
+                  onFallbackFailed={(img) => {
+                    img.style.display = "none";
+                    img.parentElement?.parentElement
+                      ?.querySelector<HTMLElement>(".level-name")
+                      ?.style.setProperty("display", "block");
+                  }}
+                />
+              </div>
+              <div className="level-name" style={{ display: "none" }}>
+                {lvl.label}
+              </div>
             </Link>
           ))}
         </div>

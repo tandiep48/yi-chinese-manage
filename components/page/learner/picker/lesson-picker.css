@@ -181,20 +181,6 @@
   object-fit: contain;
   display: block;
 }
-/* HSK 7-9 have no cover image yet: the label stands in for it. */
-.lesson-picker .level-icon.level-icon-text {
-  aspect-ratio: auto;
-  min-height: 160px;
-  width: 100%;
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--learner-emerald-deep);
-}
-.lesson-picker .picker-header-image.picker-header-image-text {
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--learner-emerald-deep);
-}
 .lesson-picker .level-name {
   font-weight: 800;
   font-size: 1.35rem;

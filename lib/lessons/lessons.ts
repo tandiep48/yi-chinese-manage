@@ -10,7 +10,6 @@ export interface HskLevel {
   level: number; // 1
   label: string; // "HSK 1"
   color: string; // level-card background
-  hasCover: boolean; // false -> no cover artwork yet, show the label as text
 }
 
 export interface Progress {

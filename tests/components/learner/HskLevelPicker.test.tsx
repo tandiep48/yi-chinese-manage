@@ -1,5 +1,5 @@
 // tests/components/learner/HskLevelPicker.test.tsx
-// The level picker shows a cover image for HSK 1-6 and a text tile for HSK 7-9.
+// The level picker shows a cover image for each of HSK 1-9.
 
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -24,16 +24,11 @@ describe("HSK level picker", () => {
     for (let n = 1; n <= 9; n++) expect(hrefs).toContain(`/learner/hsk/HSK${n}`);
   });
 
-  it("renders a cover image for HSK 1-6", () => {
+  it("renders a cover image for HSK 1-9", () => {
     renderPicker();
-    for (let n = 1; n <= 6; n++) expect(screen.getByAltText(`HSK ${n}`)).toBeInTheDocument();
-  });
-
-  it("renders HSK 7-9 as text with no image", () => {
-    renderPicker();
-    for (let n = 7; n <= 9; n++) {
-      expect(screen.getByText(`HSK ${n}`)).toBeVisible();
-      expect(screen.queryByAltText(`HSK ${n}`)).toBeNull();
+    for (let n = 1; n <= 9; n++) {
+      const img = screen.getByAltText(`HSK ${n}`);
+      expect(img.getAttribute("src")).toContain(`/hsk_images/hsk${n}.png`);
     }
   });
 });
