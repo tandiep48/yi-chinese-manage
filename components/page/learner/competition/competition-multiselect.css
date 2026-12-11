@@ -92,11 +92,27 @@
   color: var(--primary);
 }
 /* The option rows are <label>s inside .competition-form, which stacks its labels in a
-   column; keep checkbox and text on one line. */
+   column and gives every <input> width: 100% plus a 12px padded border. Keep checkbox
+   and text on one line, and reset the checkbox so it doesn't stretch across the row and
+   squeeze the option text. */
 .competition-shell .competition-form .ms-option {
   flex-direction: row;
+  gap: 9px;
   font-weight: 400;
+  color: var(--text-main);
 }
 .competition-shell .competition-form .ms-option-all {
   font-weight: 700;
+}
+.competition-shell .competition-form .ms-option input[type="checkbox"] {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.competition-shell .competition-form .ms-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
