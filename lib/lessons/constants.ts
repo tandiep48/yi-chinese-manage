@@ -12,7 +12,9 @@ export const LESSON_CONSTANTS = {
     { key: "HSK9", level: 9, label: "HSK 9", color: "#8c3a52" },
   ],
   LESSONS_PER_LEVEL: 8,
-  PARTS_PER_LESSON: 3
+  PARTS_PER_LESSON: 3,
+  // Sentences drawn at random for one translation drill.
+  TRANSLATION_DECK_SIZE: 15
 };
 
 // Per-lesson header tint for the part picker, keyed "H<level>-<lesson>". Ported

@@ -59,6 +59,8 @@
   text-align: center;
   border: 1px solid rgba(0, 0, 0, 0.15);
   border-radius: 10px;
+  background: #ffffff;
+  color: var(--ls-text);
   box-sizing: border-box;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
