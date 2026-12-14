@@ -12,6 +12,14 @@ describe("HSK level table", () => {
     expect(HSK_LEVELS.map((l) => l.key)).toEqual(HSK_LEVELS.map((l) => `HSK${l.level}`));
   });
 
+  it("gives each level its picker background color", () => {
+    expect(HSK_LEVELS.map((l) => l.color.toUpperCase())).toEqual(
+      ["D9D9D9", "D0F1D2", "99D8E9", "FBE184", "FCB86F", "EE5550", "9B72CF", "566BC4", "8C3A52"].map(
+        (hex) => `#${hex}`
+      )
+    );
+  });
+
   it("looks a level up by key, case-insensitively", () => {
     expect(getLevel("hsk8")?.level).toBe(8);
   });
