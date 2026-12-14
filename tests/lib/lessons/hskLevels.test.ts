@@ -12,9 +12,9 @@ describe("HSK level table", () => {
     expect(HSK_LEVELS.map((l) => l.key)).toEqual(HSK_LEVELS.map((l) => `HSK${l.level}`));
   });
 
-  it("gives each level its picker background color", () => {
+  it("colors each level like its cover image background", () => {
     expect(HSK_LEVELS.map((l) => l.color.toUpperCase())).toEqual(
-      ["D9D9D9", "D0F1D2", "99D8E9", "FBE184", "FCB86F", "EE5550", "9B72CF", "566BC4", "8C3A52"].map(
+      ["CFCFCF", "B8E9C4", "83CEE7", "F6C960", "FDAD57", "E75048", "9761BC", "3F57A5", "8A2F49"].map(
         (hex) => `#${hex}`
       )
     );
