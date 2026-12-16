@@ -348,12 +348,19 @@
   max-width: 28rem;
   border-top: 1px solid var(--ls-border-subtle);
 }
+/* Steps 2 and 5 share the box of step 3's typing field (.bt-type-input in
+   vocab-trainer.css, with its phone size from trainer-compact.css). */
 .lesson-study .vl-milestone .vl-input {
-  font-size: 0.95rem;
-  padding: 10px 12px;
+  font-size: 22px;
+  padding: 6px 8px;
   border-width: 1px;
   border-color: var(--ls-border-subtle);
-  border-radius: 12px;
+  border-radius: 10px;
+}
+/* The hint is a sentence, not hanzi: kept small so it fits the box on one line. */
+.lesson-study .vl-milestone .vl-input::placeholder { font-size: 1rem; }
+@media (min-width: 601px) {
+  .lesson-study .vl-milestone .vl-input { font-size: 30px; padding: 10px 12px; }
 }
 
 /* Round tools in the card's top corners: shuffle left, audio + stroke stacked right. */
