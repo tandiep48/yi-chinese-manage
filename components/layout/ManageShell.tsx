@@ -2,14 +2,15 @@
 
 // components/layout/ManageShell.tsx
 // Auth gate for /manage: signed-out users and accounts whose role lacks
-// "manage:access" are sent to /manage/login. The login page itself renders bare.
+// "manage:access" are sent to /manage/login, and a page the role cannot open sends
+// them to one it can. The login page itself renders bare.
 // This is UX only — the /api/admin routes enforce the same permissions server-side.
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { canAccessManage } from "@/lib/auth/permissions";
+import { canAccessManage, canOpenManagePage, manageHome } from "@/lib/auth/permissions";
 
 export const MANAGE_LOGIN_PATH = "/manage/login";
 
@@ -19,11 +20,13 @@ export function ManageShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   const isLoginPage = pathname === MANAGE_LOGIN_PATH;
-  const allowed = canAccessManage(user);
+  const signedIn = canAccessManage(user);
+  const allowed = signedIn && canOpenManagePage(user, pathname);
 
   useEffect(() => {
-    if (!loading && !isLoginPage && !allowed) router.replace(MANAGE_LOGIN_PATH);
-  }, [loading, isLoginPage, allowed, router]);
+    if (loading || isLoginPage || allowed) return;
+    router.replace(signedIn ? manageHome(user) : MANAGE_LOGIN_PATH);
+  }, [loading, isLoginPage, allowed, signedIn, user, router]);
 
   if (isLoginPage) return <>{children}</>;
 

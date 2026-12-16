@@ -7,6 +7,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { canOpenManagePage } from "@/lib/auth/permissions";
 
 interface NavItem {
   label: string;
@@ -61,8 +62,8 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
-    label: "Trainer Records",
-    href: "/manage/trainer_record",
+    label: "Student Progress",
+    href: "/manage/student_progress",
     icon: (
       <svg className="h-5 w-5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
         <path d="M3 11.5A1.5 1.5 0 0 1 4.5 10h1A1.5 1.5 0 0 1 7 11.5v4A1.5 1.5 0 0 1 5.5 17h-1A1.5 1.5 0 0 1 3 15.5v-4ZM8 4.5A1.5 1.5 0 0 1 9.5 3h1A1.5 1.5 0 0 1 12 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 8 15.5v-11ZM13 8.5A1.5 1.5 0 0 1 14.5 7h1A1.5 1.5 0 0 1 17 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-7Z" />
@@ -139,7 +140,7 @@ export function Sidebar() {
               Yi Chinese
             </p>
             <p className="text-[10px] text-slate-400 mt-0.5 truncate uppercase tracking-wider">
-              Admin
+              Manage
             </p>
           </div>
         )}
@@ -147,7 +148,7 @@ export function Sidebar() {
 
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto py-4 px-2">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter((item) => canOpenManagePage(user, item.href)).map((item) => {
           const active =
             item.href === "/manage"
               ? pathname === "/manage"

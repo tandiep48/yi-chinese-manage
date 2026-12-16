@@ -1,6 +1,6 @@
 "use client";
 
-// components/page/trainer_record/MarkOldData.tsx
+// components/page/student_progress/MarkOldData.tsx
 // Marks every current trainer answer of one HSK level as old data, for when that
 // level's lessons are replaced. The counts are shown for confirmation first.
 

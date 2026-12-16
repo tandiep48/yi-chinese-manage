@@ -1,9 +1,9 @@
 "use client";
 
-// components/page/trainer_record/ActivityFilters.tsx
-// The one filter row above the trainer-activity charts.
+// components/page/student_progress/ActivityFilters.tsx
+// The one filter row above the student-activity charts.
 
-import type { ActivityPeriod, ActivityQuery } from "@/lib/types/trainerRecord";
+import type { ActivityPeriod, ActivityQuery } from "@/lib/types/studentProgress";
 
 const PERIODS: { value: ActivityPeriod; label: string }[] = [
   { value: "day", label: "Daily" },

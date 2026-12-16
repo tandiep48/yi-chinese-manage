@@ -1,7 +1,7 @@
-// lib/trainerRecord/activity.ts
-// Date ranges, labels and axis ticks for the manage trainer-activity charts.
+// lib/studentProgress/activity.ts
+// Date ranges, labels and axis ticks for the manage student-progress pages.
 
-import type { ActivityPeriod } from "@/lib/types/trainerRecord";
+import type { ActivityPeriod } from "@/lib/types/studentProgress";
 
 // Local calendar date; toISOString() would shift it to UTC.
 export function isoDate(d: Date): string {
@@ -46,4 +46,22 @@ export function axisTicks(max: number): number[] {
   const step = [1, 2, 5, 10].map((n) => n * power).find((s) => s >= rough)!;
   const count = Math.max(1, Math.ceil(max / step));
   return Array.from({ length: count + 1 }, (_, i) => i * step);
+}
+
+export function dateLabel(iso: string | null): string {
+  if (!iso) return "Never";
+  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export function percent(part: number, total: number): string {
+  return total ? `${Math.round((part / total) * 100)}%` : "–";
+}
+
+// "H2_10_3" → "HSK 2 · Lesson 10 · Part 3"; book parts keep their book code.
+export function lessonLabel(lessonId: string): string {
+  const match = /^([A-Z]+?)(\d*)_(\d+)_(\d+)$/.exec(lessonId);
+  if (!match) return lessonId;
+  const [, code, level, lesson, part] = match;
+  const book = code === "H" && level ? `HSK ${level}` : `${code}${level}`;
+  return `${book} · Lesson ${lesson} · Part ${part}`;
 }

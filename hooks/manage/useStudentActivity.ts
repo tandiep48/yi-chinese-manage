@@ -1,21 +1,21 @@
 "use client";
 
-// hooks/manage/useTrainerActivity.ts
-// Filters and data for the trainer-activity charts. The previous result stays on
+// hooks/manage/useStudentActivity.ts
+// Filters and data for one student's activity charts. The previous result stays on
 // screen while a new one loads.
 
 import { useCallback, useEffect, useState } from "react";
-import { getTrainerActivity } from "@/lib/api/manage/trainerRecord";
+import { getStudentActivity } from "@/lib/api/manage/studentProgress";
 import { now } from "@/lib/clock";
-import { defaultRange } from "@/lib/trainerRecord/activity";
-import type { Activity, ActivityPeriod, ActivityQuery } from "@/lib/types/trainerRecord";
+import { defaultRange } from "@/lib/studentProgress/activity";
+import type { Activity, ActivityPeriod, ActivityQuery } from "@/lib/types/studentProgress";
 
 interface Loaded {
   query: ActivityQuery; // what `data` shows, so labels never run ahead of it
   data: Activity;
 }
 
-export function useTrainerActivity() {
+export function useStudentActivity(studentId: number) {
   const [query, setQuery] = useState<ActivityQuery>(() => ({
     period: "day",
     ...defaultRange("day", now()),
@@ -24,23 +24,22 @@ export function useTrainerActivity() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    getTrainerActivity(query)
+    getStudentActivity(studentId, query)
       .then((data) => !cancelled && setLoaded({ query, data }))
       .catch(
         (e) =>
-          !cancelled && setError(e instanceof Error ? e.message : "Failed to load trainer activity")
+          !cancelled && setError(e instanceof Error ? e.message : "Failed to load the activity")
       )
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
-  }, [query, version]);
+  }, [studentId, query]);
 
   const setPeriod = useCallback(
     (period: ActivityPeriod) =>
@@ -63,7 +62,5 @@ export function useTrainerActivity() {
     []
   );
 
-  const refresh = useCallback(() => setVersion((v) => v + 1), []);
-
-  return { query, loaded, loading, error, setPeriod, setDate, setIncludeOld, refresh };
+  return { query, loaded, loading, error, setPeriod, setDate, setIncludeOld };
 }

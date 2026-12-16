@@ -1,11 +1,11 @@
 "use client";
 
-// components/page/trainer_record/ColumnChart.tsx
+// components/page/student_progress/ColumnChart.tsx
 // A small column chart over time, stacked when given several series. Hovering, or
 // focusing it and pressing the arrow keys, shows every value of one column.
 
 import { useState } from "react";
-import { axisTicks } from "@/lib/trainerRecord/activity";
+import { axisTicks } from "@/lib/studentProgress/activity";
 
 export interface ChartSeries {
   name: string;

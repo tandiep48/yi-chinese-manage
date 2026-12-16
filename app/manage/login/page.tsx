@@ -14,7 +14,7 @@ import {
   type CredentialError,
   type FieldErrors,
 } from "@/lib/auth/credentials";
-import { canAccessManage } from "@/lib/auth/permissions";
+import { canAccessManage, manageHome } from "@/lib/auth/permissions";
 
 const inputCls =
   "w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm " +
@@ -50,7 +50,7 @@ export default function ManageLoginPage() {
 
   // Already signed in with access (e.g. an existing session) — skip the form.
   useEffect(() => {
-    if (!loading && canAccessManage(user)) router.replace("/manage");
+    if (!loading && canAccessManage(user)) router.replace(manageHome(user));
   }, [loading, user, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -68,7 +68,7 @@ export default function ManageLoginPage() {
         setError(NO_ACCESS_MESSAGE);
         return;
       }
-      router.replace("/manage");
+      router.replace(manageHome(signedIn));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed.");
     } finally {

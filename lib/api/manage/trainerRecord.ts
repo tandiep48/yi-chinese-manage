@@ -1,19 +1,15 @@
 // lib/api/manage/trainerRecord.ts
-// Admin queries over learners' vocab and lesson trainer answers.
+// Marks an HSK level's vocab and lesson trainer answers as old data.
 
-import type { Activity, ActivityQuery, MarkedOld, OldDataPreview } from "@/lib/types/trainerRecord";
+import type { MarkedOld, OldDataPreview } from "@/lib/types/trainerRecord";
 import { apiFetch } from "../client";
-import { activitySchema, markedOldSchema, oldDataPreviewSchema } from "../schemas/trainer_record";
+import { markedOldSchema, oldDataPreviewSchema } from "../schemas/trainer_record";
 
 function post(path: string, body: object): Promise<unknown> {
   return apiFetch(`/api/admin/trainer-record${path}`, {
     method: "POST",
     body: JSON.stringify(body),
   });
-}
-
-export async function getTrainerActivity(query: ActivityQuery): Promise<Activity> {
-  return activitySchema.parse(await post("/activity/query", query));
 }
 
 // What markOldData(level) would change, without changing it.

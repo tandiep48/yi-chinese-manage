@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { axisTicks, bucketLabel, defaultRange, durationLabel } from "@/lib/trainerRecord/activity";
+import { axisTicks, bucketLabel, defaultRange, durationLabel, lessonLabel, percent } from "@/lib/studentProgress/activity";
 
 describe("defaultRange", () => {
   const thursday = new Date(2026, 11, 17, 0, 30).getTime();
@@ -29,4 +29,17 @@ it("labels buckets and durations", () => {
   expect(bucketLabel("2026-11-01", "month")).toBe("Nov 2026");
   expect(durationLabel(45 * 60_000)).toBe("45 min");
   expect(durationLabel(90 * 60_000)).toBe("1.5 h");
+});
+
+it.each([
+  ["H2_10_3", "HSK 2 · Lesson 10 · Part 3"],
+  ["AML_1_2", "AML · Lesson 1 · Part 2"],
+  ["numbers", "numbers"],
+])("names lesson %s", (id, label) => {
+  expect(lessonLabel(id)).toBe(label);
+});
+
+it("has no percentage of nothing", () => {
+  expect(percent(1, 3)).toBe("33%");
+  expect(percent(0, 0)).toBe("–");
 });
