@@ -51,7 +51,16 @@
     "no_account_prompt": "Don't have an account?",
     "register_here": "Register here",
     "have_account_prompt": "Already have an account?",
-    "login_here": "Log in here"
+    "login_here": "Log in here",
+    "error_username_required": "Enter your username",
+    "error_username_spaces": "Username must not contain spaces",
+    "error_username_too_long": "Username must be 50 characters or fewer",
+    "error_email_required": "Enter your email",
+    "error_email_invalid": "Enter a valid email address",
+    "error_password_required": "Enter your password",
+    "error_password_spaces": "Password must not contain spaces",
+    "error_password_too_short": "Password must be at least 8 characters",
+    "error_password_too_long": "Password must be 255 characters or fewer"
   },
   "flash": {
     "invalid_login": "Invalid username or password",

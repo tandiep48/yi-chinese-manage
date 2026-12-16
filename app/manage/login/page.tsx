@@ -8,6 +8,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import {
+  hasErrors,
+  validateLogin,
+  type CredentialError,
+  type FieldErrors,
+} from "@/lib/auth/credentials";
 import { canAccessManage } from "@/lib/auth/permissions";
 
 const inputCls =
@@ -17,6 +23,18 @@ const inputCls =
   "transition-all";
 
 const labelCls = "block text-xs font-semibold text-slate-600 mb-1";
+
+const fieldErrorCls = "mt-1 text-xs text-red-600";
+
+// The manage area is English-only and loads no i18n bundle, so it words the shared
+// error keys itself.
+const FIELD_MESSAGES: Partial<Record<CredentialError, string>> = {
+  "auth.error_username_required": "Enter your username",
+  "auth.error_username_spaces": "Username must not contain spaces",
+  "auth.error_username_too_long": "Username must be 50 characters or fewer",
+  "auth.error_password_required": "Enter your password",
+  "auth.error_password_too_long": "Password must be 255 characters or fewer",
+};
 
 const NO_ACCESS_MESSAGE = "This account does not have access to the manage area.";
 
@@ -28,6 +46,7 @@ export default function ManageLoginPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [errors, setErrors] = useState<FieldErrors<"username" | "password">>({});
 
   // Already signed in with access (e.g. an existing session) — skip the form.
   useEffect(() => {
@@ -36,8 +55,12 @@ export default function ManageLoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setError("");
+    const invalid = validateLogin({ username, password });
+    setErrors(invalid);
+    if (hasErrors(invalid)) return;
+
+    setSubmitting(true);
     try {
       const signedIn = await login(username.trim(), password);
       if (!canAccessManage(signedIn)) {
@@ -57,6 +80,7 @@ export default function ManageLoginPage() {
     <main className="flex h-full items-center justify-center p-4">
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
       >
         <div className="flex items-center gap-3">
@@ -76,9 +100,15 @@ export default function ManageLoginPage() {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoComplete="username"
-            required
+            aria-invalid={!!errors.username}
+            aria-describedby={errors.username ? "manage-username-error" : undefined}
             className={inputCls}
           />
+          {errors.username && (
+            <p id="manage-username-error" className={fieldErrorCls}>
+              {FIELD_MESSAGES[errors.username]}
+            </p>
+          )}
         </div>
 
         <div>
@@ -89,9 +119,15 @@ export default function ManageLoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
-            required
+            aria-invalid={!!errors.password}
+            aria-describedby={errors.password ? "manage-password-error" : undefined}
             className={inputCls}
           />
+          {errors.password && (
+            <p id="manage-password-error" className={fieldErrorCls}>
+              {FIELD_MESSAGES[errors.password]}
+            </p>
+          )}
         </div>
 
         {error && (

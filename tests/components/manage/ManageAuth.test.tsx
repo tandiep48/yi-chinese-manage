@@ -126,6 +126,22 @@ describe("ManageLoginPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid username or password.");
   });
 
+  it("refuses a username with a space without calling the API", async () => {
+    const login = vi.fn();
+    auth({ login });
+    render(<ManageLoginPage />);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText("Username"), "some one");
+    await user.type(screen.getByLabelText("Password"), "pw");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(screen.getByLabelText("Username")).toHaveAccessibleDescription(
+      "Username must not contain spaces",
+    );
+    expect(login).not.toHaveBeenCalled();
+  });
+
   it("skips the form when an admin session already exists", async () => {
     auth({ user: admin });
     render(<ManageLoginPage />);

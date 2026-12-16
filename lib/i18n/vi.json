@@ -51,7 +51,16 @@
     "no_account_prompt": "Chưa có tài khoản?",
     "register_here": "Đăng ký tại đây",
     "have_account_prompt": "Đã có tài khoản?",
-    "login_here": "Đăng nhập tại đây"
+    "login_here": "Đăng nhập tại đây",
+    "error_username_required": "Vui lòng nhập tên đăng nhập",
+    "error_username_spaces": "Tên đăng nhập không được chứa khoảng trắng",
+    "error_username_too_long": "Tên đăng nhập tối đa 50 ký tự",
+    "error_email_required": "Vui lòng nhập email",
+    "error_email_invalid": "Email không hợp lệ",
+    "error_password_required": "Vui lòng nhập mật khẩu",
+    "error_password_spaces": "Mật khẩu không được chứa khoảng trắng",
+    "error_password_too_short": "Mật khẩu phải có ít nhất 8 ký tự",
+    "error_password_too_long": "Mật khẩu tối đa 255 ký tự"
   },
   "flash": {
     "invalid_login": "Tên đăng nhập hoặc mật khẩu không đúng",

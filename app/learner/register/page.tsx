@@ -10,15 +10,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
+import { AuthField } from "@/components/page/learner/auth/AuthField";
 import { Button } from "@/components/shared/customer_ui/Button/Button";
-
-const inputCls =
-  "w-full rounded-lg border border-black/10 bg-white px-3 py-2.5 text-[15px] " +
-  "text-[var(--learner-text)] placeholder:text-[var(--learner-text-muted)] " +
-  "focus:border-[var(--learner-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--learner-primary)]/20 " +
-  "transition-all";
-
-const labelCls = "block text-sm font-semibold text-[var(--learner-text)] mb-1.5";
+import { hasErrors, validateRegister, type FieldErrors } from "@/lib/auth/credentials";
 
 export default function RegisterPage() {
   const { t } = useT();
@@ -30,13 +24,18 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [errors, setErrors] = useState<FieldErrors<"username" | "email" | "password">>({});
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setError("");
+    const invalid = validateRegister({ username, email, password });
+    setErrors(invalid);
+    if (hasErrors(invalid)) return;
+
+    setSubmitting(true);
     try {
-      await register(username, email, password);
+      await register(username.trim(), email.trim(), password);
       router.push("/learner");
     } catch (err) {
       setError(err instanceof Error ? err.message : t("flash.database_error"));
@@ -52,54 +51,38 @@ export default function RegisterPage() {
           {t("auth.register_heading")}
         </h1>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="register-username" className={labelCls}>
-              {t("auth.username_label")}
-            </label>
-            <input
-              id="register-username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-              required
-              className={inputCls}
-            />
-          </div>
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <AuthField
+            id="register-username"
+            label={t("auth.username_label")}
+            value={username}
+            onValueChange={setUsername}
+            error={errors.username}
+            autoComplete="username"
+          />
 
-          <div>
-            <label htmlFor="register-email" className={labelCls}>
-              {t("auth.email_label")}
-            </label>
-            <input
-              id="register-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-              className={inputCls}
-            />
-          </div>
+          <AuthField
+            id="register-email"
+            type="email"
+            label={t("auth.email_label")}
+            value={email}
+            onValueChange={setEmail}
+            error={errors.email}
+            autoComplete="email"
+          />
 
-          <div>
-            <label htmlFor="register-password" className={labelCls}>
-              {t("auth.password_label")}
-            </label>
-            <input
-              id="register-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="new-password"
-              minLength={8}
-              required
-              className={inputCls}
-            />
-          </div>
+          <AuthField
+            id="register-password"
+            type="password"
+            label={t("auth.password_label")}
+            value={password}
+            onValueChange={setPassword}
+            error={errors.password}
+            autoComplete="new-password"
+          />
 
           {error && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
               {error}
             </p>
           )}
