@@ -83,7 +83,7 @@ Tailwind v4 is configured in CSS — **there is no `tailwind.config.ts`**. All c
 app/learner/<route>/page.tsx      thin page → renders a client component
 app/manage/<entity>/page.tsx      thin page → renders a client component
 components/page/learner/<area>/   learner UI + its scoped .css
-components/page/<entity>/         manage UI (book, passage, vocab, question, user, grammar_*, support)
+components/page/<entity>/         manage UI (book, passage, vocab, question, user, trainer_record, grammar_*, support)
 components/layout/                LearnerSidebar, LearnerSettingsModal, LearnerSessionContext, ManageShell, Sidebar, TopBar
 components/shared/manager_ui/     Badge, Modal, Pagination, SearchBox, SkeletonRow, Toast (+ ToastProvider)
 components/shared/customer_ui/    Button, GcsImage, Loading, MultiSelect
@@ -96,6 +96,7 @@ lib/api/readCache.ts              5-min TTL cache for re-mounted reads (invalida
 lib/types/                        shared TypeScript types
 lib/i18n/{en,vi}.json + index.ts  translations; default language is vi
 lib/auth/permissions.ts           hasPermission / canAccessManage
+lib/auth/credentials.ts           sign-in / sign-up field checks (mirror Flask entity/user/service.py)
 lib/clock.ts                      now() — use instead of Date.now() in render
 ```
 
@@ -115,6 +116,7 @@ lib/clock.ts                      now() — use instead of Date.now() in render
 
 - Lint: `react-hooks/set-state-in-effect` on fetch-in-effect is tolerated; `react-hooks/purity` (use `now()` from `lib/clock.ts`) and `react-hooks/refs` (never read `ref.current` in render) must pass.
 - StrictMode double-runs effects in dev: read sessionStorage hand-off data without removing it, and remove it only after the fetch succeeds.
+- Trainer answers marked `is_old_data` must not count for learners: Flask queries on `vocab_trainer_record` / `lesson_records` filter through `live_records()` (`entity/record/entity.py`). Admins mark an HSK level at `/manage/trainer_record`.
 - Never use `/api/vocab/review` as a count query — use `/review/count`.
 - In the Bash tool on Windows, redirect to `/dev/null`, never `>NUL` (it creates a file that breaks Turbopack).
 - Run the dev server with the `next-dev` preview config (`.claude/launch.json`, port 3000); Flask must be on :5000 for data.

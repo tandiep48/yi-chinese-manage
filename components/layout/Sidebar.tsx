@@ -61,6 +61,15 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
+    label: "Trainer Records",
+    href: "/manage/trainer_record",
+    icon: (
+      <svg className="h-5 w-5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M3 11.5A1.5 1.5 0 0 1 4.5 10h1A1.5 1.5 0 0 1 7 11.5v4A1.5 1.5 0 0 1 5.5 17h-1A1.5 1.5 0 0 1 3 15.5v-4ZM8 4.5A1.5 1.5 0 0 1 9.5 3h1A1.5 1.5 0 0 1 12 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 8 15.5v-11ZM13 8.5A1.5 1.5 0 0 1 14.5 7h1A1.5 1.5 0 0 1 17 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-7Z" />
+      </svg>
+    ),
+  },
+  {
     label: "Questions",
     href: "/manage/question",
     icon: (
