@@ -214,6 +214,8 @@
     "input_placeholder": "Nhập tiếng Trung vào đây",
     "reveal": "Xem đáp án",
     "hide": "Ẩn đáp án",
+    "play_audio": "Nghe câu",
+    "stop_audio": "Dừng phát",
     "back": "Quay lại"
   },
   "vocab_trainer": {

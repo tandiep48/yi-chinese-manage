@@ -214,6 +214,8 @@
     "input_placeholder": "Type the Chinese here",
     "reveal": "Show answer",
     "hide": "Hide answer",
+    "play_audio": "Play audio",
+    "stop_audio": "Stop audio",
     "back": "Back"
   },
   "vocab_trainer": {

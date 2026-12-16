@@ -78,8 +78,14 @@
   color: #16a34a;
   font-weight: 700;
 }
+.lesson-study .translation-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.lesson-study .translation-audio-btn,
 .lesson-study .translation-reveal-btn {
-  align-self: center;
   padding: 8px 18px;
   font-size: 15px;
   border: 1px solid rgba(0, 0, 0, 0.15);
@@ -89,6 +95,15 @@
   cursor: pointer;
   transition: opacity 0.2s;
 }
+.lesson-study .translation-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-color: var(--ls-primary);
+  background: var(--ls-card);
+  color: var(--ls-primary);
+}
+.lesson-study .translation-audio-btn:hover,
 .lesson-study .translation-reveal-btn:hover {
   opacity: 0.9;
 }

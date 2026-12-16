@@ -125,6 +125,36 @@ describe("TranslationPanel card drill", () => {
     expect(screen.getByRole("button", { name: "Show answer" })).toBeInTheDocument();
   });
 
+  it("plays the current sentence, and stops on a second press or a card change", () => {
+    const sources: string[] = [];
+    const play = vi.fn().mockResolvedValue(undefined);
+    const pause = vi.fn();
+    vi.stubGlobal(
+      "Audio",
+      class {
+        constructor(src: string) {
+          sources.push(src);
+        }
+        play = play;
+        pause = pause;
+      }
+    );
+    renderPanel(DECK);
+    expect(play).not.toHaveBeenCalled(); // never on its own: it gives the answer away
+
+    fireEvent.click(screen.getByRole("button", { name: "Play audio" }));
+    expect(sources[0]).toMatch(/\/audio_translation_v3\/H2\/H2_2_1\.mp3$/);
+    fireEvent.click(screen.getByRole("button", { name: "Stop audio" }));
+    expect(pause).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play audio" }));
+    fireEvent.click(screen.getByRole("button", { name: /Next/ }));
+    expect(pause.mock.calls.length).toBeGreaterThan(1);
+    fireEvent.click(screen.getByRole("button", { name: "Play audio" }));
+    expect(sources.at(-1)).toMatch(/H2_2_2\.mp3$/);
+    vi.unstubAllGlobals();
+  });
+
   it("highlights the input once the typed Chinese matches, ignoring surrounding space", () => {
     renderPanel(DECK);
     expect(input().className).not.toContain("success-highlight");
