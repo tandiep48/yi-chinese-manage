@@ -34,29 +34,8 @@ describe("MilestoneBar", () => {
     );
     expect(screen.getByRole("button", { name: "Step 2 of 6: Learn Vocabulary" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Step 6 of 6: Practice Lesson" })).toBeInTheDocument();
-    // Six step tiles plus the previous / next arrows.
-    expect(screen.getAllByRole("button")).toHaveLength(8);
-  });
-
-  it("steps back and forward with the arrows, disabled at either end", () => {
-    const { onSelect, rerender } = renderBar(2);
-    fireEvent.click(screen.getByRole("button", { name: "Back one step" }));
-    expect(onSelect).toHaveBeenLastCalledWith(1);
-    fireEvent.click(screen.getByRole("button", { name: "Forward one step" }));
-    expect(onSelect).toHaveBeenLastCalledWith(3);
-
-    rerender(
-      <I18nProvider>
-        <MilestoneBar step={1} totalSteps={6} isCompleted={() => false} onSelect={onSelect} />
-      </I18nProvider>
-    );
-    expect(screen.getByRole("button", { name: "Back one step" })).toBeDisabled();
-    rerender(
-      <I18nProvider>
-        <MilestoneBar step={6} totalSteps={6} isCompleted={() => false} onSelect={onSelect} />
-      </I18nProvider>
-    );
-    expect(screen.getByRole("button", { name: "Forward one step" })).toBeDisabled();
+    // Only the six step tiles: no previous / next arrows.
+    expect(screen.getAllByRole("button")).toHaveLength(6);
   });
 
   it("marks the done and current steps, and only the current one pulses", () => {

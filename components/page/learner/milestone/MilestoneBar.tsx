@@ -1,10 +1,10 @@
 "use client";
 
 // components/page/learner/milestone/MilestoneBar.tsx
-// The six step tiles above a lesson part's milestone ("Step 1 / Vocab Summary", …),
-// flanked by previous / next arrows: a check for a finished step, a pulsing dot on
-// the one showing. When the tiles overflow, the strip scrolls to centre that one —
-// on load, on each step change, and whenever the strip is resized.
+// The six step tiles above a lesson part's milestone ("Step 1 / Vocab Summary", …):
+// a check for a finished step, a pulsing dot on the one showing. When the tiles
+// overflow, the strip scrolls to centre that one — on load, on each step change, and
+// whenever the strip is resized.
 //
 // Gating is soft (docs/plans/dashboard-tabs.md §10.1): every completed step is
 // replayable, so the tiles are buttons. Steps ahead of the learner are not
@@ -15,11 +15,7 @@
 
 import { useEffect, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faChevronLeft,
-  faChevronRight,
-  faCircleCheck,
-} from "@fortawesome/free-solid-svg-icons";
+import { faCircleCheck } from "@fortawesome/free-solid-svg-icons";
 import { useT } from "@/components/i18n/I18nProvider";
 
 export const STEP_TITLE_KEYS: Record<number, string> = {
@@ -78,17 +74,6 @@ export function MilestoneBar({ step, totalSteps, isCompleted, onSelect }: Milest
 
   return (
     <div className="milestone-bar">
-      <button
-        type="button"
-        className="milestone-bar-arrow"
-        aria-label={t("milestone.prev_step")}
-        title={t("milestone.prev_step")}
-        disabled={step <= 1}
-        onClick={() => onSelect(step - 1)}
-      >
-        <FontAwesomeIcon icon={faChevronLeft} aria-hidden />
-      </button>
-
       <ol className="milestone-segments" ref={stripRef}>
         {steps.map((n) => {
           const done = isCompleted(n);
@@ -122,17 +107,6 @@ export function MilestoneBar({ step, totalSteps, isCompleted, onSelect }: Milest
           );
         })}
       </ol>
-
-      <button
-        type="button"
-        className="milestone-bar-arrow"
-        aria-label={t("milestone.next_step")}
-        title={t("milestone.next_step")}
-        disabled={step >= totalSteps}
-        onClick={() => onSelect(step + 1)}
-      >
-        <FontAwesomeIcon icon={faChevronRight} aria-hidden />
-      </button>
     </div>
   );
 }

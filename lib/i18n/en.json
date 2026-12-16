@@ -762,8 +762,6 @@
     "step_aria": "Step {n} of {total}: {title}",
     "step_eyebrow": "Step {n}",
     "breadcrumb": "Breadcrumb",
-    "prev_step": "Back one step",
-    "next_step": "Forward one step",
     "step_vocab_summary": "View Vocabulary",
     "step_vocab_learner": "Learn Vocabulary",
     "step_vocab_trainer": "Practice Vocabulary",

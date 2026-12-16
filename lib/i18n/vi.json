@@ -762,8 +762,6 @@
     "step_aria": "Bước {n}/{total}: {title}",
     "step_eyebrow": "Bước {n}",
     "breadcrumb": "Đường dẫn",
-    "prev_step": "Lùi một bước",
-    "next_step": "Tiến một bước",
     "step_vocab_summary": "Xem từ vựng",
     "step_vocab_learner": "Học từ vựng",
     "step_vocab_trainer": "Luyện từ vựng",
