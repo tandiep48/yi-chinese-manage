@@ -7,6 +7,8 @@
 // renderMatchActivity() in Learning/web_app/static/vocab/vocab_trainer_core.js. The
 // first pairing attempt per left item is recorded once, on solve, with the mistake
 // count; wrong pairs flash and reset, and the board must be fully matched to continue.
+// A solved meaning turns green with its source card and slides into the slot under
+// it, so a finished board reads as pairs, one column each (both rows share a grid).
 //
 // Two modes, like the legacy core:
 //   - solo (default): a fully-matched board auto-advances after a short pause; the
@@ -15,7 +17,7 @@
 //     pair is solved, a Skip button reveals whatever is left (scored wrong) before
 //     Next, and `keyboardShortcuts` lets 1-5 pick the source cards.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowDown, faVolumeHigh, faStop } from "@fortawesome/free-solid-svg-icons";
@@ -26,11 +28,13 @@ import { pickMeaning } from "@/lib/lessons/meaning";
 import {
   AUTO_ADVANCE_DELAY_MS,
   MATCH_CONFIG,
+  placeUnderPartner,
   shuffle,
   type Activity,
   type TrainerWord,
 } from "@/lib/lessons/vocabTrainer";
 import { useTrainerActionSlot } from "@/components/page/learner/trainer/TrainerShell";
+import { useSlideReorder } from "@/hooks/shared/useSlideReorder";
 // Source (left) cards are picked with 1-5, by their position in the column. The legacy
 // core badges only the left column, so the port does too.
 const LEFT_KEYS = ["1", "2", "3", "4", "5"];
@@ -72,8 +76,13 @@ export function MatchActivity({
   const showKeys =
     keyboardShortcuts || matchCfg.leftKind === "audio" || matchCfg.leftKind === "word";
 
-  // Right column order is fixed for the life of the board.
-  const rightWords = useMemo(() => shuffle(words), [words]);
+  // The meaning row starts shuffled; each solved meaning then swaps into the slot
+  // under its source card (placeUnderPartner). The board remounts per activity.
+  const [rightOrder, setRightOrder] = useState<string[]>(() => shuffle(words).map((w) => w.word));
+  const rightWords = rightOrder.map((word) => words.find((w) => w.word === word) ?? words[0]);
+  const slide = useSlideReorder(rightOrder);
+  const wordChars =
+    matchCfg.leftKind === "word" ? Math.max(1, ...words.map((w) => [...w.word].length)) : 1;
 
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [selectedRight, setSelectedRight] = useState<string | null>(null);
@@ -137,6 +146,8 @@ export function MatchActivity({
         wrongAttempts.current[leftWord] || 0
       );
       setSolved((prev) => new Set(prev).add(leftWord));
+      slide.capture();
+      setRightOrder((prev) => placeUnderPartner(prev, words.map((w) => w.word), leftWord));
       setSelectedLeft(null);
       setSelectedRight(null);
     } else {
@@ -216,6 +227,9 @@ export function MatchActivity({
       onRecord(row, matchCfg.db, "", false, now() - startedAt, wrongAttempts.current[row.word] || 0);
     });
     setSolved(new Set(words.map((w) => w.word)));
+    // Every answer slides under its source card, so the revealed board reads as pairs.
+    slide.capture();
+    setRightOrder(words.map((w) => w.word));
   }
 
   function itemClass(side: "left" | "right", word: string, extra = "") {
@@ -256,7 +270,11 @@ export function MatchActivity({
     <div className="batch-activity">
       <div className="bt-match">
         <div className="instruction">{t(`vocab_trainer.${matchCfg.instruction}`)}</div>
-        <div className="bt-match-board bt-match-board-rows">
+        <div
+          className="bt-match-board bt-match-board-rows"
+          // Slots are as wide as the longest word, so no word breaks across lines.
+          style={{ "--bt-word-chars": wordChars } as CSSProperties}
+        >
           {boardLabels && (
             <div className="bt-board-label">
               <span>{boardLabels.source}</span>
@@ -303,6 +321,7 @@ export function MatchActivity({
             {rightWords.map((row) => (
               <button
                 key={`right-${row.word}`}
+                ref={slide.register(row.word)}
                 type="button"
                 className={itemClass("right", row.word)}
                 onClick={() => selectRight(row.word)}

@@ -107,7 +107,13 @@
 .vocab-trainer .bt-ok { color: var(--success); font-weight: 600; }
 .vocab-trainer .bt-bad { color: var(--danger); font-weight: 600; }
 
-/* ── Matching activities (listening / reading) ── */
+/* ── Matching activities (listening / reading) ──
+   Both rows are the same grid (same slot width, same number of cards), so slot N of
+   the meaning row always sits under source card N, wrapped or not. A solved meaning
+   slides into the slot under its card (MatchActivity), so the pairs line up.
+   A slot is wide enough for the board's longest word on one line: MatchActivity sets
+   --bt-word-chars, and each sheet that resizes the word card restates
+   --bt-word-size (its font size) and --bt-word-pad (padding, badge and border). */
 .vocab-trainer .bt-match-board-rows {
   display: flex;
   flex-direction: column;
@@ -117,10 +123,16 @@
   margin: 0 auto;
 }
 .vocab-trainer .bt-match-col {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: space-evenly;
+  --bt-word-size: 30px;
+  --bt-word-pad: 64px;
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      max(var(--bt-match-slot, 96px), calc(var(--bt-word-chars, 1) * var(--bt-word-size) + var(--bt-word-pad))),
+      1fr
+    )
+  );
   gap: 12px;
 }
 .vocab-trainer .bt-match-item {
@@ -128,8 +140,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 1 auto;
-  min-width: 96px;
+  min-width: 0;
   min-height: 54px;
   padding: 10px 14px;
   font-size: 1.15rem;
@@ -145,7 +156,8 @@
   border-color: var(--primary);
 }
 .vocab-trainer .bt-match-item.bt-match-word {
-  font-size: 30px;
+  font-size: var(--bt-word-size);
+  white-space: nowrap;
 }
 .vocab-trainer .bt-match-item.bt-match-audio {
   font-size: 1.4rem;

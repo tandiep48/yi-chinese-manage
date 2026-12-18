@@ -261,6 +261,65 @@ describe("TypingActivity skips the reveal audio on demand", () => {
   });
 });
 
+// Both modes: a solved pair is green in both rows, and the meaning moves into the
+// slot under its source card, so a finished board reads as pairs.
+describe("MatchActivity solved pairs", () => {
+  const BOARD: TrainerWord[] = ["一", "二", "三", "四"].map((w, i) => ({
+    word: w, cn: w, pinyin: "", meaning_en: `m${i}`, meaning_vn: `v${i}`, audio_key: "", level: "HSK1",
+  }));
+  const rows = () =>
+    [...document.querySelectorAll(".bt-match-col")].map((c) => [...c.querySelectorAll("button")]);
+  const meanings = () => rows()[1].map((b) => b.textContent);
+
+  it.each([false, true])("marks both cards and slides the meaning under its card (autoAdvance %s)", (autoAdvance) => {
+    // Fisher-Yates with every draw at 0 rotates the meaning row by one, so the
+    // starting order is known and no meaning begins under its own card.
+    const random = vi.spyOn(Math, "random").mockReturnValue(0);
+    render(
+      <MatchActivity
+        activity={{ groupIndex: 0, type: "reading", words: BOARD }}
+        onRecord={vi.fn()}
+        onAdvance={vi.fn()}
+        autoAdvance={autoAdvance}
+      />
+    );
+    random.mockRestore();
+    const start = meanings();
+    expect(start.every((m, i) => m !== `m${i}`)).toBe(true);
+
+    fireEvent.click(rows()[0][2]);
+    fireEvent.click(rows()[1].find((b) => b.textContent === "m2")!);
+
+    const [top, bottom] = rows();
+    expect(top[2]).toHaveClass("solved");
+    expect(bottom[2]).toHaveTextContent("m2");
+    expect(bottom[2]).toHaveClass("solved");
+    // Only the meaning that was in slot 3 moved, into the slot m2 left.
+    expect(meanings().filter((m, i) => m !== start[i])).toHaveLength(2);
+    expect(meanings()[start.indexOf("m2")]).toBe(start[2]);
+  });
+
+  it("lines every pair up once the board is finished", () => {
+    render(
+      <MatchActivity activity={{ groupIndex: 0, type: "reading", words: BOARD }} onRecord={vi.fn()} onAdvance={vi.fn()} />
+    );
+    BOARD.forEach((_, i) => {
+      fireEvent.click(rows()[0][i]);
+      fireEvent.click(rows()[1].find((b) => b.textContent === `m${i}`)!);
+    });
+    expect(meanings()).toEqual(["m0", "m1", "m2", "m3"]);
+    expect(rows()[1].every((b) => b.classList.contains("solved"))).toBe(true);
+  });
+
+  it("lines up the revealed pairs when Learn Together skips the board", () => {
+    render(
+      <MatchActivity activity={{ groupIndex: 0, type: "reading", words: BOARD }} onRecord={vi.fn()} onAdvance={vi.fn()} autoAdvance />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "vocab_trainer.skip" }));
+    expect(meanings()).toEqual(["m0", "m1", "m2", "m3"]);
+  });
+});
+
 describe("MatchActivity in competition mode", () => {
   function solvePair(word: string) {
     const left = document.querySelectorAll(".bt-match-col")[0];
