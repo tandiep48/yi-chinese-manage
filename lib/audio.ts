@@ -25,11 +25,11 @@ export function lessonAudioFolder(passage: { hsk_level?: string | null; book_cod
   return /^hsk/i.test(raw) ? raw.toUpperCase() : `HSK${raw.replace(/^h/i, "")}`;
 }
 
-// Translation sentence audio, e.g. "H1_10_1" -> .../audio_translation/H1/H1_10_1.mp3.
+// Translation sentence audio, e.g. "H1_10_1" -> .../translation_audio/H1/H1_10_1.mp3.
 // The bucket folder has the same layout as the local audio folder.
 export function translationAudioUrl(translationId: string): string {
   const level = translationId.split("_")[0];
-  return `${GCS_BUCKET_URL}/audio_translation/${encodeURIComponent(level)}/${encodeURIComponent(translationId)}.mp3`;
+  return `${GCS_BUCKET_URL}/translation_audio/${encodeURIComponent(level)}/${encodeURIComponent(translationId)}.mp3`;
 }
 
 // Pinyin syllable audio (basic/advanced pinyin guides). Served directly from the
