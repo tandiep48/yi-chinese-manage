@@ -143,7 +143,7 @@ describe("TranslationPanel card drill", () => {
     expect(play).not.toHaveBeenCalled(); // never on its own: it gives the answer away
 
     fireEvent.click(screen.getByRole("button", { name: "Play audio" }));
-    expect(sources[0]).toMatch(/\/audio_translation_v3\/H2\/H2_2_1\.mp3$/);
+    expect(sources[0]).toMatch(/\/audio_translation\/H2\/H2_2_1\.mp3$/);
     fireEvent.click(screen.getByRole("button", { name: "Stop audio" }));
     expect(pause).toHaveBeenCalledTimes(1);
 
