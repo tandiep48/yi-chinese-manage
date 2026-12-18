@@ -210,7 +210,9 @@
   gap: 24px;
 }
 .competition-shell .cp-canvas .bt-match-col {
-  justify-content: center;
+  --bt-match-slot: 120px;
+  --bt-word-size: 1.9rem;
+  --bt-word-pad: 64px;
   gap: 12px;
 }
 .competition-shell .cp-canvas .bt-board-label,
@@ -277,7 +279,7 @@
   padding-inline: 44px 16px;
 }
 .competition-shell .cp-canvas .bt-match-item.bt-match-word {
-  font-size: 1.9rem;
+  font-size: var(--bt-word-size);
   font-weight: 700;
   line-height: 1;
 }
@@ -308,7 +310,12 @@
   color: var(--learner-emerald-deep);
   font-weight: 700;
 }
-.competition-shell .cp-canvas .bt-match-item.solved {
+/* The meaning row's base rule (`.bt-match-col:last-child .bt-match-item`) has one
+   more class than `.bt-match-item.solved`, so the solved look is restated at its
+   weight; without it a matched meaning stayed plain while its source card turned
+   green. Guarded by tests/css/matchSolvedBothRows.test.ts. */
+.competition-shell .cp-canvas .bt-match-item.solved,
+.competition-shell .cp-canvas .bt-match-col:last-child .bt-match-item.solved {
   border-color: var(--success);
   background: var(--learner-mint-soft);
   color: var(--learner-jade-700);
