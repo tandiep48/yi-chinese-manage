@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { TranslationPanel } from "@/components/page/learner/translation/TranslationPanel";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
@@ -63,6 +63,36 @@ describe("TranslationPanel", () => {
 
 // The card drill: one sentence at a time, navigated with the buttons or the arrow keys.
 describe("TranslationPanel card drill", () => {
+  // A draw just under 1 makes Fisher-Yates a no-op, so the deck keeps the DECK order.
+  beforeEach(() => {
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("draws at most 15 distinct sentences from a longer lesson", () => {
+    vi.mocked(Math.random).mockReturnValue(0);
+    const lesson = Array.from({ length: 20 }, (_, i) => ({
+      translation_id: `H2_2_${i}`,
+      cn: `句${i}`,
+      vn: `câu ${i}`,
+      en: `sentence ${i}`,
+    }));
+    renderPanel(lesson);
+
+    const seen = new Set<string>();
+    for (let i = 1; i <= 15; i++) {
+      expect(screen.getByText(`${i} / 15`)).toBeInTheDocument();
+      seen.add(screen.getByText(/^sentence \d+$/).textContent!);
+      fireEvent.click(screen.getByRole("button", { name: /Next/ }));
+    }
+    expect(seen.size).toBe(15);
+    // A zero draw rotates the lesson by one, so the sixteenth row makes the cut.
+    expect(seen).toContain("sentence 15");
+    expect(seen).not.toContain("sentence 0");
+  });
+
   it("shows one card at a time with a counter", () => {
     renderPanel(DECK);
     expect(screen.getByText("1 / 3")).toBeInTheDocument();
@@ -93,6 +123,36 @@ describe("TranslationPanel card drill", () => {
 
     expect(input()).toHaveValue("");
     expect(screen.getByRole("button", { name: "Show answer" })).toBeInTheDocument();
+  });
+
+  it("plays the current sentence, and stops on a second press or a card change", () => {
+    const sources: string[] = [];
+    const play = vi.fn().mockResolvedValue(undefined);
+    const pause = vi.fn();
+    vi.stubGlobal(
+      "Audio",
+      class {
+        constructor(src: string) {
+          sources.push(src);
+        }
+        play = play;
+        pause = pause;
+      }
+    );
+    renderPanel(DECK);
+    expect(play).not.toHaveBeenCalled(); // never on its own: it gives the answer away
+
+    fireEvent.click(screen.getByRole("button", { name: "Play audio" }));
+    expect(sources[0]).toMatch(/\/audio_translation_v3\/H2\/H2_2_1\.mp3$/);
+    fireEvent.click(screen.getByRole("button", { name: "Stop audio" }));
+    expect(pause).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play audio" }));
+    fireEvent.click(screen.getByRole("button", { name: /Next/ }));
+    expect(pause.mock.calls.length).toBeGreaterThan(1);
+    fireEvent.click(screen.getByRole("button", { name: "Play audio" }));
+    expect(sources.at(-1)).toMatch(/H2_2_2\.mp3$/);
+    vi.unstubAllGlobals();
   });
 
   it("highlights the input once the typed Chinese matches, ignoring surrounding space", () => {

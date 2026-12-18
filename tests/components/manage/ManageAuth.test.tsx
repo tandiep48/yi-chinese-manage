@@ -23,6 +23,9 @@ vi.mock("@/components/layout/Sidebar", () => ({ Sidebar: () => <nav>sidebar</nav
 const mockUseAuth = useAuth as unknown as ReturnType<typeof vi.fn>;
 
 const admin = { username: "root", role: "admin", permissions: ["manage:access"] } as AuthUser;
+const analyst = {
+  username: "ana", role: "analyst", permissions: ["manage:access", "student_progress:read"],
+} as AuthUser;
 const student = { username: "kid", role: "student", permissions: [] } as unknown as AuthUser;
 
 function auth(overrides: Record<string, unknown>) {
@@ -74,6 +77,20 @@ describe("ManageShell", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it("keeps an analyst on the student-progress pages", async () => {
+    auth({ user: analyst });
+    pathname = "/manage/student_progress/4";
+    const { rerender } = render(<ManageShell>secret</ManageShell>);
+    expect(screen.getByText("secret")).toBeInTheDocument();
+
+    for (pathname of ["/manage", "/manage/user", "/manage/passage/H1_1_1"]) {
+      replace.mockClear();
+      rerender(<ManageShell>secret</ManageShell>);
+      expect(screen.queryByText("secret")).not.toBeInTheDocument();
+    }
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/manage/student_progress"));
+  });
+
   it("renders the login page bare, without redirecting", () => {
     pathname = "/manage/login";
     auth({ user: null });
@@ -104,6 +121,13 @@ describe("ManageLoginPage", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/manage"));
   });
 
+  it("sends an analyst to the student list", async () => {
+    auth({ login: vi.fn().mockResolvedValue(analyst) });
+    render(<ManageLoginPage />);
+    await submit();
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/manage/student_progress"));
+  });
+
   it("signs a student back out and explains why", async () => {
     const login = vi.fn().mockResolvedValue(student);
     const logout = vi.fn().mockResolvedValue(undefined);
@@ -124,6 +148,22 @@ describe("ManageLoginPage", () => {
     await submit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid username or password.");
+  });
+
+  it("refuses a username with a space without calling the API", async () => {
+    const login = vi.fn();
+    auth({ login });
+    render(<ManageLoginPage />);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText("Username"), "some one");
+    await user.type(screen.getByLabelText("Password"), "pw");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(screen.getByLabelText("Username")).toHaveAccessibleDescription(
+      "Username must not contain spaces",
+    );
+    expect(login).not.toHaveBeenCalled();
   });
 
   it("skips the form when an admin session already exists", async () => {

@@ -4,7 +4,7 @@
 // Renders the lesson's grammar sections. Ported from renderGrammar()/
 // renderGrammarItem()/renderGrammarTable() in Learning/web_app/static/grammar/
 // grammar.js. type: 1 section title · 2 description · 3 example (cn~vn) ·
-// 4 table (context rows) or ref text · 5 dialogue (cn~vn). Content is
+// 4 table (context rows, or a JSON table ref) or ref text · 5 dialogue (cn~vn). Content is
 // language-aware — English on the EN locale, Vietnamese otherwise — falling back
 // to whichever the row actually has (the legacy page was Vietnamese-only).
 
@@ -55,6 +55,20 @@ function contextRows(rule: LessonGrammarRule, lang: string): Array<Record<string
   return primary ?? rule.vn_context ?? rule.en_context ?? null;
 }
 
+// A table ref is stored as JSON text: {"sheet_name": ..., "rows": [[cell, ...], ...]}.
+// Each entry of `rows` is a table row and each of its entries a column; a single row
+// collapses into a one-cell table.
+function tableRefRows(text: string): string[][] | null {
+  let rows: unknown;
+  try {
+    rows = JSON.parse(text)?.rows;
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(rows) || rows.length === 0 || !rows.every(Array.isArray)) return null;
+  return rows.length === 1 ? [[rows[0].join(", ")]] : rows.map((row) => row.map(String));
+}
+
 function GrammarItem({ rule, lang }: { rule: LessonGrammarRule; lang: string }) {
   const text = content(rule, lang);
 
@@ -76,7 +90,14 @@ function GrammarItem({ rule, lang }: { rule: LessonGrammarRule; lang: string }) 
     }
     case 4: {
       const rows = contextRows(rule, lang);
-      if (rows && rows.length > 0) return <GrammarTable rows={rows} />;
+      if (rows && rows.length > 0) {
+        const headers = Object.keys(rows[0]);
+        return (
+          <GrammarTable headers={headers} rows={rows.map((row) => headers.map((h) => row[h] ?? ""))} />
+        );
+      }
+      const refRows = tableRefRows(text);
+      if (refRows) return <GrammarTable rows={refRows} />;
       return <div className="grammar-table-ref">{text}</div>;
     }
     case 5: {
@@ -95,23 +116,24 @@ function GrammarItem({ rule, lang }: { rule: LessonGrammarRule; lang: string }) 
   }
 }
 
-function GrammarTable({ rows }: { rows: Array<Record<string, string>> }) {
-  const headers = Object.keys(rows[0] ?? {});
+function GrammarTable({ headers, rows }: { headers?: string[]; rows: string[][] }) {
   return (
     <div className="grammar-table-container">
       <table className="grammar-table">
-        <thead>
-          <tr>
-            {headers.map((h) => (
-              <th key={h}>{h}</th>
-            ))}
-          </tr>
-        </thead>
+        {headers && (
+          <thead>
+            <tr>
+              {headers.map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+        )}
         <tbody>
           {rows.map((row, i) => (
             <tr key={i}>
-              {headers.map((h) => (
-                <td key={h}>{row[h] ?? ""}</td>
+              {row.map((cell, j) => (
+                <td key={j}>{cell}</td>
               ))}
             </tr>
           ))}

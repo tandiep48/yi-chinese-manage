@@ -232,6 +232,7 @@
    is `.lesson-study .vl-milestone …` (0,3,0), which beats the base (0,2,0) rules
    above without depending on source order. */
 .lesson-study .vl-milestone .vl-learning-topbar {
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   max-width: none;
@@ -254,17 +255,21 @@
   border-radius: 12px;
   background: var(--ls-surface-low);
 }
+/* Sized like step 1's Pinyin / Meaning buttons (.btn.vl-col-toggle): keep the two in
+   step, tests/css/milestoneToggleSize.test.ts compares them. */
 .lesson-study .vl-milestone .vl-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 0;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 150px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid transparent;
   border-radius: 8px;
   background: var(--ls-mint-soft);
   color: var(--ls-emerald-deep);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -275,6 +280,11 @@
 .lesson-study .vl-milestone .vl-toggle.is-off {
   background: transparent;
   color: var(--ls-muted);
+}
+/* Step 1 splits its toolbar in two on phones; here the pair shares a row of its own. */
+@media (max-width: 767px) {
+  .lesson-study .vl-milestone .vl-toggle-group { flex: 1 1 100%; }
+  .lesson-study .vl-milestone .vl-toggle { flex: 1 1 0; min-width: 0; }
 }
 
 .lesson-study .vl-milestone .vl-progress-row {
@@ -348,12 +358,19 @@
   max-width: 28rem;
   border-top: 1px solid var(--ls-border-subtle);
 }
+/* Steps 2 and 5 share the box of step 3's typing field (.bt-type-input in
+   vocab-trainer.css, with its phone size from trainer-compact.css). */
 .lesson-study .vl-milestone .vl-input {
-  font-size: 0.95rem;
-  padding: 10px 12px;
+  font-size: 22px;
+  padding: 6px 8px;
   border-width: 1px;
   border-color: var(--ls-border-subtle);
-  border-radius: 12px;
+  border-radius: 10px;
+}
+/* The hint is a sentence, not hanzi: kept small so it fits the box on one line. */
+.lesson-study .vl-milestone .vl-input::placeholder { font-size: 1rem; }
+@media (min-width: 601px) {
+  .lesson-study .vl-milestone .vl-input { font-size: 30px; padding: 10px 12px; }
 }
 
 /* Round tools in the card's top corners: shuffle left, audio + stroke stacked right. */

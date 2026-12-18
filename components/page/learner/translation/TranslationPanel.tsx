@@ -1,19 +1,22 @@
 "use client";
 
 // components/page/learner/translation/TranslationPanel.tsx
-// The lesson's translation sentences as a flashcard drill, ported from the card half
+// A random draw of the lesson's translation sentences as a flashcard drill, ported from the card half
 // of Learning/web_app/static/translation/translation.js (renderCards / renderCard /
 // toggleAnswer / prevCard / nextCard / shuffleCards). One sentence at a time: its
 // meaning in the UI language, an input for the Chinese that highlights as soon as it
-// matches, a reveal toggle, and Prev / Shuffle / Next. Given a `finish` action, Next
+// matches, the sentence's audio, a reveal toggle, and Prev / Shuffle / Next. Given a `finish` action, Next
 // on the last sentence becomes that action (the lesson flow's "Next lesson") instead
 // of dead-ending.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faShuffle } from "@fortawesome/free-solid-svg-icons";
+import { faShuffle, faStop, faVolumeHigh } from "@fortawesome/free-solid-svg-icons";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useAudioSequence } from "@/hooks/shared/useAudioSequence";
+import { translationAudioUrl } from "@/lib/audio";
 import { shuffle } from "@/lib/lessons/vocabTrainer";
+import { LESSON_CONSTANTS } from "@/lib/lessons/constants";
 import type { TranslationRow } from "@/lib/types/lesson";
 import "./translation-panel.css";
 
@@ -49,12 +52,15 @@ export function TranslationPanel({
 
 function TranslationCards({ rows, finish }: { rows: TranslationRow[]; finish?: TranslationFinish }) {
   const { t, lang } = useT();
-  // The drill owns its own order so Shuffle can reorder it without touching the fetch.
-  const [deck, setDeck] = useState<TranslationRow[]>(rows);
+  // The drill owns its deck: a random draw from the lesson, which Shuffle only reorders.
+  const [deck, setDeck] = useState<TranslationRow[]>(() =>
+    shuffle(rows).slice(0, LESSON_CONSTANTS.TRANSLATION_DECK_SIZE)
+  );
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState("");
   const [revealed, setRevealed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { activeKey, playSingle, stop } = useAudioSequence();
 
   const row = deck[index];
   const total = deck.length;
@@ -65,13 +71,17 @@ function TranslationCards({ rows, finish }: { rows: TranslationRow[]; finish?: T
   const onLast = index === total - 1;
   const matched = !!row && typed.trim() === (row.cn || "").trim();
 
-  // Every card starts blank, hidden and focused (renderCard).
-  const goTo = useCallback((target: number) => {
-    setIndex(target);
-    setTyped("");
-    setRevealed(false);
-    inputRef.current?.focus();
-  }, []);
+  // Every card starts silent, blank, hidden and focused (renderCard).
+  const goTo = useCallback(
+    (target: number) => {
+      stop();
+      setIndex(target);
+      setTyped("");
+      setRevealed(false);
+      inputRef.current?.focus();
+    },
+    [stop]
+  );
 
   const prev = useCallback(() => {
     if (index > 0) goTo(index - 1);
@@ -81,7 +91,7 @@ function TranslationCards({ rows, finish }: { rows: TranslationRow[]; finish?: T
     if (index < total - 1) goTo(index + 1);
   }, [index, total, goTo]);
 
-  // Fisher-Yates over the loaded rows, then back to card 1 (shuffleCards).
+  // Fisher-Yates over the drawn cards, then back to card 1 (shuffleCards).
   const reshuffle = useCallback(() => {
     if (total <= 1) return;
     setDeck((d) => shuffle(d));
@@ -100,6 +110,8 @@ function TranslationCards({ rows, finish }: { rows: TranslationRow[]; finish?: T
   }, [prev, next]);
 
   if (!row) return null;
+
+  const playing = activeKey === row.translation_id;
 
   return (
     <div className="translation-card-view">
@@ -132,13 +144,27 @@ function TranslationCards({ rows, finish }: { rows: TranslationRow[]; finish?: T
             {row.cn}
           </div>
         )}
-        <button
-          type="button"
-          className="translation-reveal-btn"
-          onClick={() => setRevealed((v) => !v)}
-        >
-          {revealed ? t("translation.hide") : t("translation.reveal")}
-        </button>
+        <div className="translation-card-actions">
+          <button
+            type="button"
+            className="translation-audio-btn"
+            onClick={() =>
+              playing
+                ? stop()
+                : playSingle(row.translation_id, translationAudioUrl(row.translation_id))
+            }
+          >
+            <FontAwesomeIcon icon={playing ? faStop : faVolumeHigh} aria-hidden />
+            <span>{playing ? t("translation.stop_audio") : t("translation.play_audio")}</span>
+          </button>
+          <button
+            type="button"
+            className="translation-reveal-btn"
+            onClick={() => setRevealed((v) => !v)}
+          >
+            {revealed ? t("translation.hide") : t("translation.reveal")}
+          </button>
+        </div>
       </div>
 
       <div className="translation-nav-row">

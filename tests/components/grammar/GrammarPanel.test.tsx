@@ -54,6 +54,36 @@ describe("GrammarPanel", () => {
     expect(screen.getByText("Second line.")).toBeInTheDocument();
   });
 
+  const tableRef = (rows: string[][]): GrammarSection[] => [
+    [{ grammar_id: "g5", type: 4, english_content: JSON.stringify({ sheet_name: "s", rows }) }],
+  ];
+
+  it("splits a multi-row table ref into rows and comma-separated columns", () => {
+    renderPanel(
+      tableRef([
+        ["Subject", "Adverb", "Adjective"],
+        ["我", "很", "好。"],
+      ])
+    );
+    const rows = screen.getAllByRole("row");
+    expect(rows).toHaveLength(2);
+    expect(rows.map((r) => r.querySelectorAll("td").length)).toEqual([3, 3]);
+    expect(screen.getByRole("cell", { name: "很" })).toBeInTheDocument();
+    expect(screen.queryByText(/sheet_name/)).not.toBeInTheDocument();
+  });
+
+  it("renders a single-row table ref as one row with one column", () => {
+    renderPanel(tableRef([["A + 好 (A = noun, pronoun)", "B"]]));
+    expect(screen.getAllByRole("row")).toHaveLength(1);
+    expect(screen.getByRole("cell")).toHaveTextContent("A + 好 (A = noun, pronoun), B");
+  });
+
+  it("keeps a table ref that is not table JSON as plain text", () => {
+    renderPanel([[{ grammar_id: "g6", type: 4, english_content: "H1-2-1-EN" }]]);
+    expect(screen.getByText("H1-2-1-EN")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
   it("shows the loading state", () => {
     renderPanel([], true);
     expect(screen.getByText("Loading grammar...")).toBeInTheDocument();
