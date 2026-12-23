@@ -196,8 +196,8 @@ export function LessonSummary({
           word={selectedWord}
           entry={lookupMap[selectedWord] ?? null}
           saveEnabled={saveEnabled}
-          isSaved={saved.has(selectedWord)}
-          onToggleSave={() => toggleSaved(selectedWord)}
+          savedIds={saved}
+          onToggleSense={toggleSaved}
           onClose={() => setSelectedWord(null)}
         />
       )}

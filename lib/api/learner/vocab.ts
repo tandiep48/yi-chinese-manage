@@ -5,7 +5,7 @@
 // (non-enveloped) JSON, login-required — use legacyApiFetch. Distinct from the
 // admin vocab CRUD in lib/api/vocab.ts.
 
-import type { SavedBook, VocabLookupMap, VocabMode, VocabTableResponse } from "@/lib/types/vocab";
+import type { SavedBook, SavedSense, VocabLookupMap, VocabMode, VocabTableResponse } from "@/lib/types/vocab";
 import type { PickerPassage } from "@/lib/types/lesson";
 import { legacyApiFetch } from "../client";
 import {
@@ -13,6 +13,7 @@ import {
   vocabReviewQuerySchema,
   vocabSearchQuerySchema,
   learnedVocabQuerySchema,
+  savedWordBodySchema,
 } from "../schemas/learner_vocab";
 
 // Books the current user has saved words in (populates the "Book" mode picker).
@@ -37,7 +38,7 @@ export function getBookPassages(bookCode: string): Promise<PickerPassage[]> {
     .catch(() => []);
 }
 
-// Batch-resolve words to { pinyin, meaning_vn, meaning_en, audio_key }. Words not
+// Batch-resolve words to { pinyin, meaning_vn, meaning_en, audio_key, senses }. Words not
 // in the vocabulary are omitted from the map. The backend caps the query at 80
 // words, so callers should chunk larger sets.
 export function lookupWordsBatch(words: string[]): Promise<VocabLookupMap> {
@@ -47,24 +48,28 @@ export function lookupWordsBatch(words: string[]): Promise<VocabLookupMap> {
   );
 }
 
-export function getSavedWords(passageId: string): Promise<string[]> {
-  return legacyApiFetch<{ lesson_id: string; words: string[] }>(
+// The senses the learner saved for a book-lesson passage, one per saved word_id.
+export function getSavedSenses(passageId: string): Promise<SavedSense[]> {
+  return legacyApiFetch<{ lesson_id: string; senses: SavedSense[] }>(
     `/api/vocab/saved?lesson_id=${encodeURIComponent(passageId)}`
-  ).then((r) => r.words ?? []);
+  ).then((r) => r.senses ?? []);
 }
 
-export function addSavedWord(passageId: string, cn: string): Promise<void> {
+function changeSavedSense(method: "POST" | "DELETE", passageId: string, wordId: number) {
+  const body = savedWordBodySchema.parse({ lesson_id: passageId, word_id: wordId });
   return legacyApiFetch<unknown>(`/api/vocab/saved`, {
-    method: "POST",
-    body: JSON.stringify({ lesson_id: passageId, cn }),
+    method,
+    body: JSON.stringify(body),
   }).then(() => undefined);
 }
 
-export function removeSavedWord(passageId: string, cn: string): Promise<void> {
-  return legacyApiFetch<unknown>(`/api/vocab/saved`, {
-    method: "DELETE",
-    body: JSON.stringify({ lesson_id: passageId, cn }),
-  }).then(() => undefined);
+// Save / remove one sense (word_id) of a word in the passage's list.
+export function addSavedSense(passageId: string, wordId: number): Promise<void> {
+  return changeSavedSense("POST", passageId, wordId);
+}
+
+export function removeSavedSense(passageId: string, wordId: number): Promise<void> {
+  return changeSavedSense("DELETE", passageId, wordId);
 }
 
 // GET /api/vocab/has_history — whether the user has any vocab-practice history.

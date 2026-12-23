@@ -20,7 +20,13 @@ function line(id: number, tokens: string[]): LessonPassageLine {
   };
 }
 
-const ENTRY: VocabLookup = { pinyin: "máng", meaning_vn: "bận", meaning_en: "busy", audio_key: "mang_1" };
+const ENTRY: VocabLookup = {
+  pinyin: "máng",
+  meaning_vn: "bận",
+  meaning_en: "busy",
+  audio_key: "mang_1",
+  senses: [{ word_id: 5, pinyin: "máng", meaning_vn: "bận", meaning_en: "busy", audio_key: "mang_1", hsk_level: "HSK2" }],
+};
 
 describe("useWordLookup", () => {
   beforeEach(() => vi.resetAllMocks());
