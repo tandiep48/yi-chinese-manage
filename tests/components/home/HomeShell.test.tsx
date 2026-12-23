@@ -50,6 +50,9 @@ vi.mock("@/components/page/learner/home/CurrentLessonPanel", () => ({
 const mockCount = vi.mocked(getVocabReviewCount);
 
 function renderShell() {
+  // useLearnerHome writes only while the live URL is on the mounted route, and
+  // rebuilds the query from it, so keep window.location in step with the mocks.
+  window.history.replaceState({}, "", `/learner${search ? `?${search}` : ""}`);
   return render(
     <I18nProvider>
       <HomeShell />

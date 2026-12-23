@@ -21,7 +21,10 @@ vi.mock("@/components/i18n/I18nProvider", () => ({
   useT: () => ({ t: (k: string) => k, lang: "en" }),
 }));
 vi.mock("@/lib/api/learner/recent", () => ({ saveRecentLearning: vi.fn() }));
-vi.mock("@/lib/gcs", () => ({ lessonImageUrl: () => "https://img.example/x.png" }));
+vi.mock("@/lib/gcs", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/gcs")>()),
+  lessonImageUrl: () => "https://img.example/x.png",
+}));
 
 const LESSON: PickerLessonSummary = {
   lesson: "2",
