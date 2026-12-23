@@ -72,13 +72,13 @@ export interface VocabTableResponse {
   lesson_id?: string | null;
 }
 
-// Form data shapes (partial — all fields optional except required ones)
+// Form data shapes (partial — all fields optional except required ones).
+// No `hsk_level`: the API derives it from the lessons and ignores it on writes.
 export type VocabFormData = {
   cn: string;
   pinyin?: string;
   meaning_en?: string;
   meaning_vn?: string;
   audio_key?: string;
-  hsk_level?: string;
   source?: string;
 };

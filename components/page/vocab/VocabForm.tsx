@@ -1,12 +1,12 @@
 "use client";
 
 // components/page/vocab/VocabForm.tsx
-// Create / Edit vocabulary modal form.
+// Create / Edit vocabulary modal form. The HSK level is read-only: the API
+// derives it from the lessons that teach the meaning, so editing only shows it.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Modal } from "@/components/shared/manager_ui/Modal/Modal";
 import type { Vocab, VocabFormData } from "@/lib/types/vocab";
-import { HSK_LEVELS } from "@/lib/types/common";
 
 interface VocabFormProps {
   open: boolean;
@@ -21,7 +21,6 @@ const EMPTY: VocabFormData = {
   meaning_en: "",
   meaning_vn: "",
   audio_key: "",
-  hsk_level: "",
   source: "",
 };
 
@@ -33,34 +32,37 @@ const inputCls =
 
 const labelCls = "block text-xs font-semibold text-slate-600 mb-1";
 
+function toForm(initial?: Vocab | null): VocabFormData {
+  if (!initial) return EMPTY;
+  return {
+    cn: initial.cn ?? "",
+    pinyin: initial.pinyin ?? "",
+    meaning_en: initial.meaning_en ?? "",
+    meaning_vn: initial.meaning_vn ?? "",
+    audio_key: initial.audio_key ?? "",
+    source: initial.source ?? "",
+  };
+}
+
 export function VocabForm({ open, initial, onClose, onSubmit }: VocabFormProps) {
   const isEdit = !!initial;
   const [form, setForm] = useState<VocabFormData>(EMPTY);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Sync form when initial changes
-  useEffect(() => {
+  // Reset the fields whenever the modal opens or switches word. Done while
+  // rendering, not in an effect (react-hooks/set-state-in-effect).
+  const [shown, setShown] = useState<{ open: boolean; initial?: Vocab | null }>({ open: false });
+  if (shown.open !== open || (open && shown.initial !== initial)) {
+    setShown({ open, initial });
     if (open) {
-      setForm(
-        initial
-          ? {
-              cn: initial.cn ?? "",
-              pinyin: initial.pinyin ?? "",
-              meaning_en: initial.meaning_en ?? "",
-              meaning_vn: initial.meaning_vn ?? "",
-              audio_key: initial.audio_key ?? "",
-              hsk_level: initial.hsk_level ?? "",
-              source: initial.source ?? "",
-            }
-          : EMPTY
-      );
+      setForm(toForm(initial));
       setError("");
     }
-  }, [open, initial]);
+  }
 
   const set = (key: keyof VocabFormData) => (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    e: React.ChangeEvent<HTMLInputElement>
   ) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -88,8 +90,8 @@ export function VocabForm({ open, initial, onClose, onSubmit }: VocabFormProps) 
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Row: cn + hsk_level */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* Row: cn (+ read-only HSK level when editing) */}
+        <div className={isEdit ? "grid grid-cols-2 gap-4" : undefined}>
           <div>
             <label htmlFor="vocab-cn" className={labelCls}>
               Chinese Word <span className="text-rose-500">*</span>
@@ -103,20 +105,20 @@ export function VocabForm({ open, initial, onClose, onSubmit }: VocabFormProps) 
               className={inputCls + (isEdit ? " opacity-60 cursor-not-allowed" : "")}
             />
           </div>
-          <div>
-            <label htmlFor="vocab-hsk" className={labelCls}>HSK Level</label>
-            <select
-              id="vocab-hsk"
-              value={form.hsk_level}
-              onChange={set("hsk_level")}
-              className={inputCls}
-            >
-              <option value="">— Select —</option>
-              {HSK_LEVELS.map((l) => (
-                <option key={l} value={l}>{l}</option>
-              ))}
-            </select>
-          </div>
+          {isEdit && (
+            <div>
+              <span id="vocab-hsk-label" className={labelCls}>HSK Level</span>
+              <p
+                aria-labelledby="vocab-hsk-label"
+                title="Set by the lessons that teach this meaning"
+                className="py-2 text-sm text-slate-800"
+              >
+                {initial?.hsk_level || (
+                  <span className="text-slate-400 italic">Not in any lesson</span>
+                )}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Pinyin */}
