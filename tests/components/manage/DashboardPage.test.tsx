@@ -48,9 +48,9 @@ describe("Manage DashboardPage", () => {
     );
     expect(container.querySelector("#stat-passages")).toHaveTextContent("42");
     expect(container.querySelector("#hsk-card-HSK1")).toHaveTextContent("5");
-    expect(container.querySelector("#hsk-card-HSK6")).toHaveTextContent("5");
+    expect(container.querySelector("#hsk-card-HSK9")).toHaveTextContent("5");
     // Static card, not fetched.
-    expect(container.querySelector("#stat-levels")).toHaveTextContent("6");
+    expect(container.querySelector("#stat-levels")).toHaveTextContent("9");
   });
 
   it("shows Unavailable when the vocab total fails to load", async () => {

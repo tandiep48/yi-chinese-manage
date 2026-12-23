@@ -109,7 +109,7 @@ export default function DashboardPage() {
           <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
             Vocabulary by HSK Level
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-9 gap-3">
             {HSK_LEVELS.map((level) => (
               <Link
                 key={level}

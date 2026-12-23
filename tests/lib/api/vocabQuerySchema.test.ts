@@ -23,7 +23,7 @@ describe("vocabQuerySchema", () => {
     { page: 0 },
     { page_size: 0 },
     { page_size: 101 },
-    { hsk_level: "HSK9" },
+    { hsk_level: "HSK10" },
     { search: "x".repeat(101) },
   ])("rejects invalid input %o", (input) => {
     expect(() => vocabQuerySchema.parse(input)).toThrow();

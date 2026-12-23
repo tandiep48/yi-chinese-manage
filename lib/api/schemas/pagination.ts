@@ -4,8 +4,9 @@
 // resource schema spreads `paginationShape` and adds its own filters.
 
 import { z } from "zod";
+import { HSK_LEVELS } from "@/lib/types/common";
 
-export const HSK_LEVELS = ["HSK1", "HSK2", "HSK3", "HSK4", "HSK5", "HSK6"] as const;
+export { HSK_LEVELS };
 
 export const paginationShape = {
   page: z.number().int().min(1).default(1),
