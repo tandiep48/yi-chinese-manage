@@ -307,6 +307,7 @@
     "scroll_to_top": "Scroll to top",
     "add_to_list": "Add to list",
     "added": "Added",
+    "pick_sense": "This word has several meanings. Pick the ones to save.",
     "loading": "Loading...",
     "vocab_panel_aria": "Lesson vocabulary",
     "close_vocab_aria": "Close vocabulary"
