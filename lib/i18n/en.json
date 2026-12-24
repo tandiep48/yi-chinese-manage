@@ -36,7 +36,8 @@
   "settings": {
     "title": "Settings",
     "script": "Script",
-    "font": "Font"
+    "font": "Font",
+    "sound": "Sound effects"
   },
   "auth": {
     "login_page_title": "Login - Chinese Learning",

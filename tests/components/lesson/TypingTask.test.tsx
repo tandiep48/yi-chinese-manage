@@ -11,6 +11,9 @@ vi.mock("@/components/i18n/I18nProvider", () => ({
   useT: () => ({ t: (key: string) => key, lang: "en" }),
 }));
 
+// Keep `play` calls to the sentence audio, which these tests inspect.
+vi.mock("@/lib/sfx", () => ({ playSfx: vi.fn() }));
+
 let slot: HTMLElement | null = null;
 vi.mock("@/components/page/learner/trainer/TrainerShell", () => ({
   useTrainerActionSlot: () => slot,

@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/components/i18n/I18nProvider";
 import { now } from "@/lib/clock";
+import { playSfx } from "@/lib/sfx";
 import { lessonTaskAudioUrl, MC_CORRECT_DELAY_MS } from "@/lib/lessons/lessonTrainer";
 import { useTrainerActionSlot } from "@/components/page/learner/trainer/TrainerShell";
 import type { LessonTask } from "@/lib/types/lesson";
@@ -172,6 +173,7 @@ export function useLessonTaskFlow({
     setAnswered(true);
     setOutcome(isCorrect ? "correct" : skipped ? "skipped" : "wrong");
     onResolved(task, userAnswer, isCorrect, skipped, now() - startRef.current);
+    if (!skipped) playSfx(isCorrect ? "correct" : "wrong");
     if (isCorrect) {
       if (task.type === "typing" || task.type === "reorder") {
         void playAudioToEnd().then(advanceOnce);

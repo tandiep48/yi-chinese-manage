@@ -17,6 +17,7 @@ import { LessonStudyShell } from "@/components/page/learner/lesson/LessonStudySh
 import { LessonConfirmDialog } from "@/components/page/learner/lesson/LessonConfirmDialog";
 import { TranslationPanel } from "@/components/page/learner/translation/TranslationPanel";
 import { MilestoneHeader } from "@/components/page/learner/milestone/MilestoneHeader";
+import { playSfx } from "@/lib/sfx";
 import { useT } from "@/components/i18n/I18nProvider";
 
 export default function TranslationPage() {
@@ -47,6 +48,7 @@ function TranslationPageContent() {
       setAtLastLesson(true);
       return;
     }
+    playSfx("nextLesson");
     // Same bookkeeping as the in-flow roll: the next lesson becomes the current one.
     void saveRecentLearning(next);
     invalidateCurrentLesson();

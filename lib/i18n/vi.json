@@ -36,7 +36,8 @@
   "settings": {
     "title": "Cài đặt",
     "script": "Kiểu chữ",
-    "font": "Phông chữ"
+    "font": "Phông chữ",
+    "sound": "Hiệu ứng âm thanh"
   },
   "auth": {
     "login_page_title": "Đăng Nhập - Học Tiếng Trung",

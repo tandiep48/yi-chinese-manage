@@ -22,6 +22,7 @@ import { useLessonParts } from "@/hooks/lesson/useLessonParts";
 import { resolveNextLessonFirstPart } from "@/lib/api/learner/lessons";
 import { saveRecentLearning } from "@/lib/api/learner/recent";
 import { invalidateCurrentLesson } from "@/hooks/lesson/useCurrentLesson";
+import { playSfx } from "@/lib/sfx";
 import { MilestoneRunner } from "@/components/page/learner/milestone/MilestoneRunner";
 import { LessonStudyShell } from "./LessonStudyShell";
 import { LessonConfirmDialog } from "./LessonConfirmDialog";
@@ -152,6 +153,7 @@ export function LessonFlow({
     const next = await resolveNextLessonFirstPart(activePart);
     setNextPending(false);
     if (next) {
+      playSfx("nextLesson");
       setSelectedPart(next);
       setDomain("lesson");
       // Rolling on to the next lesson makes it the learner's current lesson, so the

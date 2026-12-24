@@ -22,6 +22,7 @@ import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useT } from "@/components/i18n/I18nProvider";
 import { vocabAudioUrl } from "@/lib/audio";
 import { now } from "@/lib/clock";
+import { playSfx } from "@/lib/sfx";
 import { pickMeaning } from "@/lib/lessons/meaning";
 import { typingCharClasses } from "@/lib/lessons/typingGlow";
 import { useTrainerActionSlot } from "@/components/page/learner/trainer/TrainerShell";
@@ -159,6 +160,7 @@ export function TypingActivity({
       const completedAt = completedAtRef.current[i] ?? now();
       onRecord(row, "typing", answer, isCorrect, completedAt - startRef.current);
     });
+    if (words.some((row, i) => finals[i].trim() !== row.word)) playSfx("wrong");
     setStatus(words.map((row, i) => (finals[i].trim() === row.word ? "correct" : "incorrect")));
     setChecked(true);
   }
@@ -186,6 +188,7 @@ export function TypingActivity({
     if (value.trim() === (row.word || "")) {
       if (completedAtRef.current[idx] == null) {
         completedAtRef.current[idx] = now();
+        playSfx("correct");
         playWordAudio(row.audio_key);
         focusNextUnsolved(idx);
       }

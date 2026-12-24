@@ -30,6 +30,7 @@ import {
   type GroupUIState,
 } from "@/lib/practice/groupState";
 import { now } from "@/lib/clock";
+import { playSfx } from "@/lib/sfx";
 import type { PracticeAnswerRow, PracticeCategory, PracticeGroup, PracticeMultiItem } from "@/lib/types/practice";
 
 export type Screen = "loading" | "practice" | "result";
@@ -232,6 +233,12 @@ export function usePracticeEngine(opts: PracticeEngineOptions) {
 
   // ── Check / scoring ─────────────────────────────────────────────────────────
   const check = useCallback(() => {
+    // Outside the updater, which StrictMode runs twice.
+    const answered = states[currentIndex];
+    const preview = answered && applyCheck(answered, groups[currentIndex], 0);
+    if (preview) {
+      playSfx(preview.correct === groups[currentIndex].questions.length ? "correct" : "wrong");
+    }
     setStates((prev) => {
       const next = [...prev];
       const s = next[currentIndex];
@@ -244,7 +251,7 @@ export function usePracticeEngine(opts: PracticeEngineOptions) {
       setScore((prevScore) => prevScore + graded.correct);
       return next;
     });
-  }, [currentIndex, groups]);
+  }, [currentIndex, groups, states]);
 
   // ── Navigation ──────────────────────────────────────────────────────────────
   const checkedFlags = useMemo(() => states.map((s) => !!s?.checked), [states]);
@@ -287,6 +294,7 @@ export function usePracticeEngine(opts: PracticeEngineOptions) {
     const pct = totalQuestions > 0 ? score / totalQuestions : 0;
     setResult({ score, total: totalQuestions, icon: resultIcon(pct) });
     setScreen("result");
+    playSfx("congratulation");
     setSubmitting(false);
   }, [checkedFlags, groups, states, category, number, lessonId, totalQuestions, score, visit]);
 

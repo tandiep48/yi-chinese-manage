@@ -97,6 +97,7 @@ lib/types/                        shared TypeScript types
 lib/i18n/{en,vi}.json + index.ts  translations; default language is vi
 lib/auth/permissions.ts           hasPermission / canAccessManage / manageHome; PAGE_PERMISSIONS maps each manage page to its permission (add new pages here)
 lib/auth/credentials.ts           sign-in / sign-up field checks (mirror Flask entity/user/service.py)
+lib/sfx.ts                        playSfx(name) — learner interface sounds in public/sfx; honours the settings-modal toggle
 lib/clock.ts                      now() — use instead of Date.now() in render
 ```
 
