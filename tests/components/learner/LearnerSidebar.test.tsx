@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { usePathname } from "next/navigation";
 import { LearnerSidebar } from "@/components/layout/LearnerSidebar";
+import { SupportProvider } from "@/components/page/learner/support/SupportContext";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ usePathname: vi.fn(), useRouter: () => ({ push }) }));
@@ -42,7 +43,9 @@ vi.mock("@/components/han/HanziSettingsProvider", () => ({
 function renderSidebar() {
   return render(
     <I18nProvider>
-      <LearnerSidebar />
+      <SupportProvider>
+        <LearnerSidebar />
+      </SupportProvider>
     </I18nProvider>
   );
 }
@@ -106,6 +109,22 @@ describe("LearnerSidebar", () => {
     // Document order: username → settings → logout.
     expect(username.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(settings.compareDocumentPosition(logout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("toggles the support panel from Help, for signed-in learners only", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderSidebar();
+    expect(screen.queryByRole("button", { name: "Help" })).not.toBeInTheDocument();
+    unmount();
+
+    mockAuth = { user: { username: "tester" }, loading: false, logout: vi.fn() };
+    renderSidebar();
+    const help = screen.getByRole("button", { name: "Help" });
+    expect(help).toHaveAttribute("aria-expanded", "false");
+    await user.click(help);
+    expect(help).toHaveAttribute("aria-expanded", "true");
+    await user.click(help);
+    expect(help).toHaveAttribute("aria-expanded", "false");
   });
 
   it("places the collapse toggle above the primary nav", () => {

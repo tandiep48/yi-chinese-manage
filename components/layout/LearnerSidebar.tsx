@@ -9,7 +9,8 @@
 //     a drawer over the content (a backdrop dims the page) and the drawer's close
 //     button or the backdrop dismisses it.
 // The logo lives inside the rail. The hanzi script / font / language controls open
-// in a settings modal (LearnerSettingsModal).
+// in a settings modal (LearnerSettingsModal); Help toggles the support panel
+// (SupportWidget).
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -23,6 +24,7 @@ import {
   faStar,
   faUsers,
   faGear,
+  faCircleQuestion,
   faRightFromBracket,
   faRightToBracket,
   faUserPlus,
@@ -34,7 +36,9 @@ import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useLearnerSession } from "./LearnerSessionContext";
+import { useSupport } from "@/components/page/learner/support/SupportContext";
 import { LearnerSettingsModal } from "./LearnerSettingsModal";
+import { LeaveSessionDialog } from "./LeaveSessionDialog";
 
 interface NavItem {
   labelKey: string;
@@ -67,6 +71,7 @@ export function LearnerSidebar() {
   const { t } = useT();
   const { user, loading, logout } = useAuth();
   const { active: sessionActive } = useLearnerSession();
+  const { isOpen: supportOpen, openSupport, closeSupport } = useSupport();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -138,7 +143,10 @@ export function LearnerSidebar() {
         <button
           type="button"
           aria-label={t("nav.open_menu")}
-          onClick={() => setDrawerOpen(true)}
+          onClick={() => {
+            closeSupport();
+            setDrawerOpen(true);
+          }}
           className="fixed left-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-lg text-white shadow-md hover:brightness-110 md:hidden"
           style={{ backgroundColor: "var(--learner-nav)" }}
         >
@@ -150,7 +158,9 @@ export function LearnerSidebar() {
       {drawerOpen && <div className="learner-drawer-backdrop md:hidden" onClick={closeDrawer} />}
 
       <aside
+        data-collapsed={collapsed}
         className={[
+          "learner-rail",
           "z-40 flex flex-col text-white shadow-lg transition-all duration-300 ease-in-out",
           // Mobile: off-canvas fixed drawer.
           "fixed inset-y-0 left-0 w-64",
@@ -208,7 +218,7 @@ export function LearnerSidebar() {
           ))}
         </nav>
 
-        {/* Account + settings — ordered username, settings, logout. */}
+        {/* Account + settings — ordered username, settings, help, logout. */}
         <div className="space-y-1 border-t border-white/15 px-2 py-2">
           {loading ? null : user ? (
             <Link
@@ -266,6 +276,23 @@ export function LearnerSidebar() {
           {!loading && user && (
             <button
               type="button"
+              onClick={() => {
+                closeDrawer();
+                if (supportOpen) closeSupport();
+                else openSupport();
+              }}
+              aria-expanded={supportOpen}
+              title={collapsed ? t("support.button") : undefined}
+              className={`${rowCls(supportOpen)} w-full`}
+            >
+              <FontAwesomeIcon icon={faCircleQuestion} className="h-4 w-4 shrink-0" fixedWidth />
+              <span className={`truncate ${hideLabel}`}>{t("support.button")}</span>
+            </button>
+          )}
+
+          {!loading && user && (
+            <button
+              type="button"
               id="topnav-logout-btn"
               onClick={() => {
                 closeDrawer();
@@ -284,36 +311,7 @@ export function LearnerSidebar() {
       <LearnerSettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       {pendingHref && (
-        <div
-          className="learner-nav-guard"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setPendingHref(null);
-          }}
-        >
-          <div
-            className="learner-nav-guard-box"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="learner-nav-guard-title"
-          >
-            <h2 id="learner-nav-guard-title" className="learner-nav-guard-title">
-              {t("nav.leave_session_title")}
-            </h2>
-            <p className="learner-nav-guard-body">{t("nav.leave_session_body")}</p>
-            <div className="learner-nav-guard-actions">
-              <button
-                type="button"
-                className="learner-nav-guard-stay"
-                onClick={() => setPendingHref(null)}
-              >
-                {t("nav.leave_session_stay")}
-              </button>
-              <button type="button" className="learner-nav-guard-leave" onClick={confirmLeave}>
-                {t("nav.leave_session_leave")}
-              </button>
-            </div>
-          </div>
-        </div>
+        <LeaveSessionDialog onStay={() => setPendingHref(null)} onLeave={confirmLeave} />
       )}
     </>
   );

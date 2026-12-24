@@ -1,37 +1,18 @@
-/* Floating support widget — lives inside .learner-theme, so it uses the --learner-* tokens. */
+/* Support panel — lives inside .learner-theme, so it uses the --learner-* tokens. It
+   opens at the bottom beside the sidebar, whose Help entry toggles it. */
 .support-widget {
   position: fixed;
-  right: 1rem;
+  left: calc(var(--learner-rail-w, 0px) + 1rem);
   bottom: 1rem;
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.75rem;
-}
-
-.support-fab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--learner-nav);
-  color: #fff;
-  font-weight: 600;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-  cursor: pointer;
-}
-.support-fab:hover {
-  filter: brightness(1.08);
+  /* Over the trainers' fixed bottom bar (1000). */
+  z-index: 1001;
 }
 
 .support-panel {
   display: flex;
   flex-direction: column;
   width: min(22rem, calc(100vw - 2rem));
-  max-height: min(32rem, calc(100vh - 6rem));
+  max-height: min(32rem, calc(100dvh - 2rem));
   background: var(--learner-card);
   color: var(--learner-text);
   border: 1px solid var(--learner-border);
@@ -216,15 +197,4 @@
   color: var(--learner-text);
   border: 1px solid var(--learner-border);
   font-size: 0.875rem;
-}
-
-/* On phones the milestone's trainer steps pin their action bar to the bottom of
-   the screen; lift the widget clear of its buttons. */
-@media (max-width: 640px) {
-  body:has(.trainer-shell.compact) .support-widget {
-    bottom: 6.75rem;
-  }
-  body:has(.trainer-shell.compact) .support-panel {
-    max-height: calc(100vh - 12rem);
-  }
 }

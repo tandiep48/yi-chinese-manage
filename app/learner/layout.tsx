@@ -25,13 +25,13 @@ export default function LearnerLayout({
         <I18nProvider>
           <HanziSettingsProvider>
             <LearnerSessionProvider>
-              <LearnerSidebar />
-              <main className="learner-main flex min-w-0 flex-1 flex-col overflow-auto">
-                <SupportProvider>
+              <SupportProvider>
+                <LearnerSidebar />
+                <main className="learner-main flex min-w-0 flex-1 flex-col overflow-auto">
                   <I18nRemount>{children}</I18nRemount>
                   <SupportWidget />
-                </SupportProvider>
-              </main>
+                </main>
+              </SupportProvider>
             </LearnerSessionProvider>
           </HanziSettingsProvider>
         </I18nProvider>
