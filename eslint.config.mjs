@@ -16,6 +16,7 @@ const LEARNER_ONLY = [
   // "shared" means shared between learner domains, not between the two halves:
   // these hooks still reach into the learner api.
   "@/hooks/shared/*",
+  "@/hooks/support/*",
   "@/hooks/vocab/*",
 ];
 

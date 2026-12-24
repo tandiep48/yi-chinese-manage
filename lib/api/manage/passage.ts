@@ -100,22 +100,26 @@ export function listPassageVocab(
   );
 }
 
+// One linked row per sense, so the same `cn` can appear twice; `word_id`
+// (the vocabulary row id) always names the sense.
 export function addPassageVocab(
   passageId: string,
-  cn: string
-): Promise<{ message: string; lesson_id: string; cn: string }> {
+  cn: string,
+  wordId: number
+): Promise<{ message: string; lesson_id: string; word_id: number; cn: string }> {
   return apiFetch(`/api/admin/passage/${passageId}/vocabulary`, {
     method: "POST",
-    body: JSON.stringify({ cn }),
+    body: JSON.stringify({ cn, word_id: wordId }),
   });
 }
 
 export function removePassageVocab(
   passageId: string,
-  cn: string
+  cn: string,
+  wordId: number
 ): Promise<{ message: string }> {
   return apiFetch<{ message: string }>(
-    `/api/admin/passage/${passageId}/vocabulary/${encodeURIComponent(cn)}`,
+    `/api/admin/passage/${passageId}/vocabulary/${encodeURIComponent(cn)}?word_id=${wordId}`,
     { method: "DELETE" }
   );
 }

@@ -36,7 +36,6 @@
   .trainer-shell.compact .bt-type-row .bt-type-input { font-size: 22px; }
   .trainer-shell.compact .bt-type-row .bt-type-input { padding: 6px 8px; }
   .trainer-shell.compact .bt-match-board-rows { gap: 10px; }
-  .trainer-shell.compact .bt-match-col { gap: 8px; }
-  .trainer-shell.compact .bt-match-item { min-width: 72px; min-height: 44px; padding: 6px 10px; font-size: 1rem; }
-  .trainer-shell.compact .bt-match-item.bt-match-word { font-size: 22px; }
+  .trainer-shell.compact .bt-match-col { --bt-match-slot: 72px; --bt-word-size: 22px; --bt-word-pad: 54px; gap: 8px; }
+  .trainer-shell.compact .bt-match-item { min-height: 44px; padding: 6px 10px; font-size: 1rem; }
 }

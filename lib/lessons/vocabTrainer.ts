@@ -56,6 +56,19 @@ export function shuffle<T>(input: readonly T[]): T[] {
   return arr;
 }
 
+// A match board's meaning row, reordered so the meaning of `word` sits in the slot
+// under its source card (`anchors` is the source row's order). The meaning already
+// in that slot swaps into the one `word` left, so nothing else moves. A solved
+// meaning is already under its own card, so it is never the one displaced.
+export function placeUnderPartner(order: readonly string[], anchors: readonly string[], word: string): string[] {
+  const target = anchors.indexOf(word);
+  const from = order.indexOf(word);
+  const next = order.slice();
+  if (target < 0 || from < 0 || target === from || target >= next.length) return next;
+  [next[target], next[from]] = [next[from], next[target]];
+  return next;
+}
+
 // Group sizes for `n` words: fixed groups of GROUP_SIZE, but a lone trailing word is
 // avoided by borrowing one from the previous group ([...,5,1] -> [...,4,2]) instead
 // of growing a group past GROUP_SIZE — a 6-word group would break the 1-5 keyboard

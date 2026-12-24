@@ -34,3 +34,10 @@ export const learnedVocabQuerySchema = z.object({
   page: learnerPage(),
   page_size: learnerPageSize(24),
 });
+
+// POST / DELETE /api/vocab/saved: one sense (word_id) of a word in a lesson's list.
+// Mirrors Learning/web_app/entity/user_saved_word/schemas.py.
+export const savedWordBodySchema = z.object({
+  lesson_id: z.string().trim().min(1).max(100),
+  word_id: z.number().int().positive(),
+});

@@ -5,6 +5,7 @@ import {
   buildGroupsAvoidingKey,
   buildActivities,
   pinyinKey,
+  placeUnderPartner,
   GROUP_SIZE,
   type TrainerWord,
 } from "@/lib/lessons/vocabTrainer";
@@ -132,5 +133,34 @@ describe("pickMeaning", () => {
     expect(pickLang("", "good", "vi")).toBe("good");
     expect(pickLang("tốt", "", "en")).toBe("tốt");
     expect(pickLang("", "", "en")).toBe("");
+  });
+});
+
+describe("placeUnderPartner", () => {
+  const anchors = ["a", "b", "c", "d"];
+
+  it("swaps a solved meaning into the slot under its source card", () => {
+    expect(placeUnderPartner(["c", "a", "d", "b"], anchors, "a")).toEqual(["a", "c", "d", "b"]);
+  });
+
+  it("leaves the order alone when the meaning is already in place or unknown", () => {
+    expect(placeUnderPartner(["a", "c", "b", "d"], anchors, "a")).toEqual(["a", "c", "b", "d"]);
+    expect(placeUnderPartner(["a", "c", "b", "d"], anchors, "z")).toEqual(["a", "c", "b", "d"]);
+  });
+
+  it("never moves a meaning that was already placed", () => {
+    let order = ["d", "c", "b", "a"];
+    for (const word of ["b", "d", "a", "c"]) {
+      const placed = anchors.filter((w, i) => order[i] === w);
+      order = placeUnderPartner(order, anchors, word);
+      placed.forEach((w) => expect(order[anchors.indexOf(w)]).toBe(w));
+    }
+    expect(order).toEqual(anchors);
+  });
+
+  it("does not change the order it was given", () => {
+    const order = ["b", "a", "c", "d"];
+    placeUnderPartner(order, anchors, "a");
+    expect(order).toEqual(["b", "a", "c", "d"]);
   });
 });

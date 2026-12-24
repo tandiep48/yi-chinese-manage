@@ -31,6 +31,11 @@ describe("listVocab", () => {
     expect(sentBody()).toEqual({ page: 2, page_size: 50, hsk_level: "HSK2", search: "hao" });
   });
 
+  it.each(["HSK7", "HSK8", "HSK9"])("accepts the %s filter", async (level) => {
+    await listVocab(1, 20, level);
+    expect(sentBody()).toEqual({ page: 1, page_size: 20, hsk_level: level });
+  });
+
   it("omits an empty search and undefined filter", async () => {
     await listVocab(1, 20, undefined, "   ");
     expect(sentBody()).toEqual({ page: 1, page_size: 20 });

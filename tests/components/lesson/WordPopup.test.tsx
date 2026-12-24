@@ -1,33 +1,48 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { WordPopup } from "@/components/page/learner/lesson/WordPopup";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
-import type { VocabLookup } from "@/lib/types/vocab";
+import type { VocabLookup, VocabSense } from "@/lib/types/vocab";
 
 // StrokeOrder pulls in HanziWriter (dynamic import + CDN); stub it out.
 vi.mock("@/components/page/learner/lesson/StrokeOrder", () => ({
   StrokeOrder: ({ word }: { word: string }) => <div data-testid="stroke-order">{word}</div>,
 }));
 
-const ENTRY: VocabLookup = { pinyin: "máng", meaning_vn: "bận", meaning_en: "busy", audio_key: "mang_1" };
+const MANG: VocabSense = {
+  word_id: 5, pinyin: "máng", meaning_vn: "bận", meaning_en: "busy", audio_key: "mang_1", hsk_level: "HSK2",
+};
+const ENTRY: VocabLookup = {
+  pinyin: "máng", meaning_vn: "bận", meaning_en: "busy", audio_key: "mang_1", senses: [MANG],
+};
+const HAI: VocabLookup = {
+  pinyin: "hái; huán",
+  meaning_vn: "vẫn; trả lại",
+  meaning_en: "still; return",
+  audio_key: "hai_310",
+  senses: [
+    { word_id: 310, pinyin: "hái", meaning_vn: "vẫn", meaning_en: "still", audio_key: "hai_310", hsk_level: "HSK1" },
+    { word_id: 828, pinyin: "huán", meaning_vn: "trả lại", meaning_en: "return", audio_key: "hai_828", hsk_level: "HSK2" },
+  ],
+};
 
 function renderPopup(props: Partial<Parameters<typeof WordPopup>[0]> = {}) {
   const onClose = vi.fn();
-  const onToggleSave = vi.fn();
+  const onToggleSense = vi.fn();
   render(
     <I18nProvider>
       <WordPopup
         word="忙"
         entry={ENTRY}
         saveEnabled={false}
-        isSaved={false}
-        onToggleSave={onToggleSave}
+        savedIds={new Set()}
+        onToggleSense={onToggleSense}
         onClose={onClose}
         {...props}
       />
     </I18nProvider>
   );
-  return { onClose, onToggleSave };
+  return { onClose, onToggleSense };
 }
 
 describe("WordPopup", () => {
@@ -57,15 +72,14 @@ describe("WordPopup", () => {
     expect(screen.queryByText("Listen")).not.toBeInTheDocument();
   });
 
-  it("shows the save toggle only for book lessons and known words", () => {
-    const { onToggleSave } = renderPopup({ saveEnabled: true });
-    const saveBtn = screen.getByText("Add to list");
-    fireEvent.click(saveBtn);
-    expect(onToggleSave).toHaveBeenCalled();
+  it("saves the only sense of a one-sense word from the save toggle", () => {
+    const { onToggleSense } = renderPopup({ saveEnabled: true });
+    fireEvent.click(screen.getByText("Add to list"));
+    expect(onToggleSense).toHaveBeenCalledWith(5);
   });
 
   it("reflects the saved state on the toggle", () => {
-    renderPopup({ saveEnabled: true, isSaved: true });
+    renderPopup({ saveEnabled: true, savedIds: new Set([5]) });
     expect(screen.getByText("Added")).toBeInTheDocument();
     expect(screen.queryByText("Add to list")).not.toBeInTheDocument();
   });
@@ -73,6 +87,30 @@ describe("WordPopup", () => {
   it("does not offer saving for HSK lessons even when the word is known", () => {
     renderPopup({ saveEnabled: false });
     expect(screen.queryByText("Add to list")).not.toBeInTheDocument();
+  });
+
+  it("lists each sense of a several-sense word with its own save toggle", () => {
+    const { onToggleSense } = renderPopup({ word: "还", entry: HAI, saveEnabled: true, savedIds: new Set([310]) });
+    expect(screen.getByText(/several meanings/)).toBeInTheDocument();
+    expect(screen.queryByText("Add to list")).not.toBeInTheDocument();
+
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getByText("hái")).toBeInTheDocument();
+    expect(within(rows[0]).getByText("still")).toBeInTheDocument();
+    expect(within(rows[0]).getByRole("button")).toHaveAttribute("aria-pressed", "true");
+    expect(within(rows[1]).getByText("return")).toBeInTheDocument();
+    expect(within(rows[1]).getByRole("button")).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(within(rows[1]).getByRole("button"));
+    expect(onToggleSense).toHaveBeenCalledWith(828);
+  });
+
+  it("lists the senses without save toggles outside book lessons", () => {
+    renderPopup({ word: "还", entry: HAI, saveEnabled: false });
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.queryByText(/several meanings/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { pressed: false })).not.toBeInTheDocument();
   });
 
   it("toggles the stroke-order panel", () => {

@@ -100,3 +100,66 @@
   border-color: var(--ls-primary);
 }
 
+
+/* A word with several senses: one row per sense, each with its own save toggle. */
+.lesson-study .word-popup-sense-hint {
+  margin: 0 0 8px;
+  color: var(--ls-muted);
+  font-size: 0.85rem;
+}
+.lesson-study .word-popup-senses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.lesson-study .word-popup-sense {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ls-border-subtle);
+  border-radius: 10px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.lesson-study .word-popup-sense.saved {
+  border-color: var(--ls-primary);
+  background: var(--ls-primary-light);
+}
+.lesson-study .word-popup-sense-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lesson-study .word-popup-sense .word-popup-pinyin,
+.lesson-study .word-popup-sense .word-popup-meaning {
+  margin: 0;
+}
+.lesson-study .word-popup-sense-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ls-secondary);
+  border-radius: 50%;
+  background: var(--ls-primary-light);
+  color: var(--ls-primary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.lesson-study .word-popup-sense-btn:hover {
+  background: var(--ls-secondary);
+}
+.lesson-study .word-popup-sense-btn.active {
+  background: var(--ls-primary);
+  border-color: var(--ls-primary);
+  color: var(--ls-card);
+}

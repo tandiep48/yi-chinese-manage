@@ -13,13 +13,32 @@ export interface Vocab {
   source: string | null;
 }
 
+// One sense of a word: a `vocabulary` row. A word can have several, and a learner
+// saves the one they mean by its `word_id`.
+export interface VocabSense {
+  word_id: number;
+  pinyin: string;
+  meaning_vn: string;
+  meaning_en: string;
+  audio_key: string;
+  hsk_level: string;
+}
+
 // One vocabulary lookup entry for a clicked Lesson Summary word — mirrors the
-// GET /api/vocab/lookup-batch value shape in Learning's vocab_routes.py.
+// GET /api/vocab/lookup-batch value shape in Learning's vocab_routes.py. The top
+// fields join every sense; `senses` lists them apart.
 export interface VocabLookup {
   pinyin: string;
   meaning_vn: string;
   meaning_en: string;
   audio_key: string | null;
+  senses: VocabSense[];
+}
+
+// A sense in the learner's saved-word list (GET /api/vocab/saved `senses`).
+export interface SavedSense {
+  word_id: number;
+  cn: string;
 }
 
 // word -> lookup; words absent from the lesson vocabulary are simply omitted
@@ -72,13 +91,13 @@ export interface VocabTableResponse {
   lesson_id?: string | null;
 }
 
-// Form data shapes (partial — all fields optional except required ones)
+// Form data shapes (partial — all fields optional except required ones).
+// No `hsk_level`: the API derives it from the lessons and ignores it on writes.
 export type VocabFormData = {
   cn: string;
   pinyin?: string;
   meaning_en?: string;
   meaning_vn?: string;
   audio_key?: string;
-  hsk_level?: string;
   source?: string;
 };

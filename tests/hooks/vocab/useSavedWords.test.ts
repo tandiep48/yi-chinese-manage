@@ -15,39 +15,59 @@ describe("useSavedWords", () => {
   it("is disabled and never fetches for HSK passages", async () => {
     const { result } = renderHook(() => useSavedWords(HSK));
     await waitFor(() => expect(result.current.enabled).toBe(false));
-    expect(api.getSavedWords).not.toHaveBeenCalled();
+    expect(api.getSavedSenses).not.toHaveBeenCalled();
   });
 
-  it("loads the saved words for a book passage", async () => {
-    vi.mocked(api.getSavedWords).mockResolvedValue(["忙", "累"]);
+  it("loads the saved sense ids for a book passage", async () => {
+    vi.mocked(api.getSavedSenses).mockResolvedValue([
+      { word_id: 310, cn: "还" },
+      { word_id: 828, cn: "还" },
+      { word_id: 5, cn: "忙" },
+    ]);
     const { result } = renderHook(() => useSavedWords(BOOK));
-    await waitFor(() => expect(result.current.saved.size).toBe(2));
-    expect(api.getSavedWords).toHaveBeenCalledWith("AML_1_1");
-    expect(result.current.saved.has("忙")).toBe(true);
+    await waitFor(() => expect(result.current.saved.size).toBe(3));
+    expect(api.getSavedSenses).toHaveBeenCalledWith("AML_1_1");
+    expect(result.current.saved.has(828)).toBe(true);
   });
 
-  it("optimistically adds then persists via the API", async () => {
-    vi.mocked(api.getSavedWords).mockResolvedValue([]);
-    vi.mocked(api.addSavedWord).mockResolvedValue();
+  it("optimistically adds one sense then persists it via the API", async () => {
+    vi.mocked(api.getSavedSenses).mockResolvedValue([]);
+    vi.mocked(api.addSavedSense).mockResolvedValue();
     const { result } = renderHook(() => useSavedWords(BOOK));
     await waitFor(() => expect(result.current.enabled).toBe(true));
 
     await act(async () => {
-      await result.current.toggle("累");
+      await result.current.toggle(828);
     });
-    expect(api.addSavedWord).toHaveBeenCalledWith("AML_1_1", "累");
-    expect(result.current.saved.has("累")).toBe(true);
+    expect(api.addSavedSense).toHaveBeenCalledWith("AML_1_1", 828);
+    expect(result.current.saved).toEqual(new Set([828]));
+  });
+
+  it("removes only the toggled sense of a word", async () => {
+    vi.mocked(api.getSavedSenses).mockResolvedValue([
+      { word_id: 310, cn: "还" },
+      { word_id: 828, cn: "还" },
+    ]);
+    vi.mocked(api.removeSavedSense).mockResolvedValue();
+    const { result } = renderHook(() => useSavedWords(BOOK));
+    await waitFor(() => expect(result.current.saved.size).toBe(2));
+
+    await act(async () => {
+      await result.current.toggle(310);
+    });
+    expect(api.removeSavedSense).toHaveBeenCalledWith("AML_1_1", 310);
+    expect(result.current.saved).toEqual(new Set([828]));
   });
 
   it("reverts the optimistic add when the API call fails", async () => {
-    vi.mocked(api.getSavedWords).mockResolvedValue([]);
-    vi.mocked(api.addSavedWord).mockRejectedValue(new Error("boom"));
+    vi.mocked(api.getSavedSenses).mockResolvedValue([]);
+    vi.mocked(api.addSavedSense).mockRejectedValue(new Error("boom"));
     const { result } = renderHook(() => useSavedWords(BOOK));
     await waitFor(() => expect(result.current.enabled).toBe(true));
 
     await act(async () => {
-      await result.current.toggle("累");
+      await result.current.toggle(828);
     });
-    expect(result.current.saved.has("累")).toBe(false);
+    expect(result.current.saved.has(828)).toBe(false);
   });
 });
