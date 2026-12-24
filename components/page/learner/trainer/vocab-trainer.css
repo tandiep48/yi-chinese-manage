@@ -126,6 +126,9 @@
   --bt-word-size: 30px;
   --bt-word-pad: 64px;
   display: grid;
+  /* Every card on the board is one size: tall enough for a three-line meaning, and
+     if one runs longer its whole row set grows with it. */
+  grid-auto-rows: minmax(var(--bt-match-height, 88px), 1fr);
   grid-template-columns: repeat(
     auto-fit,
     minmax(
@@ -141,9 +144,10 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 54px;
   padding: 10px 14px;
-  font-size: 1.15rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
   text-align: center;
   border: 1px solid var(--border-soft);
   border-radius: 12px;
