@@ -158,6 +158,19 @@ describe("MilestoneHeader", () => {
     expect(screen.queryByText(/Mastered/)).toBeNull();
   });
 
+  it("ends on the lesson-wide screen's name when one is given", () => {
+    render(
+      <I18nProvider>
+        <LessonOutlineContext.Provider value={{ parts: [PART] }}>
+          <MilestoneHeader passageId="H2_2_1" current="Grammar" />
+        </LessonOutlineContext.Provider>
+      </I18nProvider>
+    );
+    expect(screen.getByRole("link", { name: "Lesson 2" })).toBeInTheDocument();
+    expect(screen.getByText("Grammar")).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByText("Part 1")).toBeNull();
+  });
+
   it("ends the breadcrumb on the part and shows no mastered chip", () => {
     const { container } = renderHeader([PART]);
     expect(screen.getByText("Part 1")).toHaveAttribute("aria-current", "page");

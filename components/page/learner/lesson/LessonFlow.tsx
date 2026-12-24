@@ -17,24 +17,17 @@
 // ?step= via onStepChange for refresh-resume.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useLessonParts } from "@/hooks/lesson/useLessonParts";
-import { useGrammar } from "@/hooks/shared/useGrammar";
-import { useTranslation } from "@/hooks/shared/useTranslation";
 import { resolveNextLessonFirstPart } from "@/lib/api/learner/lessons";
 import { saveRecentLearning } from "@/lib/api/learner/recent";
 import { invalidateCurrentLesson } from "@/hooks/lesson/useCurrentLesson";
-import { hskLevelFromPassageId } from "@/lib/lessons/lessons";
 import { MilestoneRunner } from "@/components/page/learner/milestone/MilestoneRunner";
-import { GrammarPanel } from "@/components/page/learner/grammar/GrammarPanel";
-import { TranslationPanel } from "@/components/page/learner/translation/TranslationPanel";
 import { LessonStudyShell } from "./LessonStudyShell";
 import { LessonConfirmDialog } from "./LessonConfirmDialog";
+import { GrammarView, TranslationView } from "./LessonDomainViews";
 import { MasterTrainerStage } from "./MasterTrainerStage";
 import type { StudyDomain } from "./LessonSidebar";
-import "./lesson-flow-nav.css";
 
 // Pinyin-guide and Numbers placeholders aren't graded parts, mirroring the
 // part-picker: the master vocab trainer keeps Numbers (it has vocab), the master
@@ -272,109 +265,5 @@ export function LessonFlow({
         />
       )}
     </LessonStudyShell>
-  );
-}
-
-interface FlowNav {
-  onPrev: () => void;
-  onNext: () => void;
-  prevLabel: string;
-  nextLabel: string;
-  nextDisabled?: boolean;
-}
-
-function LessonFlowNav({
-  onPrev,
-  onNext,
-  prevLabel,
-  nextLabel,
-  nextDisabled,
-}: FlowNav) {
-  return (
-    <div className="lesson-flow-nav">
-      <button
-        type="button"
-        className="lesson-flow-nav-btn lesson-flow-nav-prev"
-        onClick={onPrev}
-      >
-        <FontAwesomeIcon icon={faArrowLeft} aria-hidden />
-        <span>{prevLabel}</span>
-      </button>
-      <button
-        type="button"
-        className="lesson-flow-nav-btn lesson-flow-nav-next"
-        onClick={onNext}
-        disabled={nextDisabled}
-      >
-        <span>{nextLabel}</span>
-        <FontAwesomeIcon icon={faArrowRight} aria-hidden />
-      </button>
-    </div>
-  );
-}
-
-// Grammar / Translation rendered in place, each above a flow nav bar when driven by
-// the flow (the sidebar can also open them standalone, with no nav). Mirrors the
-// breadcrumb + panel of /learner/grammar and /learner/translation.
-function lessonBreadcrumb(passageId: string, lessonPrefix: string): string {
-  const seg = passageId.split("_");
-  return seg.length >= 2
-    ? `${hskLevelFromPassageId(passageId)} · ${lessonPrefix} ${seg[1]}`
-    : "";
-}
-
-export function GrammarView({
-  passageId,
-  flow,
-}: {
-  passageId: string;
-  flow?: FlowNav;
-}) {
-  const { t } = useT();
-  const { loading, error, sections } = useGrammar(passageId);
-  return (
-    <>
-      <div className="lesson-study-topbar">
-        <div className="lesson-study-breadcrumb">
-          {lessonBreadcrumb(passageId, t("picker.lesson_prefix"))}
-        </div>
-      </div>
-      <GrammarPanel sections={sections} loading={loading} error={error} />
-      {flow && <LessonFlowNav {...flow} />}
-    </>
-  );
-}
-
-export function TranslationView({
-  passageId,
-  flow,
-}: {
-  passageId: string;
-  flow?: FlowNav;
-}) {
-  const { t } = useT();
-  const { loading, error, rows } = useTranslation(passageId);
-  return (
-    <>
-      <div className="lesson-study-topbar">
-        <div className="lesson-study-breadcrumb">
-          {lessonBreadcrumb(passageId, t("picker.lesson_prefix"))}
-        </div>
-      </div>
-      <TranslationPanel
-        rows={rows}
-        loading={loading}
-        error={error}
-        // The last sentence's Next is the flow's own Next (confirm → next lesson).
-        finish={
-          flow && {
-            label: flow.nextLabel,
-            onClick: flow.onNext,
-            disabled: flow.nextDisabled,
-          }
-        }
-      />
-      {flow && <LessonFlowNav {...flow} />}
-    </>
   );
 }

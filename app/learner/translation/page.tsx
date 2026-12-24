@@ -16,7 +16,7 @@ import { invalidateCurrentLesson } from "@/hooks/lesson/useCurrentLesson";
 import { LessonStudyShell } from "@/components/page/learner/lesson/LessonStudyShell";
 import { LessonConfirmDialog } from "@/components/page/learner/lesson/LessonConfirmDialog";
 import { TranslationPanel } from "@/components/page/learner/translation/TranslationPanel";
-import { hskLevelFromPassageId } from "@/lib/lessons/lessons";
+import { MilestoneHeader } from "@/components/page/learner/milestone/MilestoneHeader";
 import { useT } from "@/components/i18n/I18nProvider";
 
 export default function TranslationPage() {
@@ -53,14 +53,13 @@ function TranslationPageContent() {
     router.push(`/learner/lesson?lesson_id=${encodeURIComponent(next)}`);
   }
 
-  const seg = passageId.split("_");
-  const lessonLabel = seg.length >= 2 ? `${hskLevelFromPassageId(passageId)} · ${t("picker.lesson_prefix")} ${seg[1]}` : "";
-
   return (
     <LessonStudyShell passageId={passageId} domain="translation">
-      <div className="lesson-study-topbar">
-        <div className="lesson-study-breadcrumb">{lessonLabel}</div>
-      </div>
+      {passageId && (
+        <div className="lesson-study-topbar">
+          <MilestoneHeader passageId={passageId} current={t("translation.page_title")} />
+        </div>
+      )}
 
       {!passageId ? (
         <div className="lesson-learner-empty">{t("translation.failed_load")}</div>

@@ -2,7 +2,8 @@
 
 // components/page/learner/milestone/MilestoneHeader.tsx
 // The context strip above the milestone's step tiles: a breadcrumb back up the
-// library ("Library › HSK 1 › Lesson 2 › Part 3").
+// library ("Library › HSK 1 › Lesson 2 › Part 3"). The lesson's Grammar and
+// Translation screens reuse it, ending on their own name (`current`).
 //
 // The crumbs come from the passage id; the part's name comes from the lesson outline
 // (LessonStudyShell's parts load) when there is one, and is simply left out when
@@ -16,12 +17,15 @@ import { faChevronRight, faBookOpen } from "@fortawesome/free-solid-svg-icons";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useLessonOutline } from "@/components/page/learner/lesson/LessonOutlineContext";
 import { hskLevelFromPassageId, isBookPassageId, partPickerHref } from "@/lib/lessons/lessons";
+import "./milestone.css";
 
 interface MilestoneHeaderProps {
   passageId: string;
+  // Name of a lesson-wide screen, shown in place of the part.
+  current?: string;
 }
 
-export function MilestoneHeader({ passageId }: MilestoneHeaderProps) {
+export function MilestoneHeader({ passageId, current }: MilestoneHeaderProps) {
   const { t } = useT();
   const part = useLessonOutline()?.parts.find((p) => p.passageId === passageId);
 
@@ -36,6 +40,7 @@ export function MilestoneHeader({ passageId }: MilestoneHeaderProps) {
       ? t("picker.number_part")
       : `${t("picker.part_prefix")} ${part.partNum}`
     : "";
+  const currentLabel = current ?? partLabel;
 
   return (
     <div className="milestone-header">
@@ -56,11 +61,11 @@ export function MilestoneHeader({ passageId }: MilestoneHeaderProps) {
             </Link>
           </>
         )}
-        {partLabel && (
+        {currentLabel && (
           <>
             <FontAwesomeIcon icon={faChevronRight} className="milestone-crumb-sep" aria-hidden />
             <span className="milestone-crumb-current" aria-current="page">
-              {partLabel}
+              {currentLabel}
             </span>
           </>
         )}
