@@ -12,7 +12,8 @@ import type { User } from "@/lib/types/user";
 vi.mock("@/lib/api/manage/user", () => ({ listRoles: vi.fn() }));
 const mockListRoles = listRoles as unknown as ReturnType<typeof vi.fn>;
 
-const alice: User = { id: 1, username: "alice", email: "alice@example.com", level: 2, role: "student" };
+const alice: User = { id: 1, username: "alice", email: "alice@example.com", level: 2, role: "student", last_login_at: null, created_at: null, email_verified: true, google_linked: false,
+  full_name: null, target_level: null, learning_goal: null, daily_goal_minutes: null };
 
 beforeEach(() => {
   vi.clearAllMocks();

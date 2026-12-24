@@ -40,6 +40,8 @@
     "sound": "Hiệu ứng âm thanh"
   },
   "auth": {
+    "or": "hoặc",
+    "google_failed": "Đăng nhập bằng Google thất bại. Vui lòng thử lại.",
     "login_page_title": "Đăng Nhập - Học Tiếng Trung",
     "register_page_title": "Đăng Ký - Học Tiếng Trung",
     "login_heading": "Đăng Nhập",
@@ -506,7 +508,32 @@
     "no_words_found": "Không tìm thấy từ nào cho bài học này.",
     "show_stroke_order_aria": "Hiện thứ tự nét"
   },
+  "verify_email": {
+    "title": "Xác minh email của bạn.",
+    "prompt": "Nhập mã 6 số đã gửi tới {email}.",
+    "code_label": "Mã 6 số",
+    "confirm": "Xác minh",
+    "resend": "Gửi mã mới",
+    "sent": "Mã mới đang được gửi.",
+    "failed": "Đã có lỗi xảy ra. Vui lòng thử lại."
+  },
   "profile": {
+    "personal_details": "Thông Tin Cá Nhân",
+    "full_name": "Họ tên hoặc biệt danh",
+    "target_level": "Cấp HSK mục tiêu",
+    "learning_goal": "Bạn học tiếng Trung để làm gì?",
+    "daily_goal": "Mục tiêu học mỗi ngày (phút)",
+    "not_set": "Chưa chọn",
+    "goal_exam": "Thi HSK",
+    "goal_study": "Học tập, du học",
+    "goal_work": "Công việc",
+    "goal_travel": "Du lịch",
+    "goal_culture": "Văn hóa, sở thích",
+    "goal_other": "Khác",
+    "save_details": "Lưu thông tin",
+    "details_saved": "Đã lưu thông tin.",
+    "details_failed": "Không thể lưu thông tin.",
+    "joined": "Tham gia ngày {date}",
     "page_title": "Hồ Sơ",
     "dashboard": "Trang Chính",
     "review_practices": "Xem Lại Bài Làm",

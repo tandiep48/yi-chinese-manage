@@ -1,12 +1,13 @@
 "use client";
 
 // components/page/user/UserTable.tsx
-// Users data table with edit/delete actions.
+// Users data table: account, learning goals and activity, with edit/delete actions.
 
 import { useState } from "react";
 import { SkeletonTable } from "@/components/shared/manager_ui/SkeletonRow/SkeletonRow";
 import { Pagination } from "@/components/shared/manager_ui/Pagination/Pagination";
-import type { User } from "@/lib/types/user";
+import { dateLabel } from "@/lib/studentProgress/activity";
+import type { LearningGoal, User } from "@/lib/types/user";
 
 interface UserTableProps {
   items: User[];
@@ -20,7 +21,25 @@ interface UserTableProps {
   onDelete: (user: User) => void;
 }
 
-const COL_COUNT = 6;
+const COL_COUNT = 9;
+
+const GOAL_LABELS: Record<LearningGoal, string> = {
+  exam: "HSK exam",
+  study: "Studies",
+  work: "Work",
+  travel: "Travel",
+  culture: "Culture",
+  other: "Other",
+};
+
+function goalSummary(user: User): string {
+  const parts = [
+    user.target_level && `HSK ${user.target_level}`,
+    user.learning_goal && GOAL_LABELS[user.learning_goal],
+    user.daily_goal_minutes && `${user.daily_goal_minutes} min/day`,
+  ];
+  return parts.filter(Boolean).join(" · ") || "–";
+}
 
 const th = "px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider";
 const td = "px-4 py-3 text-sm text-slate-700";
@@ -45,9 +64,12 @@ export function UserTable({
           <thead className="bg-slate-50">
             <tr>
               <th className={th}>ID</th>
-              <th className={th}>Username</th>
+              <th className={th}>User</th>
               <th className={th}>Email</th>
               <th className={th}>Level</th>
+              <th className={th}>Goal</th>
+              <th className={th}>Joined</th>
+              <th className={th}>Last login</th>
               <th className={th}>Role</th>
               <th className={`${th} text-right`}>Actions</th>
             </tr>
@@ -70,12 +92,26 @@ export function UserTable({
                   <td className={`${td} text-slate-400 font-mono text-xs`}>{u.id}</td>
                   <td className={td}>
                     <span className="font-medium text-slate-800">{u.username}</span>
+                    {u.full_name && <p className="text-xs text-slate-500">{u.full_name}</p>}
                   </td>
-                  <td className={`${td} text-slate-500`}>{u.email}</td>
+                  <td className={`${td} text-slate-500`}>
+                    {u.email}
+                    <p className={`text-xs ${u.email_verified ? "text-emerald-600" : "text-amber-600"}`}>
+                      {u.email_verified ? "Verified" : "Not verified"}
+                      {u.google_linked && " · Google"}
+                    </p>
+                  </td>
                   <td className={td}>
                     <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">
                       {u.level ?? 1}
                     </span>
+                  </td>
+                  <td className={`${td} text-slate-500`}>{goalSummary(u)}</td>
+                  <td className={`${td} whitespace-nowrap text-slate-500`}>
+                    {u.created_at ? dateLabel(u.created_at) : "–"}
+                  </td>
+                  <td className={`${td} whitespace-nowrap text-slate-500`}>
+                    {u.last_login_at ? dateLabel(u.last_login_at) : "–"}
                   </td>
                   <td className={td}>
                     <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-600 ring-1 ring-indigo-100">
