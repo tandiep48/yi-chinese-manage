@@ -201,6 +201,31 @@ describe("TypingActivity in competition mode", () => {
   });
 });
 
+describe("TypingActivity moves to the next word", () => {
+  const inputs = () => document.querySelectorAll<HTMLTextAreaElement>(".bt-type-input");
+  const three: Activity = {
+    groupIndex: 0,
+    type: "typing",
+    words: [...WORDS, { ...WORDS[0], word: "土", cn: "土", audio_key: "a3" }],
+  };
+
+  it.each([false, true])("jumps past solved words, back to skipped ones (autoAdvance %s)", (autoAdvance) => {
+    render(<TypingActivity activity={three} onRecord={vi.fn()} onAdvance={vi.fn()} autoAdvance={autoAdvance} />);
+
+    typeInto(1, "水"); // wrong word: stay put
+    act(() => void vi.advanceTimersByTime(1));
+    expect(document.activeElement).toBe(inputs()[0]);
+
+    typeInto(1, "火");
+    act(() => void vi.advanceTimersByTime(1));
+    expect(document.activeElement).toBe(inputs()[2]);
+
+    typeInto(2, "土");
+    act(() => void vi.advanceTimersByTime(1));
+    expect(document.activeElement).toBe(inputs()[0]);
+  });
+});
+
 describe("TypingActivity skips the reveal audio on demand", () => {
   function captureAudio() {
     const captured: HTMLAudioElement[] = [];

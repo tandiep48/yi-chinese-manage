@@ -12,7 +12,7 @@
 //   - autoAdvance (Learn Together): no Check button — each word locks in and scores
 //     as soon as it is typed correctly, the group advances once every word is done,
 //     and a Skip button reveals whatever is left (scored wrong) before Next.
-// Either way a finished group auto-advances after the last word's reveal audio, but
+// Either way, solving a word moves the cursor to the next unsolved one, and a finished group auto-advances after the last word's reveal audio, but
 // its Continue / Next button is live at once: clicking it stops the clip and moves on.
 
 import { useEffect, useRef, useState } from "react";
@@ -139,6 +139,14 @@ export function TypingActivity({
     }
   }
 
+  // Move on to the next word still to be typed, wrapping back to any skipped earlier.
+  // Deferred so an IME finishes committing its text into the solved field first.
+  function focusNextUnsolved(idx: number) {
+    const order = words.map((_, step) => (idx + 1 + step) % words.length);
+    const next = order.find((i) => i !== idx && !locked[i] && values[i].trim() !== words[i].word);
+    if (next !== undefined) window.setTimeout(() => inputRefs.current[next]?.focus(), 0);
+  }
+
   // `override` carries the just-typed values when scoring is triggered straight from
   // handleChange — the keystroke's setValues hasn't committed yet, so reading `values`
   // would score the last word against its stale (pre-keystroke) text and mark it wrong.
@@ -179,6 +187,7 @@ export function TypingActivity({
       if (completedAtRef.current[idx] == null) {
         completedAtRef.current[idx] = now();
         playWordAudio(row.audio_key);
+        focusNextUnsolved(idx);
       }
       setStatus((prev) => {
         const next = [...prev];
