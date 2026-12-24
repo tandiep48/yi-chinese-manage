@@ -17,6 +17,7 @@ import {
 import type { AuthUser } from "@/lib/types/user";
 import {
   login as loginApi,
+  loginWithGoogle as loginWithGoogleApi,
   register as registerApi,
   logout as logoutApi,
   fetchCurrentUser,
@@ -27,6 +28,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<AuthUser>;
+  loginWithGoogle: (credential: string) => Promise<void>;
   register: (username: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   // Merge server-confirmed fields into the cached user, so a change made on one page
@@ -41,6 +43,7 @@ const AuthCtx = createContext<AuthContextValue>({
   login: async () => {
     throw new Error("AuthProvider is missing");
   },
+  loginWithGoogle: async () => {},
   register: async () => {},
   logout: async () => {},
   patchUser: () => {},
@@ -75,6 +78,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return u;
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential: string) => {
+    setUser(await loginWithGoogleApi(credential));
+  }, []);
+
   const register = useCallback(
     async (username: string, email: string, password: string) => {
       const u = await registerApi(username, email, password);
@@ -97,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthCtx.Provider value={{ user, loading, login, register, logout, patchUser }}>
+    <AuthCtx.Provider value={{ user, loading, login, loginWithGoogle, register, logout, patchUser }}>
       {children}
     </AuthCtx.Provider>
   );

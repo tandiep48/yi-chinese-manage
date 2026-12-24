@@ -71,7 +71,7 @@ Tailwind v4 is configured in CSS — **there is no `tailwind.config.ts`**. All c
 
 ## 5. Layout & Responsive
 
-- **5.1 Shells:** `app/learner/layout.tsx` wraps pages in `.learner-theme` → `AuthProvider` → `I18nProvider` → `HanziSettingsProvider` → `LearnerSessionProvider` → `SupportProvider` → `LearnerSidebar` (its Help entry opens the support panel) + `main.learner-main` with `SupportWidget`. Fixed learner bars and panels start at `left: var(--learner-rail-w)` so they sit beside the sidebar. `app/manage/layout.tsx` wraps pages in `AuthProvider` → `ManageShell` (`Sidebar` + `TopBar`). New pages inherit these; avoid re-adding providers.
+- **5.1 Shells:** `app/learner/layout.tsx` wraps pages in `.learner-theme` → `AuthProvider` → `I18nProvider` → `HanziSettingsProvider` → `LearnerSessionProvider` → `SupportProvider` → `LearnerSidebar` (its Help entry opens the support panel) + `main.learner-main` with `VerifyEmailBanner` (shown while `user.verification_required`) and `SupportWidget`. Fixed learner bars and panels start at `left: var(--learner-rail-w)` so they sit beside the sidebar. `app/manage/layout.tsx` wraps pages in `AuthProvider` → `ManageShell` (`Sidebar` + `TopBar`). New pages inherit these; avoid re-adding providers.
 - **5.2 Mobile-first:** base styles target phones; enhance upward with `min-width` at **sm 480 · md 768 · lg 1024 · xl 1280** (learner CSS) or Tailwind `sm:/md:/lg:/xl:` (manage). Full rules: `docs/responsive-conventions.md` — read it before any learner layout work.
 - **5.3 Key responsive rules:** no horizontal overflow at 393/768/1280px (enforced by e2e); fluid widths (`min(<px>, 100%)`, `minmax(0, …)`, `flex-wrap`); grids start at one column; wide tables stack into cards on phones, or tag a deliberate scroll wrapper `data-overflow-ok`; learner page shells add `padding-top: var(--hamburger-safe)` below md.
 - **5.4 Structure:** CSS Grid for page-level layout, Flexbox for component alignment, Tailwind spacing scale (`p-4`, `gap-4`) or `--space-*` in plain CSS.
@@ -117,6 +117,7 @@ lib/clock.ts                      now() — use instead of Date.now() in render
 
 - Lint: `react-hooks/set-state-in-effect` on fetch-in-effect is tolerated; `react-hooks/purity` (use `now()` from `lib/clock.ts`) and `react-hooks/refs` (never read `ref.current` in render) must pass.
 - StrictMode double-runs effects in dev: read sessionStorage hand-off data without removing it, and remove it only after the fetch succeeds.
+- Google sign-in needs no frontend env var: `GoogleSignIn` reads the client id from `GET /api/auth/config` and hides itself when it is unset.
 - Trainer answers marked `is_old_data` must not count for learners: Flask queries on `vocab_trainer_record` / `lesson_records` filter through `live_records()` (`entity/record/entity.py`). Admins mark an HSK level at the bottom of `/manage/student_progress`.
 - Never use `/api/vocab/review` as a count query — use `/review/count`.
 - In the Bash tool on Windows, redirect to `/dev/null`, never `>NUL` (it creates a file that breaks Turbopack).

@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { AuthField } from "@/components/page/learner/auth/AuthField";
+import { GoogleSignIn } from "@/components/page/learner/auth/GoogleSignIn";
 import { Button } from "@/components/shared/customer_ui/Button/Button";
 import { hasErrors, validateRegister, type FieldErrors } from "@/lib/auth/credentials";
 
@@ -98,6 +99,8 @@ export default function RegisterPage() {
             {t("auth.register_button")}
           </Button>
         </form>
+
+        <GoogleSignIn />
 
         <p className="mt-6 text-center text-sm text-[var(--learner-text-muted)]">
           {t("auth.have_account_prompt")}{" "}

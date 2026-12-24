@@ -5,7 +5,7 @@
 // i18n key under "auth.", or null when the value is fine.
 
 export const USERNAME_MAX = 50;
-export const EMAIL_MAX = 50;
+export const EMAIL_MAX = 254;
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 255;
 
