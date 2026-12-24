@@ -19,6 +19,7 @@ const PAGE_PERMISSIONS: Record<string, string> = {
   "/manage/grammar_rule": "grammar_rule:read",
   "/manage/support": "support:read",
   "/manage/grammar_context": "grammar_context:read",
+  "/manage/import": "vocab:write",
 };
 
 export function hasPermission(user: Account, permission: string): boolean {

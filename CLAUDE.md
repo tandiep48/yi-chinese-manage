@@ -83,7 +83,7 @@ Tailwind v4 is configured in CSS — **there is no `tailwind.config.ts`**. All c
 app/learner/<route>/page.tsx      thin page → renders a client component
 app/manage/<entity>/page.tsx      thin page → renders a client component
 components/page/learner/<area>/   learner UI + its scoped .css
-components/page/<entity>/         manage UI (book, passage, vocab, question, user, student_progress, grammar_*, support)
+components/page/<entity>/         manage UI (book, passage, vocab, question, user, student_progress, grammar_*, support, bulk_import)
 components/layout/                LearnerSidebar, LearnerSettingsModal, LearnerSessionContext, ManageShell, Sidebar, TopBar
 components/shared/manager_ui/     Badge, Modal, Pagination, SearchBox, SkeletonRow, Toast (+ ToastProvider)
 components/shared/customer_ui/    Button, GcsImage, Loading, MultiSelect
