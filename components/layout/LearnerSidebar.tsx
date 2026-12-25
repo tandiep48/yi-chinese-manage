@@ -36,6 +36,7 @@ import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useLearnerSession } from "./LearnerSessionContext";
+import { openFresh } from "@/lib/auth/openFresh";
 import { useSupport } from "@/components/page/learner/support/SupportContext";
 import { LearnerSettingsModal } from "./LearnerSettingsModal";
 import { LeaveSessionDialog } from "./LeaveSessionDialog";
@@ -123,6 +124,11 @@ export function LearnerSidebar() {
     const href = pendingHref;
     setPendingHref(null);
     if (href) router.push(href);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    openFresh("/learner/login");
   };
 
   // Collapse only ever hides labels / centers icons at md and up; the mobile
@@ -296,7 +302,7 @@ export function LearnerSidebar() {
               id="topnav-logout-btn"
               onClick={() => {
                 closeDrawer();
-                logout();
+                void handleLogout();
               }}
               title={collapsed ? t("nav.logout") : undefined}
               className={`${rowCls(false)} w-full`}

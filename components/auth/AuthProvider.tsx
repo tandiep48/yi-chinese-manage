@@ -24,6 +24,9 @@ import {
 } from "@/lib/api/auth";
 import { clearReadCache } from "@/lib/api/readCache";
 
+// Written on logout; other open tabs hear about it through the storage event.
+const SIGNED_OUT_KEY = "signedOutAt";
+
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
@@ -72,6 +75,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // The session is shared by every tab, and the browser can bring back a page exactly as
+  // it was left (Back button). Reload in both cases, so neither shows an account that has
+  // signed out.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === SIGNED_OUT_KEY && e.newValue) window.location.reload();
+    };
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) window.location.reload();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
+
   const login = useCallback(async (username: string, password: string) => {
     const u = await loginApi(username, password);
     setUser(u);
@@ -96,6 +117,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // so drop it here — otherwise the next viewer, or the signed-out dashboard, keeps
     // serving the previous session's data.
     clearReadCache();
+    try {
+      sessionStorage.clear(); // word selections and trainer hand-offs
+      localStorage.setItem(SIGNED_OUT_KEY, new Date().toISOString());
+    } catch {
+      /* storage unavailable */
+    }
     setUser(null);
   }, []);
 

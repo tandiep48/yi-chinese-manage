@@ -1,5 +1,5 @@
 import type { AuthUser } from "@/lib/types/user";
-import { apiFetch } from "./client";
+import { apiFetch, legacyApiFetch, UnauthenticatedError } from "./client";
 
 export function login(username: string, password: string): Promise<AuthUser> {
   return apiFetch<AuthUser>("/api/auth/login", {
@@ -42,10 +42,13 @@ export function confirmVerificationCode(code: string): Promise<{ email_verified:
   });
 }
 
-export function logout(): Promise<{ message: string }> {
-  return apiFetch<{ message: string }>("/api/auth/logout", {
-    method: "POST",
-  });
+export async function logout(): Promise<void> {
+  try {
+    await legacyApiFetch("/api/auth/logout", { method: "POST" });
+  } catch (err) {
+    // An expired session is already signed out.
+    if (!(err instanceof UnauthenticatedError)) throw err;
+  }
 }
 
 export function fetchCurrentUser(): Promise<AuthUser> {

@@ -12,6 +12,9 @@ import { usePathname } from "next/navigation";
 import { LearnerSidebar } from "@/components/layout/LearnerSidebar";
 import { SupportProvider } from "@/components/page/learner/support/SupportContext";
 
+import { openFresh } from "@/lib/auth/openFresh";
+
+vi.mock("@/lib/auth/openFresh", () => ({ openFresh: vi.fn() }));
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ usePathname: vi.fn(), useRouter: () => ({ push }) }));
 
@@ -96,6 +99,14 @@ describe("LearnerSidebar", () => {
     expect(screen.getByRole("link", { name: /tester/ })).toHaveAttribute("href", "/learner/profile");
     expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Login" })).not.toBeInTheDocument();
+  });
+
+  it("opens the login page afresh once logged out", async () => {
+    mockAuth = { user: { username: "tester" }, loading: false, logout: vi.fn() };
+    renderSidebar();
+    await userEvent.click(screen.getByRole("button", { name: "Logout" }));
+    expect(mockAuth.logout).toHaveBeenCalled();
+    expect(openFresh).toHaveBeenCalledWith("/learner/login");
   });
 
   it("orders the account block as username, settings, then logout", () => {
