@@ -15,7 +15,6 @@ import {
   getLevel,
   isNumberPart,
   getPartNumber,
-  lessonColor,
 } from "@/lib/lessons/lessons";
 import { lessonImageUrl } from "@/lib/gcs";
 import { GcsImage } from "@/components/shared/customer_ui/GcsImage/GcsImage";
@@ -71,7 +70,6 @@ export default function PartPickerPage({
     lesson === "Other"
       ? t("picker.other_passages")
       : `${t("picker.lesson_prefix")} ${lesson}`;
-  const headerColor = lessonColor(hsk.key, lesson);
   const canTrain = !!current?.parts.length;
 
   // Run the whole lesson: stash all its (graded) part ids + chosen skills and open the
@@ -125,8 +123,8 @@ export default function PartPickerPage({
         </div>
 
         <div
-          className="picker-header-section"
-          style={{ backgroundColor: headerColor }}
+          className={`picker-header-section${hsk.dark ? " dark" : ""}`}
+          style={{ backgroundColor: hsk.lessonColor }}
         >
           <div className="picker-header-col1">
             <GcsImage
@@ -143,7 +141,7 @@ export default function PartPickerPage({
             />
             <div
               className="picker-header-image"
-              style={{ backgroundColor: hsk.color, display: "none" }}
+              style={{ display: "none" }}
             >
               <FontAwesomeIcon icon={faGraduationCap} />
             </div>

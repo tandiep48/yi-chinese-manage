@@ -43,7 +43,7 @@ export default function LessonPickerPage({
           </Link>
         </div>
 
-        <div className="picker-header-section" style={{ backgroundColor: hsk.color }}>
+        <div className={`picker-header-section${hsk.dark ? " dark" : ""}`} style={{ backgroundColor: hsk.color }}>
           <div className="picker-header-col1">
             <GcsImage
               className="picker-header-hsk-img"
