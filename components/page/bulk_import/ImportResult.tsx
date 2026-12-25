@@ -125,7 +125,7 @@ export function ImportResult({ job }: { job: ImportJob }) {
                     <td className={td}>{c.key}</td>
                     <td className={td}>
                       {Object.entries(c.changes).map(([field, [before, after]]) => (
-                        <p key={field} className="break-words">
+                        <p key={field} className="[overflow-wrap:anywhere]">
                           <span className="font-medium">{field}:</span>{" "}
                           <span className="text-slate-400">{shown(before)}</span> → {shown(after)}
                         </p>

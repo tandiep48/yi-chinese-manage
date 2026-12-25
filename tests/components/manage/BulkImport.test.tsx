@@ -37,7 +37,7 @@ async function uploadFile() {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.resetAllMocks();
-  permissions = ["vocab:write", "passage:write", "grammar_rule:write"];
+  permissions = ["vocab:write", "passage:write", "grammar_rule:write", "grammar_context:write"];
 });
 afterEach(() => vi.useRealTimers());
 
@@ -98,10 +98,18 @@ describe("BulkImport", () => {
     expect(button("Save 2 rows")).toBeInTheDocument();
   });
 
+  it("uploads grammar contexts as their own type", async () => {
+    vi.mocked(uploadImport).mockResolvedValue(job({ kind: "grammar_context" }));
+    render(<BulkImport />);
+    fireEvent.click(button("Grammar Contexts"));
+    const file = await uploadFile();
+    expect(uploadImport).toHaveBeenCalledWith("grammar_context", file);
+  });
+
   it("lists only what the role may import", () => {
     permissions = ["vocab:write"];
     render(<BulkImport />);
     expect(button("Vocabulary")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Grammar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Grammar/ })).not.toBeInTheDocument();
   });
 });

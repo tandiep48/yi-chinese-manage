@@ -27,9 +27,17 @@ const KINDS: { kind: ImportKind; label: string; permission: string; hint: string
   },
   {
     kind: "grammar",
-    label: "Grammar",
+    label: "Grammar Rules",
     permission: "grammar_rule:write",
     hint: "One rule per row. Enter the ID from the Grammar Rules page to change a rule.",
+  },
+  {
+    kind: "grammar_context",
+    label: "Grammar Contexts",
+    permission: "grammar_context:write",
+    hint:
+      "One grammar id per row, with its whole content as JSON. The JSON replaces the current " +
+      "content, so copy it from the Grammar Contexts page before you change it.",
   },
   {
     kind: "translation",

@@ -1,5 +1,5 @@
 // app/manage/import/page.tsx
-// Bulk import of vocabulary, lessons, grammar and translations.
+// Bulk import of vocabulary, lessons, grammar rules, grammar contexts and translations.
 
 import { TopBar } from "@/components/layout/TopBar";
 import { BulkImport } from "@/components/page/bulk_import/BulkImport";

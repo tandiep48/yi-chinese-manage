@@ -8,7 +8,7 @@ const cell = z.union([z.string(), z.number(), z.null()]);
 
 export const importJobSchema = z.object({
   id: z.string(),
-  kind: z.enum(["vocabulary", "lesson", "grammar", "translation"]),
+  kind: z.enum(["vocabulary", "lesson", "grammar", "grammar_context", "translation"]),
   filename: z.string(),
   status: z.enum(["checking", "ready", "saving", "done", "failed"]),
   total: count,
