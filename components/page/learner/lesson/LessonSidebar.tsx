@@ -127,7 +127,7 @@ export function LessonSidebar({
           aria-hidden
         />
       )}
-      <aside className={`lesson-sidebar${open ? "" : " collapsed"}`}>
+      <aside data-overflow-ok className={`lesson-sidebar${open ? "" : " collapsed"}`}>
         <div className="lesson-sidebar-header">
           <button
             type="button"
@@ -355,18 +355,20 @@ function MiniStats({
 
   return (
     <span className="sidebar-part-stats">
-      <span className="mini-stat">
-        <span className="label">{t("picker.words_label")}</span>
-        <span className="mini-progress-bg">
-          <span
-            className={`mini-progress-fill${wordsFull ? " success" : ""}`}
-            style={{ width: `${wordsPct}%` }}
-          />
+      {progress.totalWords > 0 && (
+        <span className="mini-stat">
+          <span className="label">{t("picker.words_label")}</span>
+          <span className="mini-progress-bg">
+            <span
+              className={`mini-progress-fill${wordsFull ? " success" : ""}`}
+              style={{ width: `${wordsPct}%` }}
+            />
+          </span>
+          <span className={`value${wordsFull ? " success-text" : ""}`}>
+            {progress.learnedWords}/{progress.totalWords}
+          </span>
         </span>
-        <span className={`value${wordsFull ? " success-text" : ""}`}>
-          {progress.learnedWords}/{progress.totalWords}
-        </span>
-      </span>
+      )}
       <span className="mini-stat">
         <span className="label">{t("picker.lesson_progress_label")}</span>
         <span className="mini-progress-bg">

@@ -16,6 +16,8 @@ import { invalidateCurrentLesson } from "@/hooks/lesson/useCurrentLesson";
 vi.mock("@/components/i18n/I18nProvider", () => ({
   useT: () => ({ t: (k: string) => k, lang: "en" }),
 }));
+const auth = vi.hoisted(() => ({ guest: false }));
+vi.mock("@/components/auth/useIsGuest", () => ({ useIsGuest: () => auth.guest }));
 vi.mock("@/hooks/lesson/useLessonParts", () => ({
   useLessonParts: () => ({
     loading: false,
@@ -71,6 +73,20 @@ describe("LessonFlow — Translation → Next confirm (#1)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockSaveRecent.mockResolvedValue(undefined);
+  });
+
+  it.each([
+    ["H2_2_1", false],
+    ["H2_3_1", true],
+  ])("rolls a visitor on to %s, locked: %s", async (next, locked) => {
+    auth.guest = true;
+    mockResolveNext.mockResolvedValue(next);
+    render(<LessonFlow passageId="H2_1_1" initialDomain="translation" />);
+    fireEvent.click(screen.getByText("milestone.next_lesson"));
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("milestone.next_lesson"));
+    await waitFor(() => expect(screen.queryByTestId("translation-panel")).not.toBeInTheDocument());
+    expect(!!screen.queryByText("guest.locked_title")).toBe(locked);
+    auth.guest = false;
   });
 
   it("confirms before rolling on, then persists the next lesson as current", async () => {

@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useIsGuest } from "@/components/auth/useIsGuest";
 import { useT } from "@/components/i18n/I18nProvider";
 import { now } from "@/lib/clock";
 import {
@@ -89,6 +90,7 @@ export interface UseVocabTrainer {
 
 export function useVocabTrainer(opts: VocabTrainerOptions = {}): UseVocabTrainer {
   const router = useRouter();
+  const guest = useIsGuest();
   const { t } = useT();
   const { words: embeddedWords, types: embeddedTypes, onExit } = opts;
 
@@ -269,8 +271,8 @@ export function useVocabTrainer(opts: VocabTrainerOptions = {}): UseVocabTrainer
       router.push(`/learner/lesson?lesson_id=${encodeURIComponent(passageId)}`);
       return;
     }
-    router.push("/learner/vocab");
-  }, [router, passageId, onExit, flush]);
+    router.push(guest ? "/learner/hsk" : "/learner/vocab");
+  }, [router, passageId, onExit, flush, guest]);
 
   const activity = activities[index] ?? null;
 

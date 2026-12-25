@@ -22,7 +22,7 @@ interface UseWordLookupReturn {
   ready: boolean;
 }
 
-export function useWordLookup(lines: LessonPassageLine[]): UseWordLookupReturn {
+export function useWordLookup(lines: LessonPassageLine[], lessonId: string): UseWordLookupReturn {
   const [lookupMap, setLookupMap] = useState<VocabLookupMap>({});
   const [ready, setReady] = useState(false);
 
@@ -52,7 +52,7 @@ export function useWordLookup(lines: LessonPassageLine[]): UseWordLookupReturn {
       chunks.push(words.slice(i, i + BATCH_SIZE));
     }
 
-    Promise.all(chunks.map(lookupWordsBatch))
+    Promise.all(chunks.map((chunk) => lookupWordsBatch(chunk, lessonId)))
       .then((maps) => {
         if (cancelled) return;
         setLookupMap(Object.assign({}, ...maps));
@@ -67,7 +67,7 @@ export function useWordLookup(lines: LessonPassageLine[]): UseWordLookupReturn {
     return () => {
       cancelled = true;
     };
-  }, [wordsKey]);
+  }, [wordsKey, lessonId]);
 
   return { lookupMap, ready };
 }

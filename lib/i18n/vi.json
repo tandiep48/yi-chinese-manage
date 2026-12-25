@@ -767,6 +767,15 @@
     "stat_correct": "Đúng",
     "stat_accuracy": "Độ Chính Xác"
   },
+  "guest": {
+    "try_free": "Học thử các bài miễn phí",
+    "free_note": "{count} bài đầu tiên miễn phí. Tạo tài khoản để mở các bài còn lại.",
+    "needs_account": "Cần tài khoản",
+    "locked_title": "Bài học này cần có tài khoản",
+    "locked_body": "Bạn có thể học miễn phí {count} bài đầu tiên của mỗi cấp độ HSK. Hãy tạo tài khoản để mở tất cả bài học và lưu tiến độ của bạn.",
+    "create_account": "Tạo tài khoản",
+    "back_to_free": "Về danh sách bài học"
+  },
   "home": {
     "tabs_label": "Hoạt động học tập",
     "tab_review": "Ôn từ vựng",

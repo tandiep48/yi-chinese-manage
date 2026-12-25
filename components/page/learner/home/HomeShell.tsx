@@ -93,6 +93,9 @@ export function HomeShell() {
           <Link className="learner-home-note-link" href="/learner/login">
             {t("nav.login")}
           </Link>
+          <Link className="learner-home-note-link" href="/learner/hsk">
+            {t("guest.try_free")}
+          </Link>
         </div>
       </div>
     );

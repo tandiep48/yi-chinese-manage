@@ -767,6 +767,15 @@
     "stat_correct": "Correct",
     "stat_accuracy": "Accuracy"
   },
+  "guest": {
+    "try_free": "Try the free lessons",
+    "free_note": "The first {count} lessons are free. Create an account to open the rest.",
+    "needs_account": "Needs an account",
+    "locked_title": "This lesson needs an account",
+    "locked_body": "You can study the first {count} lessons of each HSK level for free. Create an account to open every lesson and save your progress.",
+    "create_account": "Create an account",
+    "back_to_free": "Back to the lessons"
+  },
   "home": {
     "tabs_label": "Learning activities",
     "tab_review": "Word Review",

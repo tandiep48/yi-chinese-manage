@@ -1,4 +1,5 @@
 import { Roboto } from "next/font/google";
+import { LearnerGate } from "@/components/layout/LearnerGate";
 import { LearnerSidebar } from "@/components/layout/LearnerSidebar";
 import { LearnerSessionProvider } from "@/components/layout/LearnerSessionContext";
 import { I18nProvider, I18nRemount } from "@/components/i18n/I18nProvider";
@@ -30,7 +31,9 @@ export default function LearnerLayout({
                 <LearnerSidebar />
                 <main className="learner-main flex min-w-0 flex-1 flex-col overflow-auto">
                   <VerifyEmailBanner />
-                  <I18nRemount>{children}</I18nRemount>
+                  <I18nRemount>
+                    <LearnerGate>{children}</LearnerGate>
+                  </I18nRemount>
                   <SupportWidget />
                 </main>
               </SupportProvider>

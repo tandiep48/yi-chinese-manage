@@ -24,12 +24,13 @@ import {
   type Lang,
   type TVars,
 } from "@/lib/i18n";
+import { LANG_STORAGE_KEY as STORAGE_KEY } from "@/lib/i18n/storage";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { UnauthenticatedError } from "@/lib/api/client";
 import { loadUiLanguage, saveUiLanguage } from "@/lib/api/learner/userSettings";
 import { clearReadCache } from "@/lib/api/readCache";
 import { clearPassagesCache } from "@/lib/api/learner/lessons";
 
-const STORAGE_KEY = "ui_language";
 
 interface I18nContextValue {
   lang: Lang;
@@ -112,8 +113,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // Changing the language flips the UI strings at once, then persists to the account
   // so the backend builds its content (lesson titles, trainer options, …) in the same
   // language. Once that save lands, the caches holding the old-language server content
-  // are dropped and contentKey is bumped so mounted views refetch. A guest (or a failed
-  // save) keeps the instant front-end switch and leaves server content untouched.
+  // are dropped and contentKey is bumped so mounted views refetch. A guest's choice travels
+  // with each request instead (lib/api/client.ts), so theirs only need the refetch. A
+  // failed save keeps the instant front-end switch and leaves server content untouched.
   const setLang = useCallback(
     (l: Lang) => {
       applyLang(l);
@@ -128,8 +130,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
           // builds its titles from the account language, so without this it keeps
           // querying under the old one until the next navigation.
           if (typeof window !== "undefined") window.location.reload();
-        } catch {
-          // Not signed in, or the save failed: front-end-only switch, as before.
+        } catch (err) {
+          if (!(err instanceof UnauthenticatedError)) return;
+          clearReadCache();
+          clearPassagesCache();
+          setContentKey((k) => k + 1);
         }
       })();
     },

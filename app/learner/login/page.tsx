@@ -96,6 +96,11 @@ export default function LoginPage() {
             {t("auth.register_here")}
           </Link>
         </p>
+        <p className="mt-2 text-center text-sm">
+          <Link href="/learner/hsk" className="font-semibold text-[var(--learner-primary)] hover:underline">
+            {t("guest.try_free")}
+          </Link>
+        </p>
       </div>
     </div>
   );

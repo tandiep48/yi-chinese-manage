@@ -74,7 +74,7 @@ export function MilestoneBar({ step, totalSteps, isCompleted, onSelect }: Milest
 
   return (
     <div className="milestone-bar">
-      <ol className="milestone-segments" ref={stripRef}>
+      <ol className="milestone-segments" ref={stripRef} data-overflow-ok>
         {steps.map((n) => {
           const done = isCompleted(n);
           const current = n === step;

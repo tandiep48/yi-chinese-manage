@@ -1,3 +1,4 @@
+import { storedLang } from "@/lib/i18n/storage";
 import { API_CONSTANTS } from "./constants";
 
 const BASE = API_CONSTANTS.BASE_URL;
@@ -10,12 +11,19 @@ interface ApiEnvelope<T> {
   error?: string;
 }
 
+// The API builds some content (lesson titles, quiz options) in the reader's language. An
+// account has its own setting there; for a visitor this header carries the choice.
+function jsonHeaders(): Record<string, string> {
+  const lang = storedLang();
+  return { "Content-Type": "application/json", ...(lang && { "X-UI-Language": lang }) };
+}
+
 export async function apiFetch<T>(
   path: string,
   options?: RequestInit
 ): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
+    headers: jsonHeaders(),
     // Send/receive the Flask-Login session cookie across the
     // localhost:3000 -> localhost:5000 origin boundary.
     credentials: "include",
@@ -56,7 +64,7 @@ export async function legacyApiFetch<T>(
   options?: RequestInit
 ): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
+    headers: jsonHeaders(),
     credentials: "include",
     ...options,
   });

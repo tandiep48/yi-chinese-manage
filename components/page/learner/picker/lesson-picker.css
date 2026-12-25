@@ -282,6 +282,10 @@
   font-weight: 600;
 }
 
+.lesson-picker .lesson-card.locked .lesson-card-img {
+  opacity: 0.45;
+}
+
 /* Part list */
 .lesson-picker .part-list {
   display: flex;

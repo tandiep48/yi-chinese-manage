@@ -18,6 +18,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useIsGuest } from "@/components/auth/useIsGuest";
+import { LockedLesson } from "@/components/page/learner/auth/LockedLesson";
+import { isFreeLesson } from "@/lib/lessons/freeLessons";
 import { useLessonParts } from "@/hooks/lesson/useLessonParts";
 import { resolveNextLessonFirstPart } from "@/lib/api/learner/lessons";
 import { saveRecentLearning } from "@/lib/api/learner/recent";
@@ -76,6 +79,9 @@ export function LessonFlow({
   // Set once the flow runs out of lessons, so Translation's Next reads as done.
   const [atLastLesson, setAtLastLesson] = useState(false);
   const [nextPending, setNextPending] = useState(false);
+  // A visitor finished the free lessons: the next one needs an account.
+  const guest = useIsGuest();
+  const [locked, setLocked] = useState(false);
   // The end-of-lesson master-trainer sequence (null = not in it). Entered when the
   // last part's milestone completes, in place of jumping straight to Grammar — or
   // opened straight on its confirm when the sidebar launches it (initialMaster).
@@ -152,7 +158,9 @@ export function LessonFlow({
     setNextPending(true);
     const next = await resolveNextLessonFirstPart(activePart);
     setNextPending(false);
-    if (next) {
+    if (next && guest && !isFreeLesson(next)) {
+      setLocked(true);
+    } else if (next) {
       playSfx("nextLesson");
       setSelectedPart(next);
       setDomain("lesson");
@@ -166,9 +174,11 @@ export function LessonFlow({
       // Last lesson of the level: there is nowhere further to go.
       setAtLastLesson(true);
     }
-  }, [activePart]);
+  }, [activePart, guest]);
 
   const inMasterTrainer = masterPhase === "vocab" || masterPhase === "lesson";
+
+  if (locked && guest) return <LockedLesson />;
 
   return (
     <LessonStudyShell

@@ -1,9 +1,12 @@
 // lib/api/learner/milestone.ts
 // The six-step lesson milestone (docs/plans/dashboard-tabs.md §10), mirroring
 // Learning/web_app/routes/lesson/lesson_routes.py (GET + POST /api/lesson/milestone).
-// Login-required, raw (non-enveloped) JSON, so legacyApiFetch.
+// Login-required, raw (non-enveloped) JSON, so legacyApiFetch. For a visitor in a free
+// lesson the steps are kept in the browser instead (lib/lessons/guestProgress.ts).
 
-import { legacyApiFetch } from "../client";
+import { isFreeLesson } from "@/lib/lessons/freeLessons";
+import { guestMilestone, markGuestStep } from "@/lib/lessons/guestProgress";
+import { legacyApiFetch, UnauthenticatedError } from "../client";
 
 export const MILESTONE_TOTAL_STEPS = 6;
 
@@ -21,10 +24,16 @@ export interface Milestone {
   steps: MilestoneStep[];
 }
 
+// Answers a signed-out call for a free lesson from the browser's own record.
+const orAsGuest = (lessonId: string, answer: () => Milestone) => (err: unknown) => {
+  if (err instanceof UnauthenticatedError && isFreeLesson(lessonId)) return answer();
+  throw err;
+};
+
 export function getMilestone(passageId: string): Promise<Milestone> {
   return legacyApiFetch<Milestone>(
     `/api/lesson/milestone?lesson_id=${encodeURIComponent(passageId)}`
-  );
+  ).catch(orAsGuest(passageId, () => guestMilestone(passageId)));
 }
 
 // Records one passive step (1, 2, 4, 5) and returns the recomputed milestone.
@@ -35,5 +44,5 @@ export function markMilestoneStep(passageId: string, step: number): Promise<Mile
   return legacyApiFetch<Milestone>(`/api/lesson/milestone`, {
     method: "POST",
     body: JSON.stringify({ lesson_id: passageId, step }),
-  });
+  }).catch(orAsGuest(passageId, () => markGuestStep(passageId, step)));
 }

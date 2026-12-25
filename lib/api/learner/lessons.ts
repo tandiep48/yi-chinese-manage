@@ -5,7 +5,8 @@ import {
   isBookPassageId,
   nextLessonFirstPassageId,
 } from "@/lib/lessons/lessons";
-import { legacyApiFetch } from "../client";
+import { guestPickerProgress } from "@/lib/lessons/guestProgress";
+import { legacyApiFetch, UnauthenticatedError } from "../client";
 
 // The level's passage catalog (lessons + parts) is static within a session, and
 // several callers want it at once — the study sidebar, the lesson flow (ordered part
@@ -43,13 +44,18 @@ export function resolveNextLessonFirstPart(currentPassageId: string): Promise<st
     .catch(() => null);
 }
 
-// Requires a session — resolves null (rather than throwing) when signed out
-// or on any failure, same as the legacy picker's soft-fail: progress bars are
-// an enhancement, not a blocker for browsing lessons.
+// A signed-out visitor gets the progress kept in this browser. Any other failure
+// resolves null (rather than throwing), same as the legacy picker's soft-fail: progress
+// bars are an enhancement, not a blocker for browsing lessons.
 export function getPickerProgress(hskLevel: string): Promise<PickerProgressSummary | null> {
   return legacyApiFetch<PickerProgressSummary>(
     `/api/lesson/picker-progress?hsk_level=${encodeURIComponent(hskLevel)}`
-  ).catch(() => null);
+  )
+    .catch((err) => {
+      if (err instanceof UnauthenticatedError) return getPassages(hskLevel).then(guestPickerProgress);
+      throw err;
+    })
+    .catch(() => null);
 }
 
 export function getLessonPassageDetail(passageId: string): Promise<LessonPassageDetail> {
@@ -72,7 +78,8 @@ export function getPassageGrammar(passageId: string): Promise<LessonGrammarRule[
 }
 
 // ── Lesson trainer ──────────────────────────────────────────────────────────
-// Mirrors POST /api/lesson/{start,submit,part-complete}. Login-required, raw JSON.
+// Mirrors POST /api/lesson/{start,submit,part-complete}, raw JSON. A visitor can start a
+// free lesson; the two that record results need an account and soft-fail without one.
 
 // Build a graded session: a single passage (part mode) or several (master mode).
 // Throws on failure (e.g. 404 no tasks) — the caller shows the error / redirects.
