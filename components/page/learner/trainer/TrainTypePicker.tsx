@@ -8,29 +8,20 @@
 
 import { useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { EXAM_SKILLS, type ExamEngine } from "@/lib/lessons/exam";
 import "./overlays.css";
 
-export type TrainerEngine = "vocab" | "lesson";
+export type TrainerEngine = ExamEngine;
 
-interface Skill {
-  id: string;
-  labelKey: string;
-}
-
-// Engine -> ordered skills. `id` is exactly what the trainer expects (VocabTrainer's
-// activityTypes / a lesson task's `type`); `labelKey` is the i18n label.
-const ENGINES: Record<TrainerEngine, Skill[]> = {
-  vocab: [
-    { id: "typing", labelKey: "train_picker.skill_typing" },
-    { id: "listen", labelKey: "train_picker.skill_listening" },
-    { id: "reading", labelKey: "train_picker.skill_reading" },
-  ],
-  lesson: [
-    { id: "listening", labelKey: "train_picker.skill_listening" },
-    { id: "meaning", labelKey: "train_picker.skill_meaning" },
-    { id: "typing", labelKey: "train_picker.skill_typing" },
-    { id: "reorder", labelKey: "train_picker.skill_reorder" },
-  ],
+// The skill ids are exactly what the trainers expect (VocabTrainer's activityTypes / a
+// lesson task's `type`).
+const SKILL_LABELS = {
+  typing: "train_picker.skill_typing",
+  listen: "train_picker.skill_listening",
+  listening: "train_picker.skill_listening",
+  reading: "train_picker.skill_reading",
+  meaning: "train_picker.skill_meaning",
+  reorder: "train_picker.skill_reorder",
 };
 
 // Rendered only while open (the caller mounts it conditionally), so its checkbox
@@ -45,9 +36,9 @@ export function TrainTypePicker({
   onCancel: () => void;
 }) {
   const { t } = useT();
-  const skills = ENGINES[engine] ?? ENGINES.vocab;
+  const skills = EXAM_SKILLS[engine].map((id) => ({ id, labelKey: SKILL_LABELS[id] }));
   const [checked, setChecked] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(skills.map((s) => [s.id, true]))
+    Object.fromEntries(EXAM_SKILLS[engine].map((id) => [id, true]))
   );
   const [error, setError] = useState("");
 

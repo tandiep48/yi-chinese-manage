@@ -2,8 +2,8 @@
 
 // app/learner/hsk/[level]/[lesson]/page.tsx
 // Step 3 of the lesson flow — pick a part, or Grammar / Translation.
-// The Vocab/Lesson trainer buttons run the whole lesson (all its parts) through
-// the train-type picker; the Grammar/Translation items open the lesson-wide
+// Exam picks a trainer and its skills, then runs the whole lesson in the lesson page;
+// the Grammar/Translation items open the lesson-wide
 // grammar/translation study pages for the lesson's first part.
 
 import { use, useState } from "react";
@@ -16,6 +16,7 @@ import {
   isNumberPart,
   getPartNumber,
 } from "@/lib/lessons/lessons";
+import { examHref } from "@/lib/lessons/exam";
 import { lessonImageUrl } from "@/lib/gcs";
 import { GcsImage } from "@/components/shared/customer_ui/GcsImage/GcsImage";
 import { useLessonPicker } from "@/hooks/lesson/useLessonPicker";
@@ -29,10 +30,6 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { saveRecentLearning } from "@/lib/api/learner/recent";
 import type { PickerPassage } from "@/lib/types/lesson";
 import "@/components/page/learner/picker/lesson-picker.css";
-
-// Pinyin-guide and Numbers placeholders aren't graded lesson parts.
-const PINYIN_IDS = new Set(["H1_1_1", "H1_1_2"]);
-const NUMBER_ID = "H1_5_99";
 
 function partLabel(
   p: PickerPassage,
@@ -72,45 +69,11 @@ export default function PartPickerPage({
       : `${t("picker.lesson_prefix")} ${lesson}`;
   const canTrain = !!current?.parts.length;
 
-  // Run the whole lesson: stash all its (graded) part ids + chosen skills and open the
-  // matching trainer. Vocab keeps the Numbers part (it has vocab); the lesson trainer
-  // drops it (not a graded passage).
-  function launchTraining(engine: TrainerEngine, types: string[]) {
+  // The exam covers the whole lesson and runs inside the lesson page, so it opens on
+  // the lesson's first part.
+  function startExam(engine: TrainerEngine, types: string[]) {
     setTrainEngine(null);
-    const partIds = (current?.parts ?? [])
-      .map((p) => p.lesson_id)
-      .filter((id) => !PINYIN_IDS.has(id));
-    const ids =
-      engine === "lesson" ? partIds.filter((id) => id !== NUMBER_ID) : partIds;
-    if (!ids.length) return;
-    try {
-      if (engine === "vocab") {
-        sessionStorage.setItem(
-          "lessonWideVocabTrainer",
-          JSON.stringify({ lesson_ids: ids }),
-        );
-        sessionStorage.setItem(
-          "vocabTrainerActivityTypes",
-          JSON.stringify(types),
-        );
-      } else {
-        sessionStorage.setItem(
-          "lessonWideLessonTrainer",
-          JSON.stringify({ lesson_ids: ids }),
-        );
-        sessionStorage.setItem(
-          "lessonTrainerActivityTypes",
-          JSON.stringify(types),
-        );
-      }
-    } catch {
-      // sessionStorage unavailable (private mode); the trainer redirects rather than crashing.
-    }
-    router.push(
-      engine === "vocab"
-        ? "/learner/vocab-training-batch"
-        : "/learner/lesson-training",
-    );
+    if (current?.parts[0]) router.push(examHref(current.parts[0].lesson_id, engine, types));
   }
 
   return (
@@ -243,7 +206,7 @@ export default function PartPickerPage({
       {trainEngine && (
         <TrainTypePicker
           engine={trainEngine}
-          onStart={(types) => launchTraining(trainEngine, types)}
+          onStart={(types) => startExam(trainEngine, types)}
           onCancel={() => setTrainEngine(null)}
         />
       )}

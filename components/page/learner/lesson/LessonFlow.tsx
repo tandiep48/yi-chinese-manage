@@ -20,6 +20,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useIsGuest } from "@/components/auth/useIsGuest";
 import { LockedLesson } from "@/components/page/learner/auth/LockedLesson";
+import type { ExamRequest } from "@/lib/lessons/exam";
 import { isFreeLesson } from "@/lib/lessons/freeLessons";
 import { useLessonParts } from "@/hooks/lesson/useLessonParts";
 import { resolveNextLessonFirstPart } from "@/lib/api/learner/lessons";
@@ -40,8 +41,9 @@ const PINYIN_IDS = new Set(["H1_1_1", "H1_1_2"]);
 const NUMBER_ID = "H1_5_99";
 
 // The end-of-lesson master-trainer sequence, inserted between the last part and
-// Grammar: confirm → run Master Vocab, confirm → run Master Lesson, then Grammar.
-// Each trainer is independently skippable; declining one still offers the next.
+// Grammar: confirm → run Master Vocab, then Master Lesson, then Grammar. Each trainer is
+// independently skippable; declining one still offers the next. An exam opened from the
+// part picker enters the same sequence.
 type MasterPhase =
   "vocab-confirm" | "vocab" | "lesson-confirm" | "lesson" | null;
 
@@ -53,9 +55,9 @@ interface LessonFlowProps {
   initialStep?: number;
   // Open on Grammar / Translation instead of the milestone (standalone ?view=).
   initialDomain?: StudyDomain;
-  // Open straight on a master-trainer confirm (standalone ?master=vocab|lesson),
-  // used when the sidebar's Master entry is clicked from a page without the flow.
-  initialMaster?: "vocab" | "lesson";
+  // Open on a master trainer (standalone ?master=). With picked skills it starts at
+  // once; without them its confirm shows first.
+  initialExam?: ExamRequest;
   // Mirrors the milestone step back to the host (URL ?step= on the standalone page).
   onStepChange?: (step: number) => void;
   // True while a graded trainer step runs, for a host with a mid-session guard.
@@ -66,7 +68,7 @@ export function LessonFlow({
   passageId,
   initialStep,
   initialDomain,
-  initialMaster,
+  initialExam,
   onStepChange,
   onRunningChange,
 }: LessonFlowProps) {
@@ -86,13 +88,15 @@ export function LessonFlow({
   // last part's milestone completes, in place of jumping straight to Grammar — or
   // opened straight on its confirm when the sidebar launches it (initialMaster).
   const [masterPhase, setMasterPhase] = useState<MasterPhase>(() =>
-    initialMaster === "vocab"
-      ? "vocab-confirm"
-      : initialMaster === "lesson"
-        ? "lesson-confirm"
-        : null,
+    !initialExam
+      ? null
+      : initialExam.types
+        ? initialExam.engine
+        : `${initialExam.engine}-confirm`,
   );
-  // Translation's Next asks before rolling on to the next lesson.
+  // The skills picked for the exam the host opened; later trainers run them all.
+  const [exam, setExam] = useState(initialExam);
+  // Moving on to the next lesson (from Translation or an exam's results) asks first.
   const [confirmNextLesson, setConfirmNextLesson] = useState(false);
 
   // Re-seed when the host swaps the opened part (e.g. the dashboard's current lesson
@@ -144,7 +148,8 @@ export function LessonFlow({
     setDomain("lesson");
     setConfirmNextLesson(false);
     setAtLastLesson(false);
-    setMasterPhase(engine === "vocab" ? "vocab-confirm" : "lesson-confirm");
+    setExam(undefined);
+    setMasterPhase(`${engine}-confirm`);
   }, []);
 
   // The master sequence finished (or was skipped through): on to Grammar, where the
@@ -162,6 +167,7 @@ export function LessonFlow({
       setLocked(true);
     } else if (next) {
       playSfx("nextLesson");
+      setMasterPhase(null);
       setSelectedPart(next);
       setDomain("lesson");
       // Rolling on to the next lesson makes it the learner's current lesson, so the
@@ -176,7 +182,13 @@ export function LessonFlow({
     }
   }, [activePart, guest]);
 
-  const inMasterTrainer = masterPhase === "vocab" || masterPhase === "lesson";
+  const running = masterPhase === "vocab" || masterPhase === "lesson" ? masterPhase : null;
+  const masterIds = running === "vocab" ? vocabMasterIds : lessonMasterIds;
+  const nextLesson = {
+    label: atLastLesson ? t("milestone.lesson_complete") : t("milestone.next_lesson"),
+    onClick: () => setConfirmNextLesson(true),
+    disabled: atLastLesson || nextPending,
+  };
 
   if (locked && guest) return <LockedLesson />;
 
@@ -184,23 +196,35 @@ export function LessonFlow({
     <LessonStudyShell
       passageId={activePart}
       domain={domain}
+      exam={!!running}
       onSelectPart={onSelectPart}
       onSelectDomain={setDomain}
       onStartMaster={startMaster}
     >
-      {inMasterTrainer ? (
+      {running ? (
         <MasterTrainerStage
-          engine={masterPhase === "vocab" ? "vocab" : "lesson"}
-          passageIds={
-            masterPhase === "vocab" ? vocabMasterIds : lessonMasterIds
-          }
-          // Master Vocab hands on to the Master Lesson confirm; Master Lesson ends
-          // the sequence into Grammar.
-          onDone={
-            masterPhase === "vocab"
+          key={running}
+          engine={running}
+          lessonId={activePart}
+          passageIds={masterIds}
+          types={exam?.engine === running ? exam.types : undefined}
+          // Skipping Master Vocab still offers Master Lesson; Master Lesson ends the
+          // sequence into Grammar.
+          onSkip={
+            running === "vocab"
               ? () => setMasterPhase("lesson-confirm")
               : finishMasters
           }
+          // The results offer the next trainer (or Grammar) and the next lesson.
+          next={
+            running === "vocab"
+              ? {
+                  label: t("picker.lesson_trainer_btn"),
+                  onClick: () => setMasterPhase("lesson"),
+                }
+              : { label: t("grammar.page_title"), onClick: finishMasters }
+          }
+          nextLesson={nextLesson}
         />
       ) : domain === "grammar" ? (
         <GrammarView
@@ -218,12 +242,10 @@ export function LessonFlow({
           flow={{
             onPrev: () => setDomain("grammar"),
             // Confirm before rolling on to the next lesson.
-            onNext: () => setConfirmNextLesson(true),
+            onNext: nextLesson.onClick,
             prevLabel: t("reading.prev"),
-            nextLabel: atLastLesson
-              ? t("milestone.lesson_complete")
-              : t("milestone.next_lesson"),
-            nextDisabled: atLastLesson || nextPending,
+            nextLabel: nextLesson.label,
+            nextDisabled: nextLesson.disabled,
           }}
         />
       ) : (

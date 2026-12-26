@@ -3,11 +3,11 @@
 // components/page/learner/lesson/MasterTrainerStage.tsx
 // One end-of-lesson "master" trainer — the Vocab trainer over every word in the
 // lesson, or the Lesson trainer over every part (mode="master") — embedded in the
-// lesson flow between the last part and Grammar. It reuses the standalone trainers
-// unchanged, hosting their Check/Next in a milestone-style nav bar (the same
-// bottomBarSlot seam MilestoneRunner uses) so the chrome matches the per-part
-// steps. The nav's left button skips the trainer; on the recap its right button
-// continues the flow. Both call onDone.
+// lesson flow between the last part and Grammar, or opened on its own as the lesson's
+// Exam. It reuses the standalone trainers unchanged, hosting their Check/Next in a
+// milestone-style nav bar (the same bottomBarSlot seam MilestoneRunner uses) so the
+// chrome matches the per-part steps. The nav's left button skips the trainer; on the
+// results the bar offers the next lesson and the next stage of this one.
 
 import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -17,21 +17,41 @@ import { VocabTrainerPage } from "@/components/page/learner/vocab-training/Vocab
 import { LessonTrainerPage } from "@/components/page/learner/lesson-training/LessonTrainerPage";
 import type { TrainerScreen } from "@/components/page/learner/trainer/TrainerShell";
 import { resolveTrainerWords } from "@/lib/api/learner/vocabTrainer";
-import type { TrainerWord } from "@/lib/lessons/vocabTrainer";
+import type { TrainerWord, VocabActivityType } from "@/lib/lessons/vocabTrainer";
+import type { LessonTaskType } from "@/lib/types/lesson";
+import { MilestoneHeader } from "@/components/page/learner/milestone/MilestoneHeader";
 import "@/components/page/learner/milestone/milestone.css";
 import "@/components/page/learner/milestone/milestone-nav-slot.css";
-import "./master-trainer.css";
+
+interface NavAction {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}
 
 interface MasterTrainerStageProps {
   engine: "vocab" | "lesson";
   // The lesson's part ids to drill, already filtered for this engine (vocab keeps
   // the Numbers part, the lesson trainer drops it — see LessonFlow).
   passageIds: string[];
-  // Continue the flow: the next master confirm, or Grammar after the last one.
-  onDone: () => void;
+  // Any part of the lesson, for the breadcrumb.
+  lessonId: string;
+  // The skills to train; all of them when not given.
+  types?: string[];
+  onSkip: () => void;
+  next: NavAction;
+  nextLesson: NavAction;
 }
 
-export function MasterTrainerStage({ engine, passageIds, onDone }: MasterTrainerStageProps) {
+export function MasterTrainerStage({
+  engine,
+  passageIds,
+  lessonId,
+  types,
+  onSkip,
+  next,
+  nextLesson,
+}: MasterTrainerStageProps) {
   const { t } = useT();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [screen, setScreen] = useState<TrainerScreen>("loading");
@@ -40,8 +60,11 @@ export function MasterTrainerStage({ engine, passageIds, onDone }: MasterTrainer
   // part ids directly, so it needs no pre-resolution.
   const [words, setWords] = useState<TrainerWord[] | null>(engine === "vocab" ? null : []);
 
+  // The exam can open before the lesson's parts have loaded.
+  const ready = passageIds.length > 0;
+
   useEffect(() => {
-    if (engine !== "vocab") return;
+    if (engine !== "vocab" || !ready) return;
     let cancelled = false;
     resolveTrainerWords({ lesson_ids: passageIds }).then((rows) => {
       if (!cancelled) setWords(rows);
@@ -49,71 +72,78 @@ export function MasterTrainerStage({ engine, passageIds, onDone }: MasterTrainer
     return () => {
       cancelled = true;
     };
-  }, [engine, passageIds]);
+  }, [engine, passageIds, ready]);
 
   const emptyVocab = engine === "vocab" && words !== null && words.length === 0;
   // The recap (or an empty vocab set) is the end of the stage: swap the skip +
-  // action slot for a single Continue.
-  const showContinue = screen === "complete" || emptyVocab;
+  // action slot for the ways on.
+  const finished = screen === "complete" || emptyVocab;
 
   return (
     <div className="milestone master-trainer-stage">
-      <div className="master-trainer-head">
-        <h2 className="master-trainer-title">
-          {engine === "vocab"
-            ? t("milestone.master_vocab_title")
-            : t("milestone.master_lesson_title")}
-        </h2>
-      </div>
+      <MilestoneHeader
+        passageId={lessonId}
+        current={t(engine === "vocab" ? "milestone.master_vocab_title" : "milestone.master_lesson_title")}
+      />
 
       <div className="milestone-step">
-        {engine === "vocab" ? (
-          words === null ? (
-            <p className="milestone-state">{t("trainer.loading")}</p>
-          ) : words.length === 0 ? (
+        {!ready || words === null ? (
+          <p className="milestone-state">{t("trainer.loading")}</p>
+        ) : engine === "vocab" ? (
+          words.length === 0 ? (
             <p className="milestone-state">{t("milestone.no_vocab")}</p>
           ) : (
             <VocabTrainerPage
               words={words}
+              types={types as VocabActivityType[] | undefined}
               contained
               bottomBarSlot={slot}
               onScreenChange={setScreen}
-              onExit={onDone}
+              onExit={onSkip}
             />
           )
         ) : (
           <LessonTrainerPage
             passageIds={passageIds}
             mode="master"
+            types={types as LessonTaskType[] | undefined}
             contained
             bottomBarSlot={slot}
             onScreenChange={setScreen}
-            onExit={onDone}
+            onExit={onSkip}
           />
         )}
       </div>
 
       <div className="milestone-navbar">
-        {showContinue ? (
-          <span className="master-trainer-nav-spacer" aria-hidden />
+        {finished ? (
+          <button
+            type="button"
+            className="milestone-nav-btn milestone-nav-prev"
+            onClick={nextLesson.onClick}
+            disabled={nextLesson.disabled}
+          >
+            <FontAwesomeIcon icon={faForward} aria-hidden />
+            <span>{nextLesson.label}</span>
+          </button>
         ) : (
           <button
             type="button"
             className="milestone-nav-btn milestone-nav-prev"
-            onClick={onDone}
+            onClick={onSkip}
           >
             <FontAwesomeIcon icon={faForward} aria-hidden />
-            <span>{t("milestone.confirm_skip_btn")}</span>
+            <span>{t("milestone.skip_training")}</span>
           </button>
         )}
 
-        {showContinue ? (
+        {finished ? (
           <button
             type="button"
             className="milestone-nav-btn milestone-nav-next"
-            onClick={onDone}
+            onClick={next.onClick}
           >
-            <span>{t("milestone.confirm_continue_btn")}</span>
+            <span>{next.label}</span>
             <FontAwesomeIcon icon={faArrowRight} aria-hidden />
           </button>
         ) : (

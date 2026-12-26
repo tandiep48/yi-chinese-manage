@@ -30,6 +30,7 @@ import {
 } from "@/hooks/lesson/useLessonParts";
 import { ExamEngineChooser } from "@/components/page/learner/trainer/ExamEngineChooser";
 import { useT } from "@/components/i18n/I18nProvider";
+import { examHref } from "@/lib/lessons/exam";
 import "./lesson-sidebar.css";
 
 export type StudyDomain = "lesson" | "grammar" | "translation";
@@ -39,6 +40,7 @@ type Section = "parts";
 export function LessonSidebar({
   passageId,
   domain = "lesson",
+  exam = false,
   open,
   onOpenChange,
   onSelectPart,
@@ -48,6 +50,8 @@ export function LessonSidebar({
 }: {
   passageId: string;
   domain?: StudyDomain;
+  // A whole-lesson exam is running, so Exam is the current entry rather than a part.
+  exam?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   // The lesson's parts, when the host (LessonStudyShell) has already loaded them;
@@ -112,9 +116,7 @@ export function LessonSidebar({
       onStartMaster(engine);
       return;
     }
-    router.push(
-      `/learner/lesson?lesson_id=${encodeURIComponent(passageId)}&master=${engine}`,
-    );
+    router.push(examHref(passageId, engine));
   };
 
   return (
@@ -164,7 +166,7 @@ export function LessonSidebar({
                   <PartStep
                     key={p.passageId}
                     part={p}
-                    active={domain === "lesson" && p.passageId === passageId}
+                    active={!exam && domain === "lesson" && p.passageId === passageId}
                     onSelect={navigateToPart}
                   />
                 ))
@@ -177,10 +179,11 @@ export function LessonSidebar({
               which master trainer, and shows the lesson's total vocab + lesson progress
               like the parts do. Books have no curated vocab, so it is HSK-only. */}
           {!header?.isBook && (
-            <div className="acc-item">
+            <div className={`acc-item${exam ? " active" : ""}`}>
               <button
                 type="button"
                 className="acc-header acc-header-link"
+                aria-current={exam ? "page" : undefined}
                 onClick={() => setExamOpen(true)}
               >
                 <span className="acc-icon">

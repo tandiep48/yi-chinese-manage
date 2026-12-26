@@ -98,6 +98,7 @@ lib/i18n/{en,vi}.json + index.ts  translations; default language is vi
 lib/auth/permissions.ts           hasPermission / canAccessManage / manageHome; PAGE_PERMISSIONS maps each manage page to its permission (add new pages here)
 lib/auth/credentials.ts           sign-in / sign-up field checks (mirror Flask entity/user/service.py)
 lib/auth/openFresh.ts             full page load that drops all client state — use after logout
+lib/lessons/exam.ts               examHref(): link to a whole-lesson exam, run inside the lesson page (LessonFlow)
 lib/lessons/freeLessons.ts        free lessons for visitors (lessons 1-2 of each HSK level) + guestAccess(path); new public learner pages go here
 lib/lessons/guestProgress.ts      a visitor's lesson steps, kept in localStorage
 lib/sfx.ts                        playSfx(name) — learner interface sounds in public/sfx; honours the settings-modal toggle
