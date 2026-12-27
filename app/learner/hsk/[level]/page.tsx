@@ -7,13 +7,15 @@ import { use, useMemo, useState } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faGraduationCap, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import { faGraduationCap, faLock, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { getLevel, filterLessonsByQuery } from "@/lib/lessons/lessons";
 import { hskImageUrl, lessonImageUrl } from "@/lib/gcs";
 import { GcsImage } from "@/components/shared/customer_ui/GcsImage/GcsImage";
 import { useLessonPicker } from "@/hooks/lesson/useLessonPicker";
 import { ProgressLines } from "@/components/page/learner/picker/PickerProgress";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useIsGuest } from "@/components/auth/useIsGuest";
+import { FREE_LESSONS_PER_LEVEL, isFreeLessonNumber } from "@/lib/lessons/freeLessons";
 import "@/components/page/learner/picker/lesson-picker.css";
 
 export default function LessonPickerPage({
@@ -28,6 +30,7 @@ export default function LessonPickerPage({
 
   const { loading, error, lessons } = useLessonPicker(hsk.key);
 
+  const guest = useIsGuest();
   const [query, setQuery] = useState("");
 
   // Client-side filter over the lessons already loaded for this level — the search
@@ -43,7 +46,7 @@ export default function LessonPickerPage({
           </Link>
         </div>
 
-        <div className="picker-header-section" style={{ backgroundColor: hsk.color }}>
+        <div className={`picker-header-section${hsk.dark ? " dark" : ""}`} style={{ backgroundColor: hsk.color }}>
           <div className="picker-header-col1">
             <GcsImage
               className="picker-header-hsk-img"
@@ -68,6 +71,9 @@ export default function LessonPickerPage({
                 ? t("picker.loading_lessons")
                 : t("picker.lessons_available", { count: lessons.length })}
             </p>
+            {guest && (
+              <p className="subtitle">{t("guest.free_note", { count: FREE_LESSONS_PER_LEVEL })}</p>
+            )}
           </div>
         </div>
 
@@ -99,47 +105,58 @@ export default function LessonPickerPage({
               {t("picker.no_lessons_match")}
             </p>
           ) : (
-            filtered.map((ls) => (
-              <Link
-                key={ls.lesson}
-                // The pinyin lesson (HSK1 L1) has no real passages — it opens the
-                // dedicated pinyin guide instead of the (empty) part picker.
-                href={ls.isPinyinLesson ? "/learner/lesson/basic-pinyin" : `/learner/hsk/${hsk.key}/${ls.lesson}`}
-                className="lesson-card"
-              >
-                <div className="lesson-card-img-wrap">
-                  <GcsImage
-                    className="lesson-card-img"
-                    src={lessonImageUrl(hsk.key, ls.lesson)}
-                    alt=""
-                    loading="lazy"
-                    // Hide the image column when a lesson has no cover (e.g. pinyin / Other).
-                    onFallbackFailed={(img) => {
-                      const wrap = img.parentElement;
-                      if (wrap) wrap.style.display = "none";
-                    }}
-                  />
-                </div>
-                <div className="lesson-card-body">
-                  {ls.title ? (
-                    <>
-                      <div className="lesson-card-title">{ls.title}</div>
-                      <div className="lesson-card-preview">
+            filtered.map((ls) => {
+              const locked = guest && !isFreeLessonNumber(ls.lesson);
+              return (
+                <Link
+                  key={ls.lesson}
+                  // The pinyin lesson (HSK1 L1) has no real passages — it opens the
+                  // dedicated pinyin guide instead of the (empty) part picker.
+                  href={ls.isPinyinLesson ? "/learner/lesson/basic-pinyin" : `/learner/hsk/${hsk.key}/${ls.lesson}`}
+                  className={`lesson-card${locked ? " locked" : ""}`}
+                >
+                  <div className="lesson-card-img-wrap">
+                    <GcsImage
+                      className="lesson-card-img"
+                      src={lessonImageUrl(hsk.key, ls.lesson)}
+                      alt=""
+                      loading="lazy"
+                      // Hide the image column when a lesson has no cover (e.g. pinyin / Other).
+                      onFallbackFailed={(img) => {
+                        const wrap = img.parentElement;
+                        if (wrap) wrap.style.display = "none";
+                      }}
+                    />
+                  </div>
+                  <div className="lesson-card-body">
+                    {ls.title ? (
+                      <>
+                        <div className="lesson-card-title">{ls.title}</div>
+                        <div className="lesson-card-preview">
+                          {ls.lesson === "Other" ? t("picker.other_passages") : `${t("picker.lesson_prefix")} ${ls.lesson}`}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="lesson-card-title">
                         {ls.lesson === "Other" ? t("picker.other_passages") : `${t("picker.lesson_prefix")} ${ls.lesson}`}
                       </div>
-                    </>
-                  ) : (
-                    <div className="lesson-card-title">
-                      {ls.lesson === "Other" ? t("picker.other_passages") : `${t("picker.lesson_prefix")} ${ls.lesson}`}
+                    )}
+                    {!locked && <ProgressLines progress={ls.progress} />}
+                    <div className="lesson-card-count">
+                      {locked ? (
+                          <>
+                            <FontAwesomeIcon icon={faLock} aria-hidden /> {t("guest.needs_account")}
+                          </>
+                        ) : ls.isPinyinLesson ? (
+                          t("picker.pinyin_guide")
+                        ) : (
+                          t("picker.parts_count", { count: ls.partCount })
+                        )}
                     </div>
-                  )}
-                  <ProgressLines progress={ls.progress} />
-                  <div className="lesson-card-count">
-                    {ls.isPinyinLesson ? t("picker.pinyin_guide") : t("picker.parts_count", { count: ls.partCount })}
                   </div>
-                </div>
-              </Link>
-            ))
+                </Link>
+              );
+            })
           )}
         </div>
       </div>

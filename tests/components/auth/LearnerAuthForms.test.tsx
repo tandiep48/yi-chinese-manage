@@ -12,6 +12,7 @@ const login = vi.fn();
 const register = vi.fn();
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("@/components/page/learner/auth/GoogleSignIn", () => ({ GoogleSignIn: () => null }));
 vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ login, register }) }));
 vi.mock("@/components/i18n/I18nProvider", () => ({ useT: () => ({ t: (key: string) => key }) }));
 

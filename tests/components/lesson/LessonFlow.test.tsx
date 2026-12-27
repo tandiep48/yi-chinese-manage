@@ -16,6 +16,8 @@ import { invalidateCurrentLesson } from "@/hooks/lesson/useCurrentLesson";
 vi.mock("@/components/i18n/I18nProvider", () => ({
   useT: () => ({ t: (k: string) => k, lang: "en" }),
 }));
+const auth = vi.hoisted(() => ({ guest: false }));
+vi.mock("@/components/auth/useIsGuest", () => ({ useIsGuest: () => auth.guest }));
 vi.mock("@/hooks/lesson/useLessonParts", () => ({
   useLessonParts: () => ({
     loading: false,
@@ -45,11 +47,21 @@ vi.mock("@/components/page/learner/milestone/MilestoneRunner", () => ({
     </div>
   ),
 }));
-// The master stage is driven only through its onDone seam here.
+// The master stage is driven only through its navigation seams here.
 vi.mock("@/components/page/learner/lesson/MasterTrainerStage", () => ({
-  MasterTrainerStage: ({ engine, onDone }: { engine: string; onDone: () => void }) => (
-    <div data-testid={`master-${engine}`}>
-      <button onClick={onDone}>master-done</button>
+  MasterTrainerStage: (p: {
+    engine: string;
+    types?: string[];
+    onSkip: () => void;
+    next: { label: string; onClick: () => void };
+    nextLesson: { onClick: () => void; disabled?: boolean };
+  }) => (
+    <div data-testid={`master-${p.engine}`} data-types={p.types?.join()}>
+      <button onClick={p.onSkip}>master-skip</button>
+      <button onClick={p.next.onClick}>{p.next.label}</button>
+      <button onClick={p.nextLesson.onClick} disabled={p.nextLesson.disabled}>
+        master-next-lesson
+      </button>
     </div>
   ),
 }));
@@ -71,6 +83,20 @@ describe("LessonFlow — Translation → Next confirm (#1)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockSaveRecent.mockResolvedValue(undefined);
+  });
+
+  it.each([
+    ["H2_2_1", false],
+    ["H2_3_1", true],
+  ])("rolls a visitor on to %s, locked: %s", async (next, locked) => {
+    auth.guest = true;
+    mockResolveNext.mockResolvedValue(next);
+    render(<LessonFlow passageId="H2_1_1" initialDomain="translation" />);
+    fireEvent.click(screen.getByText("milestone.next_lesson"));
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("milestone.next_lesson"));
+    await waitFor(() => expect(screen.queryByTestId("translation-panel")).not.toBeInTheDocument());
+    expect(!!screen.queryByText("guest.locked_title")).toBe(locked);
+    auth.guest = false;
   });
 
   it("confirms before rolling on, then persists the next lesson as current", async () => {
@@ -131,14 +157,12 @@ describe("LessonFlow — end-of-lesson master trainers (#5)", () => {
     fireEvent.click(screen.getByText("milestone.confirm_start_btn"));
     expect(screen.getByTestId("master-vocab")).toBeInTheDocument();
 
-    // Finishing it prompts for Master Lesson.
-    fireEvent.click(screen.getByText("master-done"));
-    expect(screen.getByText("milestone.master_lesson_confirm_title")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("milestone.confirm_start_btn"));
+    // Its results lead straight into Master Lesson.
+    fireEvent.click(screen.getByText("picker.lesson_trainer_btn"));
     expect(screen.getByTestId("master-lesson")).toBeInTheDocument();
 
     // Finishing the lesson trainer continues the flow into Grammar.
-    fireEvent.click(screen.getByText("master-done"));
+    fireEvent.click(screen.getByText("grammar.page_title"));
     expect(screen.getByTestId("grammar-panel")).toBeInTheDocument();
   });
 
@@ -152,5 +176,45 @@ describe("LessonFlow — end-of-lesson master trainers (#5)", () => {
 
     fireEvent.click(screen.getByText("milestone.confirm_skip_btn")); // skip Lesson
     expect(screen.getByTestId("grammar-panel")).toBeInTheDocument();
+  });
+});
+
+describe("LessonFlow — opened as an exam", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockSaveRecent.mockResolvedValue(undefined);
+  });
+
+  it("starts at once with the picked skills, then trains the next engine in full", () => {
+    render(<LessonFlow passageId="H2_1_1" initialExam={{ engine: "vocab", types: ["listen"] }} />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByTestId("master-vocab")).toHaveAttribute("data-types", "listen");
+
+    fireEvent.click(screen.getByText("picker.lesson_trainer_btn"));
+    expect(screen.getByTestId("master-lesson")).not.toHaveAttribute("data-types");
+  });
+
+  it("asks first when no skills were picked", () => {
+    render(<LessonFlow passageId="H2_1_1" initialExam={{ engine: "lesson" }} />);
+    expect(screen.getByText("milestone.master_lesson_confirm_title")).toBeInTheDocument();
+  });
+
+  it("moves on to the next lesson from the results", async () => {
+    mockResolveNext.mockResolvedValue("H2_2_1");
+    render(<LessonFlow passageId="H2_1_1" initialExam={{ engine: "vocab", types: ["listen"] }} />);
+    fireEvent.click(screen.getByText("master-next-lesson"));
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("milestone.next_lesson"));
+    expect(await screen.findByTestId("milestone")).toBeInTheDocument();
+    expect(mockSaveRecent).toHaveBeenCalledWith("H2_2_1");
+  });
+
+  it("stays on the results at the last lesson of the level", async () => {
+    mockResolveNext.mockResolvedValue(null);
+    render(<LessonFlow passageId="H2_1_1" initialExam={{ engine: "vocab", types: ["listen"] }} />);
+    fireEvent.click(screen.getByText("master-next-lesson"));
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("milestone.next_lesson"));
+    await waitFor(() => expect(mockResolveNext).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByText("master-next-lesson")).toBeDisabled());
+    expect(screen.getByTestId("master-vocab")).toBeInTheDocument();
   });
 });

@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { AuthField } from "@/components/page/learner/auth/AuthField";
+import { GoogleSignIn } from "@/components/page/learner/auth/GoogleSignIn";
 import { Button } from "@/components/shared/customer_ui/Button/Button";
 import { hasErrors, validateLogin, type FieldErrors } from "@/lib/auth/credentials";
 
@@ -87,10 +88,17 @@ export default function LoginPage() {
           </Button>
         </form>
 
+        <GoogleSignIn />
+
         <p className="mt-6 text-center text-sm text-[var(--learner-text-muted)]">
           {t("auth.no_account_prompt")}{" "}
           <Link href="/learner/register" className="font-semibold text-[var(--learner-primary)] hover:underline">
             {t("auth.register_here")}
+          </Link>
+        </p>
+        <p className="mt-2 text-center text-sm">
+          <Link href="/learner/hsk" className="font-semibold text-[var(--learner-primary)] hover:underline">
+            {t("guest.try_free")}
           </Link>
         </p>
       </div>

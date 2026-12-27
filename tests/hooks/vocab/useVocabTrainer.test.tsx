@@ -52,7 +52,6 @@ describe("useVocabTrainer — words as props", () => {
     expect(mockResolve).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
     expect(getItem.mock.calls.map(([k]) => k)).not.toContain("selectedVocabTrainerWords");
-    expect(getItem.mock.calls.map(([k]) => k)).not.toContain("lessonWideVocabTrainer");
     expect(getItem.mock.calls.map(([k]) => k)).not.toContain("vocabTrainerActivityTypes");
     // The ?mode=6 deep link in the URL is ignored too — no subtitle is derived.
     expect(result.current.subtitle).toBe("");

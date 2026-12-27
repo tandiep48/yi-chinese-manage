@@ -47,19 +47,18 @@ beforeEach(() => {
 describe("useLessonTrainer — passage ids as props", () => {
   it("starts from the given ids without touching sessionStorage or the URL", async () => {
     const getItem = vi.spyOn(Storage.prototype, "getItem");
-    sessionStorage.setItem("lessonWideLessonTrainer", JSON.stringify({ lesson_ids: ["H5_5_5"] }));
+    sessionStorage.setItem("lessonTrainerActivityTypes", JSON.stringify(["typing"]));
 
     const { result } = renderTrainer({ passageIds: ["H1_2_1"] });
 
     await waitFor(() => expect(result.current.screen).toBe("training"));
-    // Not H9_9_9 from the URL, and not H5_5_5 from the stashed wide run.
+    // Not H9_9_9 from the URL.
     expect(mockStart).toHaveBeenCalledWith(["H1_2_1"], "part");
     expect(replace).not.toHaveBeenCalled();
     const keys = getItem.mock.calls.map(([k]) => k);
-    expect(keys).not.toContain("lessonWideLessonTrainer");
     expect(keys).not.toContain("lessonTrainerActivityTypes");
     // Entry keys are left for whoever owns them.
-    expect(sessionStorage.getItem("lessonWideLessonTrainer")).not.toBeNull();
+    expect(sessionStorage.getItem("lessonTrainerActivityTypes")).not.toBeNull();
   });
 
   it("infers master mode from more than one id, and honours an explicit mode", async () => {

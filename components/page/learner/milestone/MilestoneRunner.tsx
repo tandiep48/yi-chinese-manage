@@ -63,6 +63,7 @@ import { resolveTrainerWords } from "@/lib/api/learner/vocabTrainer";
 import { invalidateCurrentLesson } from "@/hooks/lesson/useCurrentLesson";
 import { invalidateVocabReview } from "@/hooks/vocab/useVocabReview";
 import { lessonAudioFolder } from "@/lib/audio";
+import { playSfx } from "@/lib/sfx";
 import type { TrainerWord, VocabActivityType } from "@/lib/lessons/vocabTrainer";
 import type { LessonTaskType } from "@/lib/types/lesson";
 import { MilestoneBar } from "./MilestoneBar";
@@ -127,6 +128,7 @@ export function MilestoneRunner({
   const activePassageId = parts[activeIndex] ?? passageId;
 
   const onPartComplete = useCallback(() => {
+    playSfx("nextPart");
     if (activeIndex + 1 < parts.length) {
       const nextIndex = activeIndex + 1;
       setActiveIndex(nextIndex);
@@ -217,6 +219,7 @@ function MilestonePart({
     } else if (step + 1 === LESSON_TRAINER_STEP) {
       setPickerEngine("lesson");
     } else {
+      playSfx("nextMilestone");
       void completeAndAdvance();
     }
   }, [step, completeAndAdvance]);
@@ -226,6 +229,7 @@ function MilestonePart({
       if (pickerEngine === "vocab") setVocabTypes(ids as VocabActivityType[]);
       else if (pickerEngine === "lesson") setLessonTypes(ids as LessonTaskType[]);
       setPickerEngine(null);
+      playSfx("nextMilestone");
       void completeAndAdvance();
     },
     [pickerEngine, completeAndAdvance]
@@ -262,6 +266,8 @@ function MilestonePart({
     // are dropped here.
     invalidateCurrentLesson();
     invalidateVocabReview();
+    // The final step gets the part sound instead (onPartComplete).
+    if (step < milestone.totalSteps) playSfx("nextMilestone");
     await refreshAfterRun();
     // Only the final step crosses a part boundary; an earlier step (e.g. 3) advances
     // to the next step inside refreshAfterRun and must not skip ahead a part here.

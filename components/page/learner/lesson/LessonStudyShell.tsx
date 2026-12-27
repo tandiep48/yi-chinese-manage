@@ -18,6 +18,7 @@ import "./lesson-study.css";
 export function LessonStudyShell({
   passageId,
   domain,
+  exam,
   children,
   onSelectPart,
   onSelectDomain,
@@ -25,6 +26,8 @@ export function LessonStudyShell({
 }: {
   passageId: string;
   domain: StudyDomain;
+  // A whole-lesson exam is on screen: the sidebar marks Exam instead of a part.
+  exam?: boolean;
   children: React.ReactNode;
   // Forwarded to the sidebar: when set, part clicks switch in place instead of
   // navigating to /learner/lesson (used by the dashboard's embedded milestone).
@@ -65,6 +68,7 @@ export function LessonStudyShell({
               <LessonSidebar
                 passageId={passageId}
                 domain={domain}
+                exam={exam}
                 open
                 onOpenChange={() => {}}
                 lesson={lesson}
@@ -90,6 +94,7 @@ export function LessonStudyShell({
             <LessonSidebar
               passageId={passageId}
               domain={domain}
+              exam={exam}
               open={sidebarOpen}
               onOpenChange={setOverride}
               lesson={lesson}

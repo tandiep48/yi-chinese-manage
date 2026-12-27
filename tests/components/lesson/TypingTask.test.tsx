@@ -11,6 +11,9 @@ vi.mock("@/components/i18n/I18nProvider", () => ({
   useT: () => ({ t: (key: string) => key, lang: "en" }),
 }));
 
+// Keep `play` calls to the sentence audio, which these tests inspect.
+vi.mock("@/lib/sfx", () => ({ playSfx: vi.fn() }));
+
 let slot: HTMLElement | null = null;
 vi.mock("@/components/page/learner/trainer/TrainerShell", () => ({
   useTrainerActionSlot: () => slot,
@@ -65,6 +68,21 @@ describe("TypingTask skip reveal", () => {
     const after = [...document.querySelectorAll(".lt-typing-target .typing-char")];
     expect(after.length).toBe(2);
     expect(after.every((c) => c.className.includes("char-correct"))).toBe(true);
+  });
+});
+
+describe("TypingTask lock", () => {
+  it("disables the field once the sentence is typed correctly", () => {
+    const onResolved = vi.fn();
+    render(<TypingTask task={TASK} onResolved={onResolved} onAdvance={vi.fn()} />);
+    const input = document.querySelector("textarea") as HTMLTextAreaElement;
+    fireEvent.change(input, { target: { value: "你" } });
+    expect(input).toBeEnabled();
+    fireEvent.change(input, { target: { value: "你好" } });
+    expect(input).toBeDisabled();
+    fireEvent.change(input, { target: { value: "你好好" } });
+    expect(input).toHaveValue("你好");
+    expect(onResolved).toHaveBeenCalledTimes(1);
   });
 });
 

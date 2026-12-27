@@ -71,7 +71,7 @@ Tailwind v4 is configured in CSS — **there is no `tailwind.config.ts`**. All c
 
 ## 5. Layout & Responsive
 
-- **5.1 Shells:** `app/learner/layout.tsx` wraps pages in `.learner-theme` → `AuthProvider` → `I18nProvider` → `HanziSettingsProvider` → `LearnerSessionProvider` → `LearnerSidebar` + `main.learner-main` + `SupportWidget`. `app/manage/layout.tsx` wraps pages in `AuthProvider` → `ManageShell` (`Sidebar` + `TopBar`). New pages inherit these; avoid re-adding providers.
+- **5.1 Shells:** `app/learner/layout.tsx` wraps pages in `.learner-theme` → `AuthProvider` → `I18nProvider` → `HanziSettingsProvider` → `LearnerSessionProvider` → `SupportProvider` → `LearnerSidebar` (its Help entry opens the support panel) + `main.learner-main` with `VerifyEmailBanner` (shown while `user.verification_required`), the page inside `LearnerGate` (what a signed-out visitor may open) and `SupportWidget`. Fixed learner bars and panels start at `left: var(--learner-rail-w)` so they sit beside the sidebar. `app/manage/layout.tsx` wraps pages in `AuthProvider` → `ManageShell` (`Sidebar` + `TopBar`). New pages inherit these; avoid re-adding providers.
 - **5.2 Mobile-first:** base styles target phones; enhance upward with `min-width` at **sm 480 · md 768 · lg 1024 · xl 1280** (learner CSS) or Tailwind `sm:/md:/lg:/xl:` (manage). Full rules: `docs/responsive-conventions.md` — read it before any learner layout work.
 - **5.3 Key responsive rules:** no horizontal overflow at 393/768/1280px (enforced by e2e); fluid widths (`min(<px>, 100%)`, `minmax(0, …)`, `flex-wrap`); grids start at one column; wide tables stack into cards on phones, or tag a deliberate scroll wrapper `data-overflow-ok`; learner page shells add `padding-top: var(--hamburger-safe)` below md.
 - **5.4 Structure:** CSS Grid for page-level layout, Flexbox for component alignment, Tailwind spacing scale (`p-4`, `gap-4`) or `--space-*` in plain CSS.
@@ -83,7 +83,7 @@ Tailwind v4 is configured in CSS — **there is no `tailwind.config.ts`**. All c
 app/learner/<route>/page.tsx      thin page → renders a client component
 app/manage/<entity>/page.tsx      thin page → renders a client component
 components/page/learner/<area>/   learner UI + its scoped .css
-components/page/<entity>/         manage UI (book, passage, vocab, question, user, student_progress, grammar_*, support)
+components/page/<entity>/         manage UI (book, passage, vocab, question, user, student_progress, grammar_*, support, bulk_import)
 components/layout/                LearnerSidebar, LearnerSettingsModal, LearnerSessionContext, ManageShell, Sidebar, TopBar
 components/shared/manager_ui/     Badge, Modal, Pagination, SearchBox, SkeletonRow, Toast (+ ToastProvider)
 components/shared/customer_ui/    Button, GcsImage, Loading, MultiSelect
@@ -97,6 +97,11 @@ lib/types/                        shared TypeScript types
 lib/i18n/{en,vi}.json + index.ts  translations; default language is vi
 lib/auth/permissions.ts           hasPermission / canAccessManage / manageHome; PAGE_PERMISSIONS maps each manage page to its permission (add new pages here)
 lib/auth/credentials.ts           sign-in / sign-up field checks (mirror Flask entity/user/service.py)
+lib/auth/openFresh.ts             full page load that drops all client state — use after logout
+lib/lessons/exam.ts               examHref(): link to a whole-lesson exam, run inside the lesson page (LessonFlow)
+lib/lessons/freeLessons.ts        free lessons for visitors (lessons 1-2 of each HSK level) + guestAccess(path); new public learner pages go here
+lib/lessons/guestProgress.ts      a visitor's lesson steps, kept in localStorage
+lib/sfx.ts                        playSfx(name) — learner interface sounds in public/sfx; honours the settings-modal toggle
 lib/clock.ts                      now() — use instead of Date.now() in render
 ```
 
@@ -116,6 +121,8 @@ lib/clock.ts                      now() — use instead of Date.now() in render
 
 - Lint: `react-hooks/set-state-in-effect` on fetch-in-effect is tolerated; `react-hooks/purity` (use `now()` from `lib/clock.ts`) and `react-hooks/refs` (never read `ref.current` in render) must pass.
 - StrictMode double-runs effects in dev: read sessionStorage hand-off data without removing it, and remove it only after the fetch succeeds.
+- Google sign-in needs no frontend env var: `GoogleSignIn` reads the client id from `GET /api/auth/config` and hides itself when it is unset.
+- The free-lesson rule lives in two places that must match: `lib/lessons/freeLessons.ts` and Flask `routes/auth/lesson_access.py`. Use `useIsGuest()` for signed-out behaviour.
 - Trainer answers marked `is_old_data` must not count for learners: Flask queries on `vocab_trainer_record` / `lesson_records` filter through `live_records()` (`entity/record/entity.py`). Admins mark an HSK level at the bottom of `/manage/student_progress`.
 - Never use `/api/vocab/review` as a count query — use `/review/count`.
 - In the Bash tool on Windows, redirect to `/dev/null`, never `>NUL` (it creates a file that breaks Turbopack).

@@ -1,0 +1,75 @@
+/* Email verification reminder at the top of the learner area (VerifyEmailBanner.tsx). */
+.verify-email {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  padding-top: calc(var(--hamburger-safe) + 10px);
+  background: var(--learner-card);
+  border-bottom: 2px solid var(--learner-gold);
+  color: var(--learner-text);
+  font-size: 0.9rem;
+}
+
+.verify-email-text {
+  flex: 1 1 280px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.verify-email-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.verify-email-form input {
+  width: 9rem;
+  padding: 8px 10px;
+  border: 1px solid var(--learner-border-input);
+  border-radius: 8px;
+  background: var(--learner-card);
+  color: var(--learner-ink);
+}
+
+.verify-email-form button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--learner-primary);
+  color: var(--learner-card);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.verify-email-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.verify-email-form .verify-email-resend {
+  background: transparent;
+  color: var(--learner-primary);
+  text-decoration: underline;
+}
+
+.verify-email-status {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.verify-email-status:empty {
+  display: none;
+}
+
+.verify-email-status.is-error {
+  color: var(--learner-ruby);
+}
+
+@media (min-width: 768px) {
+  .verify-email {
+    padding-top: 10px;
+  }
+}

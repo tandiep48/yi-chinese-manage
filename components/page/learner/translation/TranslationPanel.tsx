@@ -15,6 +15,7 @@ import { faShuffle, faStop, faVolumeHigh } from "@fortawesome/free-solid-svg-ico
 import { useT } from "@/components/i18n/I18nProvider";
 import { useAudioSequence } from "@/hooks/shared/useAudioSequence";
 import { translationAudioUrl } from "@/lib/audio";
+import { playSfx } from "@/lib/sfx";
 import { shuffle } from "@/lib/lessons/vocabTrainer";
 import { LESSON_CONSTANTS } from "@/lib/lessons/constants";
 import type { TranslationRow } from "@/lib/types/lesson";
@@ -70,6 +71,11 @@ function TranslationCards({ rows, finish }: { rows: TranslationRow[]; finish?: T
   }, [row, lang]);
   const onLast = index === total - 1;
   const matched = !!row && typed.trim() === (row.cn || "").trim();
+
+  function handleType(value: string) {
+    setTyped(value);
+    if (!matched && value.trim() === (row.cn || "").trim()) playSfx("correct");
+  }
 
   // Every card starts silent, blank, hidden and focused (renderCard).
   const goTo = useCallback(
@@ -137,7 +143,7 @@ function TranslationCards({ rows, finish }: { rows: TranslationRow[]; finish?: T
           autoCapitalize="off"
           spellCheck={false}
           value={typed}
-          onChange={(e) => setTyped(e.target.value)}
+          onChange={(e) => handleType(e.target.value)}
         />
         {revealed && (
           <div className="translation-answer" lang="zh-CN">

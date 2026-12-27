@@ -3,6 +3,21 @@
    Imported by LearnerSidebar + LearnerSettingsModal. Colors come from the
    .learner-theme tokens (app/styles/learner-theme.css) — no hardcoded hex. */
 
+/* ── Rail width ──
+   What the in-flow rail takes from the left (LearnerSidebar's md:w-64 / md:w-16; the
+   mobile drawer takes nothing), so fixed bars and panels can start beside it. */
+.learner-theme {
+  --learner-rail-w: 0px;
+}
+@media (min-width: 768px) {
+  .learner-theme {
+    --learner-rail-w: 16rem;
+  }
+  .learner-theme:has(> .learner-rail[data-collapsed="true"]) {
+    --learner-rail-w: 4rem;
+  }
+}
+
 /* ── Mobile drawer backdrop ── */
 .learner-drawer-backdrop {
   position: fixed;

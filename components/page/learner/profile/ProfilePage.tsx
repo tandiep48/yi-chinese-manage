@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera } from "@fortawesome/free-solid-svg-icons";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useProfile } from "@/hooks/profile/useProfile";
 import { useProfileStats } from "@/hooks/profile/useProfileStats";
@@ -16,11 +17,13 @@ import { GcsImage } from "@/components/shared/customer_ui/GcsImage/GcsImage";
 import { AvatarModal } from "./AvatarModal";
 import { LearningStatistics } from "./LearningStatistics";
 import { PasswordForm } from "./PasswordForm";
+import { ProfileDetailsForm } from "./ProfileDetailsForm";
 import { ReviewPanel } from "./ReviewPanel";
 import "./profile-page.css";
 
 export function ProfilePage() {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const { user } = useAuth();
   const p = useProfile();
   const s = useProfileStats();
 
@@ -53,8 +56,15 @@ export function ProfilePage() {
             </span>
           </button>
           <div className="profile-heading">
-            <h1>{p.username}</h1>
-            <p>{p.email}</p>
+            <h1>{user?.full_name || p.username}</h1>
+            <p>{user?.full_name ? `${p.username} · ${p.email}` : p.email}</p>
+            {user?.created_at && (
+              <p className="profile-joined">
+                {t("profile.joined", {
+                  date: new Date(user.created_at).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB"),
+                })}
+              </p>
+            )}
           </div>
         </div>
         {badge && (
@@ -75,6 +85,13 @@ export function ProfilePage() {
         onClose={p.closeModal}
         onSubmit={p.submitAvatar}
       />
+
+      {user && (
+        <section className="profile-section">
+          <h2>{t("profile.personal_details")}</h2>
+          <ProfileDetailsForm key={user.id} initial={user} />
+        </section>
+      )}
 
       {/* Moved off the dashboard in Phase 5 (docs/plans/dashboard-tabs.md §1).
           The heading comes from .profile-section, like every block here. */}

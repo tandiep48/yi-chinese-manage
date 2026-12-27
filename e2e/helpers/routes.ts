@@ -11,6 +11,12 @@ export const PUBLIC_ROUTES = [
   "/learner/grammar",
   "/learner/lesson/basic-pinyin",
   "/learner/lesson/advanced-pinyin",
+  // Free lessons, open to visitors; the last one shows the "needs an account" panel.
+  "/learner/hsk/HSK3",
+  "/learner/hsk/HSK3/2",
+  "/learner/lesson?lesson_id=H3_2_1",
+  "/learner/lesson?lesson_id=H3_3_1",
+  "/learner/lesson?lesson_id=H1_2_1&master=lesson&types=meaning", // exam
 ];
 
 export const AUTH_ROUTES = [

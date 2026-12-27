@@ -17,16 +17,21 @@ import {
 import type { AuthUser } from "@/lib/types/user";
 import {
   login as loginApi,
+  loginWithGoogle as loginWithGoogleApi,
   register as registerApi,
   logout as logoutApi,
   fetchCurrentUser,
 } from "@/lib/api/auth";
 import { clearReadCache } from "@/lib/api/readCache";
 
+// Written on logout; other open tabs hear about it through the storage event.
+const SIGNED_OUT_KEY = "signedOutAt";
+
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<AuthUser>;
+  loginWithGoogle: (credential: string) => Promise<void>;
   register: (username: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   // Merge server-confirmed fields into the cached user, so a change made on one page
@@ -41,6 +46,7 @@ const AuthCtx = createContext<AuthContextValue>({
   login: async () => {
     throw new Error("AuthProvider is missing");
   },
+  loginWithGoogle: async () => {},
   register: async () => {},
   logout: async () => {},
   patchUser: () => {},
@@ -69,10 +75,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // The session is shared by every tab, and the browser can bring back a page exactly as
+  // it was left (Back button). Reload in both cases, so neither shows an account that has
+  // signed out.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === SIGNED_OUT_KEY && e.newValue) window.location.reload();
+    };
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) window.location.reload();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
+
   const login = useCallback(async (username: string, password: string) => {
     const u = await loginApi(username, password);
     setUser(u);
     return u;
+  }, []);
+
+  const loginWithGoogle = useCallback(async (credential: string) => {
+    setUser(await loginWithGoogleApi(credential));
   }, []);
 
   const register = useCallback(
@@ -89,6 +117,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // so drop it here — otherwise the next viewer, or the signed-out dashboard, keeps
     // serving the previous session's data.
     clearReadCache();
+    try {
+      sessionStorage.clear(); // word selections and trainer hand-offs
+      localStorage.setItem(SIGNED_OUT_KEY, new Date().toISOString());
+    } catch {
+      /* storage unavailable */
+    }
     setUser(null);
   }, []);
 
@@ -97,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthCtx.Provider value={{ user, loading, login, register, logout, patchUser }}>
+    <AuthCtx.Provider value={{ user, loading, login, loginWithGoogle, register, logout, patchUser }}>
       {children}
     </AuthCtx.Provider>
   );

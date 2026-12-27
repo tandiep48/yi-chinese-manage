@@ -95,7 +95,7 @@ export default function UserPage() {
             id="user-search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search username or email…"
+            placeholder="Search username, name or email…"
             className="w-72 max-w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 transition-all"
           />
         </div>

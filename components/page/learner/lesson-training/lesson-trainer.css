@@ -67,7 +67,9 @@
 }
 .lesson-trainer .lt-mc-area {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* At most two columns, and only when the card has room: beside the lesson sidebar it can be
+     narrow on a wide screen. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(180px, 50% - 6px)), 1fr));
   gap: 12px;
   width: 100%;
   max-width: 600px;
@@ -146,11 +148,6 @@
   color: inherit;
   font-size: 0.82rem;
   font-weight: 800;
-}
-@media (max-width: 520px) {
-  .lesson-trainer .lt-mc-area {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ── Typing ── */

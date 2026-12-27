@@ -5,9 +5,9 @@
 // Avatar upload can't use legacyApiFetch: it posts multipart/form-data, and the
 // browser must set the multipart boundary itself — so no Content-Type header.
 
-import type { ProfileSummaryUser } from "@/lib/types/user";
+import type { ProfileDetails, ProfileSummaryUser } from "@/lib/types/user";
 import { API_CONSTANTS } from "../constants";
-import { legacyApiFetch, UnauthenticatedError } from "../client";
+import { apiFetch, legacyApiFetch, UnauthenticatedError } from "../client";
 
 const BASE = API_CONSTANTS.BASE_URL;
 
@@ -16,6 +16,14 @@ const BASE = API_CONSTANTS.BASE_URL;
 // legacy page ignores are left unmodelled.
 export function getProfileSummary(): Promise<{ user: ProfileSummaryUser }> {
   return legacyApiFetch(`/api/user/profile-summary`);
+}
+
+// PUT /api/user/profile — saves the optional details; null clears one.
+export function updateProfileDetails(details: ProfileDetails): Promise<ProfileDetails> {
+  return apiFetch<ProfileDetails>("/api/user/profile", {
+    method: "PUT",
+    body: JSON.stringify(details),
+  });
 }
 
 // POST /api/user/change-password — { status: "success" } or { error } (400/500).

@@ -36,9 +36,12 @@
   "settings": {
     "title": "Settings",
     "script": "Script",
-    "font": "Font"
+    "font": "Font",
+    "sound": "Sound effects"
   },
   "auth": {
+    "or": "or",
+    "google_failed": "Google sign-in failed. Please try again.",
     "login_page_title": "Login - Chinese Learning",
     "register_page_title": "Register - Chinese Learning",
     "login_heading": "Login",
@@ -505,7 +508,32 @@
     "no_words_found": "No words found for this lesson.",
     "show_stroke_order_aria": "Show stroke order"
   },
+  "verify_email": {
+    "title": "Verify your email.",
+    "prompt": "Enter the 6-digit code sent to {email}.",
+    "code_label": "6-digit code",
+    "confirm": "Verify",
+    "resend": "Send a new code",
+    "sent": "A new code is on its way.",
+    "failed": "Something went wrong. Please try again."
+  },
   "profile": {
+    "personal_details": "Personal Details",
+    "full_name": "Full name or nickname",
+    "target_level": "Target HSK level",
+    "learning_goal": "Why are you learning Chinese?",
+    "daily_goal": "Daily study goal (minutes)",
+    "not_set": "Not set",
+    "goal_exam": "To pass an HSK exam",
+    "goal_study": "School or study abroad",
+    "goal_work": "Work",
+    "goal_travel": "Travel",
+    "goal_culture": "Culture and hobbies",
+    "goal_other": "Other",
+    "save_details": "Save details",
+    "details_saved": "Details saved.",
+    "details_failed": "Could not save your details.",
+    "joined": "Joined {date}",
     "page_title": "Profile",
     "dashboard": "Dashboard",
     "review_practices": "Practice Review",
@@ -739,6 +767,15 @@
     "stat_correct": "Correct",
     "stat_accuracy": "Accuracy"
   },
+  "guest": {
+    "try_free": "Try the free lessons",
+    "free_note": "The first {count} lessons are free. Create an account to open the rest.",
+    "needs_account": "Needs an account",
+    "locked_title": "This lesson needs an account",
+    "locked_body": "You can study the first {count} lessons of each HSK level for free. Create an account to open every lesson and save your progress.",
+    "create_account": "Create an account",
+    "back_to_free": "Back to the lessons"
+  },
   "home": {
     "tabs_label": "Learning activities",
     "tab_review": "Word Review",
@@ -777,8 +814,8 @@
     "lesson_complete": "Lesson complete",
     "confirm_start_btn": "Start",
     "confirm_skip_btn": "Skip",
+    "skip_training": "Skip training",
     "confirm_cancel_btn": "Not yet",
-    "confirm_continue_btn": "Continue",
     "next_lesson_confirm_title": "Go to the next lesson?",
     "next_lesson_confirm_body": "You've finished this lesson. Move on to the first part of the next lesson?",
     "master_vocab_confirm_title": "Review all the lesson's vocabulary?",

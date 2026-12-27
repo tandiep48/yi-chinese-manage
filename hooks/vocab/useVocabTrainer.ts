@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useIsGuest } from "@/components/auth/useIsGuest";
 import { useT } from "@/components/i18n/I18nProvider";
 import { now } from "@/lib/clock";
 import {
@@ -27,7 +28,6 @@ import type { TrainerScreen } from "@/components/page/learner/trainer/TrainerShe
 
 const WORDS_KEY = "selectedVocabTrainerWords";
 const TYPES_KEY = "vocabTrainerActivityTypes";
-const WIDE_KEY = "lessonWideVocabTrainer";
 
 // Read without consuming. Removal is deferred until the selection has been resolved
 // so React StrictMode's double-invoked mount effect (dev) doesn't drop the entry data
@@ -89,6 +89,7 @@ export interface UseVocabTrainer {
 
 export function useVocabTrainer(opts: VocabTrainerOptions = {}): UseVocabTrainer {
   const router = useRouter();
+  const guest = useIsGuest();
   const { t } = useT();
   const { words: embeddedWords, types: embeddedTypes, onExit } = opts;
 
@@ -143,16 +144,11 @@ export function useVocabTrainer(opts: VocabTrainerOptions = {}): UseVocabTrainer
       Array.isArray(rawTypes) && rawTypes.length ? (rawTypes as VocabActivityType[]) : undefined;
 
     const selectedWords = peekJson<string[]>(WORDS_KEY);
-    const wide = peekJson<{ lesson_ids?: string[] }>(WIDE_KEY);
     let payload: TrainerWordsPayload | null = null;
     const keysToClear: string[] = [];
     if (Array.isArray(selectedWords) && selectedWords.length) {
       payload = { words: selectedWords.filter(Boolean) };
       keysToClear.push(WORDS_KEY, TYPES_KEY);
-    } else if (Array.isArray(wide?.lesson_ids) && wide.lesson_ids.length) {
-      // Lesson-wide (master) run from the part picker: union all the lesson's parts.
-      payload = { lesson_ids: wide.lesson_ids };
-      keysToClear.push(WIDE_KEY, TYPES_KEY);
     } else if (params.get("mode") === "6" && params.get("lesson_id")) {
       const pid = params.get("lesson_id")!;
       setPassageId(pid);
@@ -269,8 +265,8 @@ export function useVocabTrainer(opts: VocabTrainerOptions = {}): UseVocabTrainer
       router.push(`/learner/lesson?lesson_id=${encodeURIComponent(passageId)}`);
       return;
     }
-    router.push("/learner/vocab");
-  }, [router, passageId, onExit, flush]);
+    router.push(guest ? "/learner/hsk" : "/learner/vocab");
+  }, [router, passageId, onExit, flush, guest]);
 
   const activity = activities[index] ?? null;
 

@@ -36,9 +36,12 @@
   "settings": {
     "title": "Cài đặt",
     "script": "Kiểu chữ",
-    "font": "Phông chữ"
+    "font": "Phông chữ",
+    "sound": "Hiệu ứng âm thanh"
   },
   "auth": {
+    "or": "hoặc",
+    "google_failed": "Đăng nhập bằng Google thất bại. Vui lòng thử lại.",
     "login_page_title": "Đăng Nhập - Học Tiếng Trung",
     "register_page_title": "Đăng Ký - Học Tiếng Trung",
     "login_heading": "Đăng Nhập",
@@ -505,7 +508,32 @@
     "no_words_found": "Không tìm thấy từ nào cho bài học này.",
     "show_stroke_order_aria": "Hiện thứ tự nét"
   },
+  "verify_email": {
+    "title": "Xác minh email của bạn.",
+    "prompt": "Nhập mã 6 số đã gửi tới {email}.",
+    "code_label": "Mã 6 số",
+    "confirm": "Xác minh",
+    "resend": "Gửi mã mới",
+    "sent": "Mã mới đang được gửi.",
+    "failed": "Đã có lỗi xảy ra. Vui lòng thử lại."
+  },
   "profile": {
+    "personal_details": "Thông Tin Cá Nhân",
+    "full_name": "Họ tên hoặc biệt danh",
+    "target_level": "Cấp HSK mục tiêu",
+    "learning_goal": "Bạn học tiếng Trung để làm gì?",
+    "daily_goal": "Mục tiêu học mỗi ngày (phút)",
+    "not_set": "Chưa chọn",
+    "goal_exam": "Thi HSK",
+    "goal_study": "Học tập, du học",
+    "goal_work": "Công việc",
+    "goal_travel": "Du lịch",
+    "goal_culture": "Văn hóa, sở thích",
+    "goal_other": "Khác",
+    "save_details": "Lưu thông tin",
+    "details_saved": "Đã lưu thông tin.",
+    "details_failed": "Không thể lưu thông tin.",
+    "joined": "Tham gia ngày {date}",
     "page_title": "Hồ Sơ",
     "dashboard": "Trang Chính",
     "review_practices": "Xem Lại Bài Làm",
@@ -739,6 +767,15 @@
     "stat_correct": "Đúng",
     "stat_accuracy": "Độ Chính Xác"
   },
+  "guest": {
+    "try_free": "Học thử các bài miễn phí",
+    "free_note": "{count} bài đầu tiên miễn phí. Tạo tài khoản để mở các bài còn lại.",
+    "needs_account": "Cần tài khoản",
+    "locked_title": "Bài học này cần có tài khoản",
+    "locked_body": "Bạn có thể học miễn phí {count} bài đầu tiên của mỗi cấp độ HSK. Hãy tạo tài khoản để mở tất cả bài học và lưu tiến độ của bạn.",
+    "create_account": "Tạo tài khoản",
+    "back_to_free": "Về danh sách bài học"
+  },
   "home": {
     "tabs_label": "Hoạt động học tập",
     "tab_review": "Ôn từ vựng",
@@ -777,8 +814,8 @@
     "lesson_complete": "Hoàn thành bài học",
     "confirm_start_btn": "Bắt đầu",
     "confirm_skip_btn": "Bỏ qua",
+    "skip_training": "Bỏ bài luyện",
     "confirm_cancel_btn": "Chưa",
-    "confirm_continue_btn": "Tiếp tục",
     "next_lesson_confirm_title": "Chuyển sang bài tiếp theo?",
     "next_lesson_confirm_body": "Bạn đã hoàn thành bài học này. Chuyển sang phần đầu tiên của bài tiếp theo?",
     "master_vocab_confirm_title": "Ôn lại toàn bộ từ vựng của bài?",

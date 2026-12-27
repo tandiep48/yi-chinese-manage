@@ -59,7 +59,7 @@ export function LessonSummary({
   const lines = useMemo(() => passage?.lines ?? [], [passage]);
   const folder = useMemo(() => (passage ? lessonAudioFolder(passage) : ""), [passage]);
 
-  const { lookupMap } = useWordLookup(lines);
+  const { lookupMap } = useWordLookup(lines, passage?.lesson_id ?? "");
   const { enabled: saveEnabled, saved, toggle: toggleSaved } = useSavedWords(passage);
 
   const renderTokens = (line: LessonPassageLine) => {

@@ -49,9 +49,12 @@ const ticket: SupportTicketDetail = {
 function OpenFromItem() {
   const { openSupport } = useSupport();
   return (
-    <button onClick={() => openSupport({ item_type: "vocab", item_id: "42", label: "你好" })}>
-      report-item
-    </button>
+    <>
+      <button onClick={() => openSupport()}>help</button>
+      <button onClick={() => openSupport({ item_type: "vocab", item_id: "42", label: "你好" })}>
+        report-item
+      </button>
+    </>
   );
 }
 
@@ -66,7 +69,8 @@ function renderWidget() {
   );
 }
 
-const helpButton = () => screen.getByRole("button", { expanded: false });
+// The real opener is the sidebar's Help entry (LearnerSidebar.test.tsx).
+const helpButton = () => screen.getByRole("button", { name: "help" });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -75,10 +79,11 @@ beforeEach(() => {
 });
 
 describe("SupportWidget", () => {
-  it("renders nothing for a signed-out visitor", () => {
+  it("renders nothing for a signed-out visitor", async () => {
     mockAuth.mockReturnValue({ user: null });
     renderWidget();
-    expect(screen.queryByRole("button", { expanded: false })).not.toBeInTheDocument();
+    await userEvent.click(helpButton());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("lists my tickets and opens a thread with staff replies", async () => {

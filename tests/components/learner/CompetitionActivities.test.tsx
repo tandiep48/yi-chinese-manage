@@ -201,6 +201,66 @@ describe("TypingActivity in competition mode", () => {
   });
 });
 
+describe("TypingActivity moves to the next word", () => {
+  const inputs = () => document.querySelectorAll<HTMLTextAreaElement>(".bt-type-input");
+  const three: Activity = {
+    groupIndex: 0,
+    type: "typing",
+    words: [...WORDS, { ...WORDS[0], word: "土", cn: "土", audio_key: "a3" }],
+  };
+
+  it.each([false, true])("jumps past solved words, back to skipped ones (autoAdvance %s)", (autoAdvance) => {
+    render(<TypingActivity activity={three} onRecord={vi.fn()} onAdvance={vi.fn()} autoAdvance={autoAdvance} />);
+
+    typeInto(1, "水"); // wrong word: stay put
+    act(() => void vi.advanceTimersByTime(1));
+    expect(document.activeElement).toBe(inputs()[0]);
+
+    typeInto(1, "火");
+    act(() => void vi.advanceTimersByTime(1));
+    expect(document.activeElement).toBe(inputs()[2]);
+
+    typeInto(2, "土");
+    act(() => void vi.advanceTimersByTime(1));
+    expect(document.activeElement).toBe(inputs()[0]);
+  });
+});
+
+describe("TypingActivity locks a solved word", () => {
+  const inputs = () => document.querySelectorAll<HTMLTextAreaElement>(".bt-type-input");
+
+  it("solo: disables the field, ignores more typing, and still scores it correct", () => {
+    const onRecord = vi.fn();
+    render(<TypingActivity activity={activity("typing")} onRecord={onRecord} onAdvance={vi.fn()} />);
+
+    typeInto(0, "火"); // wrong word: still editable
+    expect(inputs()[0]).toBeEnabled();
+    typeInto(0, "水");
+    expect(inputs()[0]).toBeDisabled();
+    expect(inputs()[1]).toBeEnabled();
+
+    typeInto(0, "水水");
+    expect(inputs()[0]).toHaveValue("水");
+
+    fireEvent.click(screen.getByText("vocab_trainer.check"));
+    expect(onRecord.mock.calls.map((c) => c[3])).toEqual([true, false]);
+  });
+
+  it("Enter skips over a solved field", () => {
+    const three: Activity = {
+      groupIndex: 0,
+      type: "typing",
+      words: [...WORDS, { ...WORDS[0], word: "土", cn: "土", audio_key: "a3" }],
+    };
+    render(<TypingActivity activity={three} onRecord={vi.fn()} onAdvance={vi.fn()} />);
+    typeInto(1, "火");
+    act(() => void vi.advanceTimersByTime(1));
+    inputs()[0].focus();
+    fireEvent.keyDown(inputs()[0], { key: "Enter" });
+    expect(document.activeElement).toBe(inputs()[2]);
+  });
+});
+
 describe("TypingActivity skips the reveal audio on demand", () => {
   function captureAudio() {
     const captured: HTMLAudioElement[] = [];

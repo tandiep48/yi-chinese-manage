@@ -22,7 +22,6 @@ import {
 import type { LessonTask, LessonTaskType } from "@/lib/types/lesson";
 import type { TrainerScreen } from "@/components/page/learner/trainer/TrainerShell";
 
-const WIDE_KEY = "lessonWideLessonTrainer";
 const TYPES_KEY = "lessonTrainerActivityTypes";
 
 function peekJson<T>(key: string): T | null {
@@ -163,14 +162,8 @@ export function useLessonTrainer(opts: LessonTrainerOptions = {}): UseLessonTrai
       typesRef.current =
         Array.isArray(rawTypes) && rawTypes.length ? (rawTypes as LessonTaskType[]) : undefined;
 
-      const wide = peekJson<{ lesson_ids?: string[] }>(WIDE_KEY);
-      if (Array.isArray(wide?.lesson_ids) && wide.lesson_ids.length) {
-        passageIds = wide.lesson_ids;
-        mode = "master";
-      } else if (params.get("lesson_id")) {
-        passageIds = [params.get("lesson_id")!];
-        mode = "part";
-      }
+      const lessonId = params.get("lesson_id");
+      if (lessonId) passageIds = [lessonId];
     }
 
     // Pinyin-guide placeholders and the Numbers pseudo-part aren't graded lessons.
@@ -197,7 +190,7 @@ export function useLessonTrainer(opts: LessonTrainerOptions = {}): UseLessonTrai
     startLessonSession(passageIds, mode)
       .then((data) => {
         if (cancelled) return;
-        if (!embedded) clearKeys([WIDE_KEY, TYPES_KEY]);
+        if (!embedded) clearKeys([TYPES_KEY]);
         sessionIdRef.current = data.session_id ?? now();
         const roundTasks = filterTasksByType(data.tasks ?? [], typesRef.current);
         if (!roundTasks.length) {
@@ -208,7 +201,7 @@ export function useLessonTrainer(opts: LessonTrainerOptions = {}): UseLessonTrai
       })
       .catch(() => {
         if (cancelled) return;
-        if (!embedded) clearKeys([WIDE_KEY, TYPES_KEY]);
+        if (!embedded) clearKeys([TYPES_KEY]);
         bail("trainer.load_failed", homeHref());
       });
 

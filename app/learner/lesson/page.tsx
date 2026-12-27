@@ -22,6 +22,7 @@ import {
   type TrainerEngine,
 } from "@/components/page/learner/trainer/TrainTypePicker";
 import { useT } from "@/components/i18n/I18nProvider";
+import { readExam } from "@/lib/lessons/exam";
 
 type Domain = "vocab" | "lesson";
 
@@ -58,14 +59,9 @@ function LessonPageContent() {
   const stepParam = Number(searchParams.get("step"));
   const initialStep = stepParam >= 1 && stepParam <= 6 ? stepParam : undefined;
 
-  // ?master=vocab|lesson opens the flow straight on that master-trainer confirm —
-  // set when the lesson sidebar's Master entry is clicked from a page (Grammar /
-  // Translation) that has no flow of its own to run it in place.
-  const masterParam = searchParams.get("master");
-  const initialMaster =
-    masterParam === "vocab" || masterParam === "lesson"
-      ? masterParam
-      : undefined;
+  // ?master= opens the flow on an exam: from the part picker (with the picked skills),
+  // or from the sidebar of a page that has no flow of its own (Grammar / Translation).
+  const initialExam = readExam(searchParams);
 
   // Mirror the milestone's step into the URL so a refresh lands back on it.
   // Shallow (replace, not push), matching the learner home's ?tab= handling.
@@ -74,6 +70,9 @@ function LessonPageContent() {
       const params = new URLSearchParams(searchParams.toString());
       if (String(step) === params.get("step")) return;
       params.set("step", String(step));
+      // The learner has left the exam; a refresh must not start it again.
+      params.delete("master");
+      params.delete("types");
       router.replace(`/learner/lesson?${params.toString()}`, { scroll: false });
     },
     [router, searchParams],
@@ -87,7 +86,7 @@ function LessonPageContent() {
       <LessonFlow
         passageId={passageId}
         initialStep={initialStep}
-        initialMaster={initialMaster}
+        initialExam={initialExam}
         onStepChange={onStepChange}
       />
     );

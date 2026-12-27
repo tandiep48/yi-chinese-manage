@@ -10,7 +10,11 @@ import userEvent from "@testing-library/user-event";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { usePathname } from "next/navigation";
 import { LearnerSidebar } from "@/components/layout/LearnerSidebar";
+import { SupportProvider } from "@/components/page/learner/support/SupportContext";
 
+import { openFresh } from "@/lib/auth/openFresh";
+
+vi.mock("@/lib/auth/openFresh", () => ({ openFresh: vi.fn() }));
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ usePathname: vi.fn(), useRouter: () => ({ push }) }));
 
@@ -42,7 +46,9 @@ vi.mock("@/components/han/HanziSettingsProvider", () => ({
 function renderSidebar() {
   return render(
     <I18nProvider>
-      <LearnerSidebar />
+      <SupportProvider>
+        <LearnerSidebar />
+      </SupportProvider>
     </I18nProvider>
   );
 }
@@ -95,6 +101,14 @@ describe("LearnerSidebar", () => {
     expect(screen.queryByRole("link", { name: "Login" })).not.toBeInTheDocument();
   });
 
+  it("opens the login page afresh once logged out", async () => {
+    mockAuth = { user: { username: "tester" }, loading: false, logout: vi.fn() };
+    renderSidebar();
+    await userEvent.click(screen.getByRole("button", { name: "Logout" }));
+    expect(mockAuth.logout).toHaveBeenCalled();
+    expect(openFresh).toHaveBeenCalledWith("/learner/login");
+  });
+
   it("orders the account block as username, settings, then logout", () => {
     mockAuth = { user: { username: "tester" }, loading: false, logout: vi.fn() };
     renderSidebar();
@@ -106,6 +120,22 @@ describe("LearnerSidebar", () => {
     // Document order: username → settings → logout.
     expect(username.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(settings.compareDocumentPosition(logout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("toggles the support panel from Help, for signed-in learners only", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderSidebar();
+    expect(screen.queryByRole("button", { name: "Help" })).not.toBeInTheDocument();
+    unmount();
+
+    mockAuth = { user: { username: "tester" }, loading: false, logout: vi.fn() };
+    renderSidebar();
+    const help = screen.getByRole("button", { name: "Help" });
+    expect(help).toHaveAttribute("aria-expanded", "false");
+    await user.click(help);
+    expect(help).toHaveAttribute("aria-expanded", "true");
+    await user.click(help);
+    expect(help).toHaveAttribute("aria-expanded", "false");
   });
 
   it("places the collapse toggle above the primary nav", () => {

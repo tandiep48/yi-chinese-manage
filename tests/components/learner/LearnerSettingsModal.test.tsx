@@ -4,9 +4,10 @@
 // while closed. Auth + hanzi provider are mocked; i18n is real.
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { LearnerSettingsModal } from "@/components/layout/LearnerSettingsModal";
+import { isSfxEnabled } from "@/lib/sfx";
 
 let mockAuth: { user: { username: string } | null };
 vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => mockAuth }));
@@ -44,6 +45,16 @@ describe("LearnerSettingsModal", () => {
     expect(screen.getByLabelText("Language")).toBeInTheDocument();
     expect(screen.queryByLabelText("Script")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Font")).not.toBeInTheDocument();
+  });
+
+  it("switches the sound effects off and on", () => {
+    renderModal(true);
+    const toggle = screen.getByRole("checkbox", { name: "Sound effects" });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    expect(isSfxEnabled()).toBe(false);
+    fireEvent.click(toggle);
+    expect(isSfxEnabled()).toBe(true);
   });
 
   it("adds the hanzi script + font controls when signed in", () => {

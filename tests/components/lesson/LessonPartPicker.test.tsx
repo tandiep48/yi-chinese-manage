@@ -11,9 +11,10 @@ import PartPickerPage from "@/app/learner/hsk/[level]/[lesson]/page";
 import * as pickerHook from "@/hooks/lesson/useLessonPicker";
 import type { PickerLessonSummary } from "@/hooks/lesson/useLessonPicker";
 
+const push = vi.fn();
 vi.mock("@/hooks/lesson/useLessonPicker");
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
   notFound: vi.fn(),
   redirect: vi.fn(),
 }));
@@ -95,6 +96,13 @@ describe("PartPickerPage Grammar / Translation links", () => {
     // Picking one opens that engine's skill-type picker.
     fireEvent.click(screen.getByText("picker.vocab_trainer_btn"));
     expect(screen.getByText("train_picker.title")).toBeInTheDocument();
+
+    // Starting it opens the exam inside the lesson page, with the picked skills.
+    fireEvent.click(screen.getByText("train_picker.skill_typing"));
+    fireEvent.click(screen.getByText("train_picker.start"));
+    expect(push).toHaveBeenCalledWith(
+      "/learner/lesson?lesson_id=H2_2_1&master=vocab&types=listen%2Creading",
+    );
   });
 
   it("omits the Grammar / Translation links when the lesson has no parts", async () => {

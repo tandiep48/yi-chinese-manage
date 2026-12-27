@@ -40,11 +40,11 @@ export function getBookPassages(bookCode: string): Promise<PickerPassage[]> {
 
 // Batch-resolve words to { pinyin, meaning_vn, meaning_en, audio_key, senses }. Words not
 // in the vocabulary are omitted from the map. The backend caps the query at 80
-// words, so callers should chunk larger sets.
-export function lookupWordsBatch(words: string[]): Promise<VocabLookupMap> {
+// words, so callers should chunk larger sets. A visitor gets the words of `lessonId` only.
+export function lookupWordsBatch(words: string[], lessonId: string): Promise<VocabLookupMap> {
   if (words.length === 0) return Promise.resolve({});
   return legacyApiFetch<VocabLookupMap>(
-    `/api/vocab/lookup-batch?words=${encodeURIComponent(words.join(","))}`
+    `/api/vocab/lookup-batch?lesson_id=${encodeURIComponent(lessonId)}&words=${encodeURIComponent(words.join(","))}`
   );
 }
 

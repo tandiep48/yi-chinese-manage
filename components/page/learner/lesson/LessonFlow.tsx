@@ -17,24 +17,22 @@
 // ?step= via onStepChange for refresh-resume.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useIsGuest } from "@/components/auth/useIsGuest";
+import { LockedLesson } from "@/components/page/learner/auth/LockedLesson";
+import type { ExamRequest } from "@/lib/lessons/exam";
+import { isFreeLesson } from "@/lib/lessons/freeLessons";
 import { useLessonParts } from "@/hooks/lesson/useLessonParts";
-import { useGrammar } from "@/hooks/shared/useGrammar";
-import { useTranslation } from "@/hooks/shared/useTranslation";
 import { resolveNextLessonFirstPart } from "@/lib/api/learner/lessons";
 import { saveRecentLearning } from "@/lib/api/learner/recent";
 import { invalidateCurrentLesson } from "@/hooks/lesson/useCurrentLesson";
-import { hskLevelFromPassageId } from "@/lib/lessons/lessons";
+import { playSfx } from "@/lib/sfx";
 import { MilestoneRunner } from "@/components/page/learner/milestone/MilestoneRunner";
-import { GrammarPanel } from "@/components/page/learner/grammar/GrammarPanel";
-import { TranslationPanel } from "@/components/page/learner/translation/TranslationPanel";
 import { LessonStudyShell } from "./LessonStudyShell";
 import { LessonConfirmDialog } from "./LessonConfirmDialog";
+import { GrammarView, TranslationView } from "./LessonDomainViews";
 import { MasterTrainerStage } from "./MasterTrainerStage";
 import type { StudyDomain } from "./LessonSidebar";
-import "./lesson-flow-nav.css";
 
 // Pinyin-guide and Numbers placeholders aren't graded parts, mirroring the
 // part-picker: the master vocab trainer keeps Numbers (it has vocab), the master
@@ -43,8 +41,9 @@ const PINYIN_IDS = new Set(["H1_1_1", "H1_1_2"]);
 const NUMBER_ID = "H1_5_99";
 
 // The end-of-lesson master-trainer sequence, inserted between the last part and
-// Grammar: confirm → run Master Vocab, confirm → run Master Lesson, then Grammar.
-// Each trainer is independently skippable; declining one still offers the next.
+// Grammar: confirm → run Master Vocab, then Master Lesson, then Grammar. Each trainer is
+// independently skippable; declining one still offers the next. An exam opened from the
+// part picker enters the same sequence.
 type MasterPhase =
   "vocab-confirm" | "vocab" | "lesson-confirm" | "lesson" | null;
 
@@ -56,9 +55,9 @@ interface LessonFlowProps {
   initialStep?: number;
   // Open on Grammar / Translation instead of the milestone (standalone ?view=).
   initialDomain?: StudyDomain;
-  // Open straight on a master-trainer confirm (standalone ?master=vocab|lesson),
-  // used when the sidebar's Master entry is clicked from a page without the flow.
-  initialMaster?: "vocab" | "lesson";
+  // Open on a master trainer (standalone ?master=). With picked skills it starts at
+  // once; without them its confirm shows first.
+  initialExam?: ExamRequest;
   // Mirrors the milestone step back to the host (URL ?step= on the standalone page).
   onStepChange?: (step: number) => void;
   // True while a graded trainer step runs, for a host with a mid-session guard.
@@ -69,7 +68,7 @@ export function LessonFlow({
   passageId,
   initialStep,
   initialDomain,
-  initialMaster,
+  initialExam,
   onStepChange,
   onRunningChange,
 }: LessonFlowProps) {
@@ -82,17 +81,22 @@ export function LessonFlow({
   // Set once the flow runs out of lessons, so Translation's Next reads as done.
   const [atLastLesson, setAtLastLesson] = useState(false);
   const [nextPending, setNextPending] = useState(false);
+  // A visitor finished the free lessons: the next one needs an account.
+  const guest = useIsGuest();
+  const [locked, setLocked] = useState(false);
   // The end-of-lesson master-trainer sequence (null = not in it). Entered when the
   // last part's milestone completes, in place of jumping straight to Grammar — or
   // opened straight on its confirm when the sidebar launches it (initialMaster).
   const [masterPhase, setMasterPhase] = useState<MasterPhase>(() =>
-    initialMaster === "vocab"
-      ? "vocab-confirm"
-      : initialMaster === "lesson"
-        ? "lesson-confirm"
-        : null,
+    !initialExam
+      ? null
+      : initialExam.types
+        ? initialExam.engine
+        : `${initialExam.engine}-confirm`,
   );
-  // Translation's Next asks before rolling on to the next lesson.
+  // The skills picked for the exam the host opened; later trainers run them all.
+  const [exam, setExam] = useState(initialExam);
+  // Moving on to the next lesson (from Translation or an exam's results) asks first.
   const [confirmNextLesson, setConfirmNextLesson] = useState(false);
 
   // Re-seed when the host swaps the opened part (e.g. the dashboard's current lesson
@@ -144,7 +148,8 @@ export function LessonFlow({
     setDomain("lesson");
     setConfirmNextLesson(false);
     setAtLastLesson(false);
-    setMasterPhase(engine === "vocab" ? "vocab-confirm" : "lesson-confirm");
+    setExam(undefined);
+    setMasterPhase(`${engine}-confirm`);
   }, []);
 
   // The master sequence finished (or was skipped through): on to Grammar, where the
@@ -158,7 +163,11 @@ export function LessonFlow({
     setNextPending(true);
     const next = await resolveNextLessonFirstPart(activePart);
     setNextPending(false);
-    if (next) {
+    if (next && guest && !isFreeLesson(next)) {
+      setLocked(true);
+    } else if (next) {
+      playSfx("nextLesson");
+      setMasterPhase(null);
       setSelectedPart(next);
       setDomain("lesson");
       // Rolling on to the next lesson makes it the learner's current lesson, so the
@@ -171,31 +180,51 @@ export function LessonFlow({
       // Last lesson of the level: there is nowhere further to go.
       setAtLastLesson(true);
     }
-  }, [activePart]);
+  }, [activePart, guest]);
 
-  const inMasterTrainer = masterPhase === "vocab" || masterPhase === "lesson";
+  const running = masterPhase === "vocab" || masterPhase === "lesson" ? masterPhase : null;
+  const masterIds = running === "vocab" ? vocabMasterIds : lessonMasterIds;
+  const nextLesson = {
+    label: atLastLesson ? t("milestone.lesson_complete") : t("milestone.next_lesson"),
+    onClick: () => setConfirmNextLesson(true),
+    disabled: atLastLesson || nextPending,
+  };
+
+  if (locked && guest) return <LockedLesson />;
 
   return (
     <LessonStudyShell
       passageId={activePart}
       domain={domain}
+      exam={!!running}
       onSelectPart={onSelectPart}
       onSelectDomain={setDomain}
       onStartMaster={startMaster}
     >
-      {inMasterTrainer ? (
+      {running ? (
         <MasterTrainerStage
-          engine={masterPhase === "vocab" ? "vocab" : "lesson"}
-          passageIds={
-            masterPhase === "vocab" ? vocabMasterIds : lessonMasterIds
-          }
-          // Master Vocab hands on to the Master Lesson confirm; Master Lesson ends
-          // the sequence into Grammar.
-          onDone={
-            masterPhase === "vocab"
+          key={running}
+          engine={running}
+          lessonId={activePart}
+          passageIds={masterIds}
+          types={exam?.engine === running ? exam.types : undefined}
+          // Skipping Master Vocab still offers Master Lesson; Master Lesson ends the
+          // sequence into Grammar.
+          onSkip={
+            running === "vocab"
               ? () => setMasterPhase("lesson-confirm")
               : finishMasters
           }
+          // The results offer the next trainer (or Grammar) and the next lesson.
+          next={
+            running === "vocab"
+              ? {
+                  label: t("picker.lesson_trainer_btn"),
+                  onClick: () => setMasterPhase("lesson"),
+                }
+              : { label: t("grammar.page_title"), onClick: finishMasters }
+          }
+          nextLesson={nextLesson}
         />
       ) : domain === "grammar" ? (
         <GrammarView
@@ -213,12 +242,10 @@ export function LessonFlow({
           flow={{
             onPrev: () => setDomain("grammar"),
             // Confirm before rolling on to the next lesson.
-            onNext: () => setConfirmNextLesson(true),
+            onNext: nextLesson.onClick,
             prevLabel: t("reading.prev"),
-            nextLabel: atLastLesson
-              ? t("milestone.lesson_complete")
-              : t("milestone.next_lesson"),
-            nextDisabled: atLastLesson || nextPending,
+            nextLabel: nextLesson.label,
+            nextDisabled: nextLesson.disabled,
           }}
         />
       ) : (
@@ -272,109 +299,5 @@ export function LessonFlow({
         />
       )}
     </LessonStudyShell>
-  );
-}
-
-interface FlowNav {
-  onPrev: () => void;
-  onNext: () => void;
-  prevLabel: string;
-  nextLabel: string;
-  nextDisabled?: boolean;
-}
-
-function LessonFlowNav({
-  onPrev,
-  onNext,
-  prevLabel,
-  nextLabel,
-  nextDisabled,
-}: FlowNav) {
-  return (
-    <div className="lesson-flow-nav">
-      <button
-        type="button"
-        className="lesson-flow-nav-btn lesson-flow-nav-prev"
-        onClick={onPrev}
-      >
-        <FontAwesomeIcon icon={faArrowLeft} aria-hidden />
-        <span>{prevLabel}</span>
-      </button>
-      <button
-        type="button"
-        className="lesson-flow-nav-btn lesson-flow-nav-next"
-        onClick={onNext}
-        disabled={nextDisabled}
-      >
-        <span>{nextLabel}</span>
-        <FontAwesomeIcon icon={faArrowRight} aria-hidden />
-      </button>
-    </div>
-  );
-}
-
-// Grammar / Translation rendered in place, each above a flow nav bar when driven by
-// the flow (the sidebar can also open them standalone, with no nav). Mirrors the
-// breadcrumb + panel of /learner/grammar and /learner/translation.
-function lessonBreadcrumb(passageId: string, lessonPrefix: string): string {
-  const seg = passageId.split("_");
-  return seg.length >= 2
-    ? `${hskLevelFromPassageId(passageId)} · ${lessonPrefix} ${seg[1]}`
-    : "";
-}
-
-export function GrammarView({
-  passageId,
-  flow,
-}: {
-  passageId: string;
-  flow?: FlowNav;
-}) {
-  const { t } = useT();
-  const { loading, error, sections } = useGrammar(passageId);
-  return (
-    <>
-      <div className="lesson-study-topbar">
-        <div className="lesson-study-breadcrumb">
-          {lessonBreadcrumb(passageId, t("picker.lesson_prefix"))}
-        </div>
-      </div>
-      <GrammarPanel sections={sections} loading={loading} error={error} />
-      {flow && <LessonFlowNav {...flow} />}
-    </>
-  );
-}
-
-export function TranslationView({
-  passageId,
-  flow,
-}: {
-  passageId: string;
-  flow?: FlowNav;
-}) {
-  const { t } = useT();
-  const { loading, error, rows } = useTranslation(passageId);
-  return (
-    <>
-      <div className="lesson-study-topbar">
-        <div className="lesson-study-breadcrumb">
-          {lessonBreadcrumb(passageId, t("picker.lesson_prefix"))}
-        </div>
-      </div>
-      <TranslationPanel
-        rows={rows}
-        loading={loading}
-        error={error}
-        // The last sentence's Next is the flow's own Next (confirm → next lesson).
-        finish={
-          flow && {
-            label: flow.nextLabel,
-            onClick: flow.onNext,
-            disabled: flow.nextDisabled,
-          }
-        }
-      />
-      {flow && <LessonFlowNav {...flow} />}
-    </>
   );
 }

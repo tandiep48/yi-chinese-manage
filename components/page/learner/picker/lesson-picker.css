@@ -119,6 +119,16 @@
   object-fit: contain;
   display: block;
 }
+/* The banner has the picture's own background color; the soft edge hides what is
+   left of the difference, and of scenes that run to the edge of the picture. */
+.lesson-picker .picker-header-lesson-img {
+  width: auto;
+  max-width: 100%;
+  mask-image:
+    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
 .lesson-picker .picker-header-col2 {
   flex: 1;
   display: flex;
@@ -136,7 +146,12 @@
 .lesson-picker .picker-header-col2 .subtitle {
   margin: 8px 0 0;
   font-size: 1.05rem;
-  color: #333333;
+  color: #111111;
+}
+.lesson-picker .picker-header-section.dark h2,
+.lesson-picker .picker-header-section.dark .subtitle,
+.lesson-picker .picker-header-section.dark .picker-header-image {
+  color: #ffffff;
 }
 
 /* Level picker grid — auto-fit so cards size to the real container width (the
@@ -265,6 +280,10 @@
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 600;
+}
+
+.lesson-picker .lesson-card.locked .lesson-card-img {
+  opacity: 0.45;
 }
 
 /* Part list */

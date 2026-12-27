@@ -24,6 +24,7 @@ import { faArrowDown, faVolumeHigh, faStop } from "@fortawesome/free-solid-svg-i
 import { useT } from "@/components/i18n/I18nProvider";
 import { vocabAudioUrl } from "@/lib/audio";
 import { now } from "@/lib/clock";
+import { playSfx } from "@/lib/sfx";
 import { pickMeaning } from "@/lib/lessons/meaning";
 import {
   AUTO_ADVANCE_DELAY_MS,
@@ -135,6 +136,7 @@ export function MatchActivity({
 
   function evaluate(leftWord: string, rightWord: string) {
     const row = words.find((w) => w.word === leftWord) ?? words[0];
+    playSfx(leftWord === rightWord ? "correct" : "wrong");
     if (leftWord === rightWord) {
       const startedAt = firstSelectedAt.current[leftWord] ?? startRef.current;
       onRecord(

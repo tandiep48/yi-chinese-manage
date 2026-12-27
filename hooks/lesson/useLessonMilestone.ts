@@ -18,6 +18,8 @@
 // the progress markers, it does not decide whether Next may advance.
 
 import { useCallback, useEffect, useState } from "react";
+import { useIsGuest } from "@/components/auth/useIsGuest";
+import { markGuestStep } from "@/lib/lessons/guestProgress";
 import {
   getMilestone,
   markMilestoneStep,
@@ -56,6 +58,7 @@ export function useLessonMilestone(
   passageId: string,
   initialStep?: number
 ): UseLessonMilestone {
+  const guest = useIsGuest();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [milestone, setMilestone] = useState<Milestone | null>(null);
@@ -137,10 +140,13 @@ export function useLessonMilestone(
     // records the trainer's result for the progress markers). Advance the view first
     // so a failed refresh can't strand the learner on the step either.
     if (current < totalSteps) setStep(current + 1);
+    // The API derives a graded step from the trainer's own records. A visitor has none, so
+    // finishing the trainer is what counts.
+    if (guest) markGuestStep(passageId, current);
     const next = await getMilestone(passageId).catch(() => null);
     if (next) setMilestone(next);
     return next;
-  }, [passageId, step, totalSteps]);
+  }, [passageId, step, totalSteps, guest]);
 
   return {
     // With no part there is nothing in flight, so don't report a permanent load.
