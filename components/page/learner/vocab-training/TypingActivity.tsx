@@ -12,7 +12,7 @@
 //   - autoAdvance (Learn Together): no Check button — each word locks in and scores
 //     as soon as it is typed correctly, the group advances once every word is done,
 //     and a Skip button reveals whatever is left (scored wrong) before Next.
-// Either way, solving a word moves the cursor to the next unsolved one, and a finished group auto-advances after the last word's reveal audio, but
+// Either way, a word typed correctly locks its field, solving a word moves the cursor to the next unsolved one, and a finished group auto-advances after the last word's reveal audio, but
 // its Continue / Next button is live at once: clicking it stops the clip and moves on.
 
 import { useEffect, useRef, useState } from "react";
@@ -178,7 +178,8 @@ export function TypingActivity({
   }
 
   function handleChange(idx: number, value: string) {
-    if (checked || locked[idx]) return;
+    // A solved word is final, even for a keystroke that lands before it re-renders.
+    if (checked || locked[idx] || completedAtRef.current[idx] != null) return;
     setValues((prev) => {
       const next = [...prev];
       next[idx] = value;
@@ -186,12 +187,10 @@ export function TypingActivity({
     });
     const row = words[idx];
     if (value.trim() === (row.word || "")) {
-      if (completedAtRef.current[idx] == null) {
-        completedAtRef.current[idx] = now();
-        playSfx("correct");
-        playWordAudio(row.audio_key);
-        focusNextUnsolved(idx);
-      }
+      completedAtRef.current[idx] = now();
+      playSfx("correct");
+      playWordAudio(row.audio_key);
+      focusNextUnsolved(idx);
       setStatus((prev) => {
         const next = [...prev];
         next[idx] = "correct";
@@ -216,23 +215,19 @@ export function TypingActivity({
         scoreGroup(finals);
         advanceWhenAudioDone(Boolean(row.audio_key));
       }
-    } else {
-      completedAtRef.current[idx] = null;
-      setStatus((prev) => {
-        const next = [...prev];
-        if (next[idx] === "correct") next[idx] = "none";
-        return next;
-      });
     }
   }
 
+  const isLocked = (idx: number) => checked || locked[idx] || status[idx] === "correct";
+
   function handleKeyDown(idx: number, e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    // Enter moves to the next field (or scores), never inserting a newline — the
+    // Enter moves to the next unsolved field below (or scores), never inserting a newline — the
     // single-line behaviour this textarea replaced.
     if (e.key !== "Enter") return;
     e.preventDefault();
     e.stopPropagation();
-    if (idx < words.length - 1) inputRefs.current[idx + 1]?.focus();
+    const next = words.findIndex((_, i) => i > idx && !isLocked(i));
+    if (next !== -1) inputRefs.current[next]?.focus();
     else if (!autoAdvance) scoreGroup();
   }
 
@@ -313,7 +308,7 @@ export function TypingActivity({
                 inputMode="text"
                 rows={1}
                 value={values[idx]}
-                disabled={checked || locked[idx]}
+                disabled={isLocked(idx)}
                 onChange={(e) => {
                   handleChange(idx, e.target.value);
                   autoGrow(e.currentTarget);

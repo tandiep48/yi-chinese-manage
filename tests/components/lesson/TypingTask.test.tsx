@@ -71,6 +71,21 @@ describe("TypingTask skip reveal", () => {
   });
 });
 
+describe("TypingTask lock", () => {
+  it("disables the field once the sentence is typed correctly", () => {
+    const onResolved = vi.fn();
+    render(<TypingTask task={TASK} onResolved={onResolved} onAdvance={vi.fn()} />);
+    const input = document.querySelector("textarea") as HTMLTextAreaElement;
+    fireEvent.change(input, { target: { value: "你" } });
+    expect(input).toBeEnabled();
+    fireEvent.change(input, { target: { value: "你好" } });
+    expect(input).toBeDisabled();
+    fireEvent.change(input, { target: { value: "你好好" } });
+    expect(input).toHaveValue("你好");
+    expect(onResolved).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("TypingTask answer audio", () => {
   function typeCorrect() {
     fireEvent.change(document.querySelector("textarea") as HTMLTextAreaElement, {
