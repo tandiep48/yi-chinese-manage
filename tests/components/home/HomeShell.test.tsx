@@ -240,7 +240,7 @@ describe("HomeShell — mid-session guard", () => {
     renderShell();
 
     await user.click(tab(/Recommend/));
-    await user.click(screen.getByRole("button", { name: /End and switch/ }));
+    await user.click(screen.getByRole("button", { name: "Yes, Quit" }));
 
     // ?run= is dropped with the tab change — that is what ends the session.
     expect(replace).toHaveBeenCalledWith("/learner?tab=recommend", { scroll: false });
@@ -253,7 +253,7 @@ describe("HomeShell — mid-session guard", () => {
     renderShell();
 
     await user.click(tab(/Recommend/));
-    await user.click(screen.getByRole("button", { name: /Stay here/ }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();

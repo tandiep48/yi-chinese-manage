@@ -39,9 +39,10 @@ import {
   faArrowRight,
   faArrowLeft,
   faRightFromBracket,
-  faTriangleExclamation,
 } from "@fortawesome/free-solid-svg-icons";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useLearnerSession } from "@/components/layout/LearnerSessionContext";
+import { QuitSessionDialog } from "@/components/layout/QuitSessionDialog";
 import { useLessonOverview } from "@/hooks/lesson/useLessonOverview";
 import { useTrainerLaunch } from "@/hooks/lesson/useTrainerLaunch";
 import {
@@ -171,6 +172,7 @@ function MilestonePart({
   paused,
 }: MilestonePartProps) {
   const { t } = useT();
+  const { guard } = useLearnerSession();
   const overview = useLessonOverview(passageId);
   const milestone = useLessonMilestone(passageId, initialStep);
   const { step, goToStep, completeAndAdvance, refreshAfterRun } = milestone;
@@ -227,7 +229,10 @@ function MilestonePart({
     if (settled) hostRef.current.onStepChange?.(step);
   }, [settled, step]);
 
-  const running = launch.started;
+  // The host opened an exam over a running trainer: the session was quit, so it stops.
+  const started = launch.started && !(paused && trainerScreen === "training");
+  // On its recap a trainer has nothing left to lose.
+  const running = started && trainerScreen !== "complete";
   useEffect(() => {
     hostRef.current.onRunningChange?.(running);
     return () => hostRef.current.onRunningChange?.(false);
@@ -302,7 +307,7 @@ function MilestonePart({
   // While a trainer step is actively training, the nav bar carries the trainer's
   // own Quit + Check/Next (the trainer's bottom bar is suppressed). On its recap,
   // and on every passive step, it is the plain Previous / Next pair.
-  const trainerActive = launch.started && trainerScreen === "training";
+  const trainerActive = started && trainerScreen === "training";
 
   return (
     <div className="milestone">
@@ -311,7 +316,7 @@ function MilestonePart({
         step={step}
         totalSteps={milestone.totalSteps}
         isCompleted={milestone.isCompleted}
-        onSelect={launch.selectStep}
+        onSelect={(n) => n !== step && guard(() => launch.selectStep(n))}
       />
 
       <div className={`milestone-step${studyScoped ? " lesson-study" : ""}`}>
@@ -343,7 +348,7 @@ function MilestonePart({
             <p className="milestone-state">{t("trainer.loading")}</p>
           ) : trainerWords.length === 0 ? (
             <p className="milestone-state">{t("milestone.no_vocab")}</p>
-          ) : !launch.started ? null : (
+          ) : !started ? null : (
             <VocabTrainerPage
               words={trainerWords}
               types={launch.types as VocabActivityType[]}
@@ -379,7 +384,7 @@ function MilestonePart({
             <p className="milestone-state">{t("reading.loading_passage")}</p>
           ))}
 
-        {step === LESSON_TRAINER_STEP && launch.started && (
+        {step === LESSON_TRAINER_STEP && started && (
           <LessonTrainerPage
             passageIds={[passageId]}
             types={launch.types as LessonTaskType[]}
@@ -435,42 +440,13 @@ function MilestonePart({
       </div>
 
       {quitOpen && (
-        <div
-          className="milestone-quit-overlay"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setQuitOpen(false);
+        <QuitSessionDialog
+          onCancel={() => setQuitOpen(false)}
+          onQuit={() => {
+            setQuitOpen(false);
+            launch.viewStep(step - 1);
           }}
-        >
-          <div className="milestone-quit-modal">
-            <div className="milestone-quit-icon" aria-hidden>
-              <FontAwesomeIcon icon={faTriangleExclamation} />
-            </div>
-            <h3 className="milestone-quit-title">{t("trainer.quit_modal_title")}</h3>
-            <p
-              className="milestone-quit-body"
-              dangerouslySetInnerHTML={{ __html: t("trainer.quit_modal_body") }}
-            />
-            <div className="milestone-quit-btns">
-              <button
-                type="button"
-                className="milestone-quit-cancel"
-                onClick={() => setQuitOpen(false)}
-              >
-                {t("trainer.cancel")}
-              </button>
-              <button
-                type="button"
-                className="milestone-quit-confirm"
-                onClick={() => {
-                  setQuitOpen(false);
-                  launch.viewStep(step - 1);
-                }}
-              >
-                {t("trainer.yes_quit")}
-              </button>
-            </div>
-          </div>
-        </div>
+        />
       )}
 
       {launch.pickerEngine && (

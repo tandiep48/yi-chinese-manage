@@ -1,0 +1,62 @@
+/* components/layout/quit-session.css — the "Quit Session?" popup (QuitSessionDialog). */
+.quit-session-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(17, 24, 17, 0.45);
+}
+.quit-session-modal {
+  width: 100%;
+  max-width: 420px;
+  background: var(--learner-card, #ffffff);
+  border-radius: 16px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+}
+.quit-session-icon {
+  font-size: 2.4rem;
+  color: #d99a00;
+  margin-bottom: 10px;
+}
+.quit-session-title {
+  margin: 0 0 8px;
+  color: var(--learner-text, #2f3a2e);
+}
+.quit-session-body {
+  margin: 0 0 20px;
+  color: var(--learner-text-muted, #738a72);
+}
+.quit-session-btns {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.quit-session-cancel,
+.quit-session-confirm {
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  padding: 12px 22px;
+  cursor: pointer;
+}
+.quit-session-cancel {
+  background: var(--learner-card, #ffffff);
+  color: var(--learner-text, #2f3a2e);
+  border: 1px solid rgba(87, 104, 86, 0.3);
+}
+.quit-session-cancel:hover {
+  background: rgba(87, 104, 86, 0.08);
+}
+.quit-session-confirm {
+  background: #c0392b;
+  color: #ffffff;
+}
+.quit-session-confirm:hover {
+  background: #a93226;
+}

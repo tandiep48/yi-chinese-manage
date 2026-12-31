@@ -420,6 +420,35 @@ describe("MilestoneRunner — host wiring", () => {
     expect(calls.length).toBe(before);
   });
 
+  it("stops reporting a run once the trainer shows its recap", async () => {
+    const onRunningChange = vi.fn();
+    mockResolve.mockResolvedValue([
+      { word: "学习", cn: "学习", pinyin: "x", meaning_en: "s", meaning_vn: "h", audio_key: "a", level: "HSK1" },
+    ]);
+    renderRunner({ initialStep: 3, onRunningChange });
+    await startTrainer();
+    act(() => vocabTrainerScreen("training"));
+    expect(onRunningChange).toHaveBeenLastCalledWith(true);
+    act(() => vocabTrainerScreen("complete"));
+    expect(onRunningChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("stops a trainer the host opens an exam over", async () => {
+    mockResolve.mockResolvedValue([
+      { word: "学习", cn: "学习", pinyin: "x", meaning_en: "s", meaning_vn: "h", audio_key: "a", level: "HSK1" },
+    ]);
+    const ui = (paused: boolean) => (
+      <I18nProvider>
+        <MilestoneRunner passageId={PASSAGE} initialStep={3} paused={paused} />
+      </I18nProvider>
+    );
+    const { rerender } = render(ui(false));
+    await startTrainer();
+    act(() => vocabTrainerScreen("training"));
+    rerender(ui(true));
+    expect(screen.queryByTestId("body")).not.toBeInTheDocument();
+  });
+
   it("loads only the opened part, once, when the part list arrives later", async () => {
     const ui = (passageIds: string[]) => (
       <I18nProvider>

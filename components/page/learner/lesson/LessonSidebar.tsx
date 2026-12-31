@@ -29,6 +29,7 @@ import {
   type UseLessonPartsReturn,
 } from "@/hooks/lesson/useLessonParts";
 import { ExamEngineChooser } from "@/components/page/learner/trainer/ExamEngineChooser";
+import { useLearnerSession } from "@/components/layout/LearnerSessionContext";
 import { useT } from "@/components/i18n/I18nProvider";
 import { examHref } from "@/lib/lessons/exam";
 import "./lesson-sidebar.css";
@@ -71,6 +72,7 @@ export function LessonSidebar({
 }) {
   const { t } = useT();
   const router = useRouter();
+  const { guard } = useLearnerSession();
   // An empty id makes the hook a no-op when the host supplied the parts.
   const own = useLessonParts(lesson ? "" : passageId);
   const { loading, error, parts, lessonProgress, header } = lesson ?? own;
@@ -86,7 +88,9 @@ export function LessonSidebar({
 
   const navigateToPart = (id: string) => {
     if (onSelectPart) {
-      onSelectPart(id);
+      // The part already on screen keeps its session.
+      if (domain === "lesson" && id === passageId) onSelectPart(id);
+      else guard(() => onSelectPart(id));
       return;
     }
     // Only a no-op when the lesson view for this exact part is already on screen.
@@ -99,7 +103,7 @@ export function LessonSidebar({
   const navigateToDomain = (target: StudyDomain) => {
     if (target === domain) return;
     if (onSelectDomain) {
-      onSelectDomain(target);
+      guard(() => onSelectDomain(target));
       return;
     }
     const route =
@@ -113,7 +117,7 @@ export function LessonSidebar({
   // the lesson flow with ?master= and let it open on that confirm.
   const startMaster = (engine: "vocab" | "lesson") => {
     if (onStartMaster) {
-      onStartMaster(engine);
+      guard(() => onStartMaster(engine));
       return;
     }
     router.push(examHref(passageId, engine));

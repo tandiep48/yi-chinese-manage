@@ -18,6 +18,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useLearnerSession } from "@/components/layout/LearnerSessionContext";
 import { useIsGuest } from "@/components/auth/useIsGuest";
 import { LockedLesson } from "@/components/page/learner/auth/LockedLesson";
 import type { ExamRequest } from "@/lib/lessons/exam";
@@ -183,6 +184,16 @@ export function LessonFlow({
     }
   }, [activePart, guest]);
 
+  // Arms the quit popup for every way out while a graded trainer step runs.
+  const { setActive } = useLearnerSession();
+  const reportRunning = useCallback(
+    (isRunning: boolean) => {
+      setActive(isRunning);
+      onRunningChange?.(isRunning);
+    },
+    [setActive, onRunningChange],
+  );
+
   const running = masterPhase === "vocab" || masterPhase === "lesson" ? masterPhase : null;
   const masterIds = running === "vocab" ? vocabMasterIds : lessonMasterIds;
   const nextLesson = {
@@ -257,7 +268,7 @@ export function LessonFlow({
           // ?step= only seeds the part the host opened on.
           initialStep={selectedPart ? undefined : initialStep}
           onStepChange={onStepChange}
-          onRunningChange={onRunningChange}
+          onRunningChange={reportRunning}
           // Follow the milestone's cross-part advance so the sidebar highlights the
           // part now showing (the same state a sidebar part click drives).
           onPartChange={onSelectPart}

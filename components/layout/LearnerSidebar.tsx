@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import "./learner-nav.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -39,7 +39,6 @@ import { useLearnerSession } from "./LearnerSessionContext";
 import { openFresh } from "@/lib/auth/openFresh";
 import { useSupport } from "@/components/page/learner/support/SupportContext";
 import { LearnerSettingsModal } from "./LearnerSettingsModal";
-import { LeaveSessionDialog } from "./LeaveSessionDialog";
 
 interface NavItem {
   labelKey: string;
@@ -68,17 +67,14 @@ function isActive(pathname: string, href: string): boolean {
 
 export function LearnerSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { t } = useT();
   const { user, loading, logout } = useAuth();
-  const { active: sessionActive } = useLearnerSession();
+  const { guard } = useLearnerSession();
   const { isOpen: supportOpen, openSupport, closeSupport } = useSupport();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  // The nav target a leave-confirm is waiting on, while a home activity is running.
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   // Restore the collapsed choice after mount. It can't be read during render —
   // localStorage is client-only and would diverge from the server-rendered
@@ -105,26 +101,6 @@ export function LearnerSidebar() {
     });
 
   const closeDrawer = () => setDrawerOpen(false);
-
-  // Primary-nav clicks while a home activity is running: hold the navigation and ask
-  // first, so a stray click doesn't abandon the session (and so the home panel's
-  // unmount cleanup can't bounce the learner back — see useLearnerHome). Confirming
-  // navigates straight to the target in one step.
-  const handleNavClick = (e: React.MouseEvent, href: string) => {
-    if (sessionActive) {
-      e.preventDefault();
-      closeDrawer();
-      setPendingHref(href);
-      return;
-    }
-    closeDrawer();
-  };
-
-  const confirmLeave = () => {
-    const href = pendingHref;
-    setPendingHref(null);
-    if (href) router.push(href);
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -214,7 +190,7 @@ export function LearnerSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              onClick={(e) => handleNavClick(e, item.href)}
+              onClick={closeDrawer}
               title={collapsed ? t(item.labelKey) : undefined}
               className={rowCls(isActive(pathname, item.href))}
             >
@@ -302,7 +278,7 @@ export function LearnerSidebar() {
               id="topnav-logout-btn"
               onClick={() => {
                 closeDrawer();
-                void handleLogout();
+                guard(() => void handleLogout());
               }}
               title={collapsed ? t("nav.logout") : undefined}
               className={`${rowCls(false)} w-full`}
@@ -315,10 +291,6 @@ export function LearnerSidebar() {
       </aside>
 
       <LearnerSettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-
-      {pendingHref && (
-        <LeaveSessionDialog onStay={() => setPendingHref(null)} onLeave={confirmLeave} />
-      )}
     </>
   );
 }

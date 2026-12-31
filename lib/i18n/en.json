@@ -27,11 +27,7 @@
     "settings": "Settings",
     "open_menu": "Open menu",
     "collapse_menu": "Collapse menu",
-    "expand_menu": "Expand menu",
-    "leave_session_title": "Session in progress",
-    "leave_session_body": "You have an activity running. Leaving this page will end it — your answers so far are saved.",
-    "leave_session_stay": "Stay here",
-    "leave_session_leave": "Leave anyway"
+    "expand_menu": "Expand menu"
   },
   "settings": {
     "title": "Settings",
@@ -782,10 +778,6 @@
     "tab_lesson": "Lesson",
     "tab_recommend": "Recommend",
     "loading_panel": "Loading…",
-    "guard_title": "Session in progress",
-    "guard_body": "You have an activity running. Switching tabs will end it — your answers so far are saved.",
-    "guard_stay": "Stay here",
-    "guard_leave": "End and switch",
     "lesson_browse": "Browse lessons",
     "lesson_loading": "Loading your lesson…",
     "lesson_empty": "You haven't started a lesson yet.",

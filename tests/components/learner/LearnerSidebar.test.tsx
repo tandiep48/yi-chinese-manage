@@ -15,14 +15,12 @@ import { SupportProvider } from "@/components/page/learner/support/SupportContex
 import { openFresh } from "@/lib/auth/openFresh";
 
 vi.mock("@/lib/auth/openFresh", () => ({ openFresh: vi.fn() }));
-const push = vi.fn();
-vi.mock("next/navigation", () => ({ usePathname: vi.fn(), useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 
-// A controllable "activity running in the home" flag for the leave-session guard.
-// Defaults off so the rendering/nav tests above are unguarded.
-const session = vi.hoisted(() => ({ active: false }));
+// Links are guarded by the session provider itself (LearnerSessionContext.test.tsx).
+const guard = vi.hoisted(() => vi.fn((action: () => void) => action()));
 vi.mock("@/components/layout/LearnerSessionContext", () => ({
-  useLearnerSession: () => ({ active: session.active, setActive: () => {} }),
+  useLearnerSession: () => ({ active: false, setActive: () => {}, guard }),
 }));
 
 let mockAuth: {
@@ -61,8 +59,7 @@ describe("LearnerSidebar", () => {
     // EN (the app default is now VI) so these assertions read the shipped EN strings.
     localStorage.clear();
     localStorage.setItem("ui_language", "en");
-    push.mockClear();
-    session.active = false;
+    guard.mockClear();
   });
 
   it("renders every primary nav item linked to its route", () => {
@@ -188,43 +185,12 @@ describe("LearnerSidebar", () => {
     expect(container.querySelector(".learner-drawer-backdrop")).toBeNull();
   });
 
-  // The leave-session guard: while a home activity is running, a nav click is held and
-  // confirmed first (so a stray click can't abandon the session and bounce back to the
-  // dashboard), then navigates straight to the target.
-  it("confirms before leaving mid-activity, then navigates to the target once", async () => {
-    const user = userEvent.setup();
-    session.active = true;
+  it("asks before logging out mid-session", async () => {
+    mockAuth = { user: { username: "tester" }, loading: false, logout: vi.fn() };
+    guard.mockImplementationOnce(() => {});
     renderSidebar();
-
-    await user.click(screen.getByRole("link", { name: "Library" }));
-
-    expect(screen.getByRole("alertdialog", { name: "Session in progress" })).toBeInTheDocument();
-    expect(push).not.toHaveBeenCalled();
-
-    await user.click(screen.getByRole("button", { name: "Leave anyway" }));
-
-    expect(push).toHaveBeenCalledTimes(1);
-    expect(push).toHaveBeenCalledWith("/learner/hsk");
-  });
-
-  it("stays put and dismisses the confirm on Stay", async () => {
-    const user = userEvent.setup();
-    session.active = true;
-    renderSidebar();
-
-    await user.click(screen.getByRole("link", { name: "Library" }));
-    await user.click(screen.getByRole("button", { name: "Stay here" }));
-
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    expect(push).not.toHaveBeenCalled();
-  });
-
-  it("leaves navigation unguarded when no activity is running", async () => {
-    const user = userEvent.setup();
-    renderSidebar();
-
-    await user.click(screen.getByRole("link", { name: "Library" }));
-
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Logout" }));
+    expect(guard).toHaveBeenCalledOnce();
+    expect(mockAuth.logout).not.toHaveBeenCalled();
   });
 });

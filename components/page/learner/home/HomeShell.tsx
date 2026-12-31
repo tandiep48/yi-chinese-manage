@@ -29,6 +29,7 @@ import { getVocabReviewCount } from "@/lib/api/learner/vocab";
 import { REVIEW_WORD_CAP } from "@/hooks/vocab/useVocabReview";
 import { useLearnerHome } from "@/hooks/home/useLearnerHome";
 import { useLearnerSession } from "@/components/layout/LearnerSessionContext";
+import { QuitSessionDialog } from "@/components/layout/QuitSessionDialog";
 import { HomeTabs } from "./HomeTabs";
 import { HomePanelSkeleton } from "./HomePanelSkeleton";
 import { CurrentLessonPanel } from "./CurrentLessonPanel";
@@ -48,8 +49,8 @@ export function HomeShell() {
   const { setActive } = useLearnerSession();
   const [reviewCount, setReviewCount] = useState(0);
 
-  // Mirror the running activity up to the layout so the sidebar can confirm before a
-  // nav click abandons it. Cleared on unmount so leaving the home never leaves the
+  // Mirror the running activity up to the layout, which confirms before a link
+  // abandons it. Cleared on unmount so leaving the home never leaves the
   // flag stuck on.
   useEffect(() => {
     setActive(home.sessionActive);
@@ -128,27 +129,7 @@ export function HomeShell() {
         </div>
 
         {home.pendingTab && (
-          <div
-            className="learner-home-guard"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) home.cancelSwitch();
-            }}
-          >
-            <div className="learner-home-guard-box" role="alertdialog" aria-modal="true" aria-labelledby="learner-home-guard-title">
-              <h2 id="learner-home-guard-title" className="learner-home-guard-title">
-                {t("home.guard_title")}
-              </h2>
-              <p className="learner-home-guard-body">{t("home.guard_body")}</p>
-              <div className="learner-home-guard-actions">
-                <button type="button" className="learner-home-guard-stay" onClick={home.cancelSwitch}>
-                  {t("home.guard_stay")}
-                </button>
-                <button type="button" className="learner-home-guard-leave" onClick={home.confirmSwitch}>
-                  {t("home.guard_leave")}
-                </button>
-              </div>
-            </div>
-          </div>
+          <QuitSessionDialog onCancel={home.cancelSwitch} onQuit={home.confirmSwitch} />
         )}
       </div>
 

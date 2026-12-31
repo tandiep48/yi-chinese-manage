@@ -27,11 +27,7 @@
     "settings": "Cài đặt",
     "open_menu": "Mở menu",
     "collapse_menu": "Thu gọn menu",
-    "expand_menu": "Mở rộng menu",
-    "leave_session_title": "Đang trong phiên học",
-    "leave_session_body": "Bạn đang có một hoạt động đang chạy. Rời khỏi trang này sẽ kết thúc hoạt động đó — các câu trả lời đã làm vẫn được lưu.",
-    "leave_session_stay": "Ở lại",
-    "leave_session_leave": "Vẫn rời đi"
+    "expand_menu": "Mở rộng menu"
   },
   "settings": {
     "title": "Cài đặt",
@@ -782,10 +778,6 @@
     "tab_lesson": "Bài học",
     "tab_recommend": "Gợi ý",
     "loading_panel": "Đang tải…",
-    "guard_title": "Đang trong phiên học",
-    "guard_body": "Bạn đang có một hoạt động đang chạy. Chuyển tab sẽ kết thúc hoạt động đó — các câu trả lời đã làm vẫn được lưu.",
-    "guard_stay": "Ở lại",
-    "guard_leave": "Kết thúc và chuyển",
     "lesson_browse": "Xem danh sách bài học",
     "lesson_loading": "Đang tải bài học…",
     "lesson_empty": "Bạn chưa bắt đầu bài học nào.",
