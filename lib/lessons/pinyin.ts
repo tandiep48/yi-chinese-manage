@@ -4,7 +4,6 @@
 // and static/lesson/pinyin.js. The advanced initial×final matrix is extracted
 // into advanced_pinyin_data.json (401 syllables) so it renders from data.
 import advancedData from "./advanced_pinyin_data.json";
-import toneAudio from "./pinyin_tone_audio.json";
 import { pinyinAudioUrl } from "@/lib/audio";
 
 // ── Basic guide: the fixed 8-column grid (Initials | Finals, plus Tones) ──────
@@ -122,7 +121,7 @@ export function getTones(syllable: string): string[] {
 // ── Audio playback (client only) ──────────────────────────────────────────────
 let currentAudio: HTMLAudioElement | null = null;
 
-// Speak a syllable with the browser's Chinese voice, for sounds with no recording.
+// Speak a syllable with the browser's Chinese voice, when its recording fails to load.
 function speakSyllable(text: string): void {
   if (!("speechSynthesis" in window)) return;
   const utterance = new SpeechSynthesisUtterance(text);
@@ -159,20 +158,16 @@ export function playPinyin(syllable: string): void {
   playClip(pinyinAudioUrl(syllable), ttsText);
 }
 
-// Where audio_pinyin keeps the recording of a toned syllable. Files are named by the
-// sound ("bǎo.mp3"); the ones named after a word instead ("ba_51720.mp3" is bā) are
-// listed in pinyin_tone_audio.json.
+// The tone recording for a toned syllable: audio_pinyin holds the four tones of every
+// vowel, not whole syllables, so "bǎo" plays "ǎ", the vowel that carries its tone.
 export function toneAudioUrl(toned: string): string {
-  // yi, wu and yu are the spellings of i, u and ü standing alone.
-  const sound = toned
-    .replace(/^y([ūúǔù])$/, (_, u: string) => TONE_MARKS["ü"][TONE_MARKS.u.indexOf(u)])
-    .replace(/^y([īíǐì])$/, "$1")
-    .replace(/^w([ūúǔù])$/, "$1");
-  return pinyinAudioUrl((toneAudio as Record<string, string>)[sound] ?? sound);
+  const vowel = toned.match(/[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/)?.[0] ?? toned;
+  // After j, q, x and y, a "u" is written for ü.
+  const u = /^[jqxy][ūúǔù]$/.test(toned) ? TONE_MARKS.u.indexOf(vowel) : -1;
+  return pinyinAudioUrl(u >= 0 ? TONE_MARKS["ü"][u] : vowel);
 }
 
-// Advanced chart: play the tone picked in the dropdown. One the folder has no file for
-// yet is spoken by the browser.
+// Advanced chart: play the tone picked in the dropdown.
 export function playTone(toned: string): void {
   playClip(toneAudioUrl(toned), toned);
 }

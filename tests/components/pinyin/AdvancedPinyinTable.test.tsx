@@ -60,7 +60,7 @@ describe("AdvancedPinyinTable", () => {
     renderTable();
     fireEvent.click(syllable("bao"));
     fireEvent.click(syllable("bǎo"));
-    expect((play.mock.contexts[0] as HTMLAudioElement).src).toMatch(/\/audio_pinyin\/b%C7%8Eo\.mp3$/);
+    expect((play.mock.contexts[0] as HTMLAudioElement).src).toMatch(/\/audio_pinyin\/%C7%8E\.mp3$/);
     expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
     expect(screen.queryByText("bǎo")).not.toBeInTheDocument();
   });

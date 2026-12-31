@@ -2,8 +2,7 @@
 // Which recording a tone plays, and what happens without one or when clicks overlap.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import toneAudio from "@/lib/lessons/pinyin_tone_audio.json";
-import { ADVANCED_PINYIN, getTones, playPinyin, playTone, toneAudioUrl } from "@/lib/lessons/pinyin";
+import { ADVANCED_PINYIN, BASIC_TONE_ROWS, getTones, playPinyin, playTone, toneAudioUrl } from "@/lib/lessons/pinyin";
 
 const speak = vi.fn();
 const play = vi.spyOn(window.HTMLMediaElement.prototype, "play");
@@ -15,26 +14,30 @@ beforeEach(() => {
   vi.stubGlobal("SpeechSynthesisUtterance", class { lang = ""; constructor(public text: string) {} });
 });
 
+const file = (tone: string) => decodeURIComponent(toneAudioUrl(tone).split("/audio_pinyin/")[1]);
+
 describe("toneAudioUrl", () => {
   it.each([
-    ["ǎ", "/audio_pinyin/%C7%8E.mp3"],
-    ["yī", "/audio_pinyin/%C4%AB.mp3"],
-    ["wù", "/audio_pinyin/%C3%B9.mp3"],
-    ["yú", "/audio_pinyin/%C7%98.mp3"],
-  ])("plays %s from the pinyin folder", (tone, path) => {
-    expect(toneAudioUrl(tone)).toContain(path);
+    ["ǎ", "ǎ.mp3"],
+    ["bǎo", "ǎ.mp3"],
+    ["jiǔ", "ǔ.mp3"],
+    ["guì", "ì.mp3"],
+    ["wù", "ù.mp3"],
+    ["nǚ", "ǚ.mp3"],
+    ["yú", "ǘ.mp3"],
+    ["qù", "ǜ.mp3"],
+    ["xuě", "ě.mp3"],
+  ])("plays %s with %s", (tone, name) => {
+    expect(file(tone)).toBe(name);
   });
 
-  it("uses only the pinyin folder: a word-named file, else one named by the sound", () => {
-    expect(toneAudioUrl("bā")).toMatch(/\/audio_pinyin\/ba_51720\.mp3$/);
-    expect(toneAudioUrl("bǎo")).toMatch(/\/audio_pinyin\/b%C7%8Eo\.mp3$/);
-  });
-
-  it("maps only tones the chart offers", () => {
-    const offered = new Set(
-      ADVANCED_PINYIN.tables.flat().flatMap((row) => row.cells.flatMap((c) => (c ? getTones(c) : [])))
-    );
-    expect(Object.keys(toneAudio).filter((tone) => !offered.has(tone))).toEqual([]);
+  it("finds a tone recording for everything the chart offers", () => {
+    const recorded = new Set(BASIC_TONE_ROWS.flat().map((vowel) => `${vowel}.mp3`));
+    const offered = ADVANCED_PINYIN.tables
+      .flat()
+      .flatMap((row) => row.cells.flatMap((syllable) => (syllable ? getTones(syllable) : [])));
+    expect(offered.length).toBeGreaterThan(1500);
+    expect(offered.filter((tone) => !recorded.has(file(tone)))).toEqual([]);
   });
 });
 
@@ -51,7 +54,7 @@ describe("playback", () => {
     expect(speak).not.toHaveBeenCalled();
   });
 
-  it("speaks a tone the folder has no file for", async () => {
+  it("speaks a tone whose recording fails to load", async () => {
     play.mockRejectedValueOnce(new Error("404"));
     playTone("bǎo");
     await vi.waitFor(() => expect(speak).toHaveBeenCalledOnce());
