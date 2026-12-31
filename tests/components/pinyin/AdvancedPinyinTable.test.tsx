@@ -28,7 +28,7 @@ function renderTable() {
   );
 }
 
-// The three tables render ~1350 nodes, hundreds of them role="button" cells, so
+// The chart renders ~1350 nodes, hundreds of them buttons, so
 // every *ByRole({ name }) recomputes accessible names across the lot — ~600ms a
 // call, and again after each click. That is what pushed these cases past the 5s
 // default under load. Syllables are unique text, so address them that way and
@@ -38,14 +38,11 @@ const syllable = (text: string) => screen.getByText(text);
 describe("AdvancedPinyinTable", () => {
   it("renders the initial headers and final row labels", () => {
     renderTable();
-    // 3 tables each repeat the 21 initial column headers.
+    // One header row for the whole chart, so it can stay in view.
     const headers = screen.getAllByText("zh");
-    expect(headers).toHaveLength(3);
-    expect(headers.map((h) => h.tagName)).toEqual(["TH", "TH", "TH"]);
-    // The bare-final syllable appears twice: as the row label and as a clickable
-    // cell. Only the cell carries the button role.
-    const ang = screen.getAllByText("ang");
-    expect(ang.filter((el) => el.getAttribute("role") === "button")).toHaveLength(1);
+    expect(headers.map((h) => h.tagName)).toEqual(["TH"]);
+    // The bare final appears twice: as the row label and as a clickable cell.
+    expect(screen.getAllByText("ang").map((el) => el.tagName)).toEqual(["TH", "BUTTON"]);
   });
 
   it("opens a tone popover with the four tones of the clicked syllable", () => {
@@ -66,6 +63,13 @@ describe("AdvancedPinyinTable", () => {
     expect((play.mock.contexts[0] as HTMLAudioElement).src).toMatch(/\/vocab_audio\/bao_\d+\.mp3$/);
     expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
     expect(screen.queryByText("bǎo")).not.toBeInTheDocument();
+  });
+
+  it("closes the popover when the chart scrolls", () => {
+    renderTable();
+    fireEvent.click(syllable("bao"));
+    fireEvent.scroll(document.querySelector(".pinyin-chart")!);
+    expect(screen.queryByText("bāo")).not.toBeInTheDocument();
   });
 
   it("toggles the popover closed when the same syllable is clicked again", () => {

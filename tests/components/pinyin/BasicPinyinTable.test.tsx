@@ -20,9 +20,9 @@ function renderTable() {
 describe("BasicPinyinTable", () => {
   it("renders the Initials / Finals / Tones sections", () => {
     renderTable();
-    expect(screen.getByRole("columnheader", { name: "Initials" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Finals" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Tones" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Initials" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Finals" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Tones" })).toBeInTheDocument();
   });
 
   it("plays the syllable when a cell is clicked", () => {
@@ -34,7 +34,7 @@ describe("BasicPinyinTable", () => {
   it("shows a pronunciation hint on hover and hides it on leave", () => {
     renderTable();
     const cell = screen.getByRole("button", { name: "b" });
-    fireEvent.mouseEnter(cell, { pageX: 10, pageY: 10 });
+    fireEvent.mouseEnter(cell, { clientX: 10, clientY: 10 });
     expect(screen.getByText("Like 'p' in 'spit'")).toBeInTheDocument();
     // React synthesizes onMouseLeave from the underlying mouseout event.
     fireEvent.mouseOut(cell);

@@ -1,141 +1,181 @@
-
 /* ─────────────────────────────────────────────
-   PINYIN GUIDES — scoped to .pinyin-guide (learner /lesson/basic-pinyin
-   and /lesson/advanced-pinyin). Ported from Learning/web_app/static/lesson/
-   pinyin.css: initials/finals chart + advanced initial×final matrix.
+   PINYIN GUIDES — scoped to .pinyin-guide (/learner/lesson/basic-pinyin and
+   /learner/lesson/advanced-pinyin): three cards of sounds, and the initial×final chart.
    ───────────────────────────────────────────── */
-.pinyin-guide { color: #111; }
-
-.pinyin-guide .pinyin-toggle a {
-  text-decoration: none;
-  color: var(--learner-text-muted);
-  font-size: 18px;
-  font-weight: 500;
-  padding: 4px 8px;
-}
-.pinyin-guide .pinyin-toggle a.active {
-  color: var(--learner-text);
-  font-weight: 600;
-  border-bottom: 2px solid var(--learner-primary);
-}
-
-/* Horizontal scroll container so wide tables never break the page layout.
-   The table centres itself via `.pinyin-guide table { margin: 0 auto }` when it
-   fits; when it's wider than the wrap those auto margins collapse to 0 so the
-   whole table is reachable by scrolling from the left. (A flex `justify-content:
-   center` here would strand the left overflow out of scroll reach.) The wrap is
-   marked data-overflow-ok in the table components so the responsive guard
-   accepts the intentional scroll — see docs/responsive-conventions.md. */
-.pinyin-guide .pinyin-table-wrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  margin-bottom: 1.5rem;
-}
-
-.pinyin-guide table {
-  border-collapse: collapse;
-  background: var(--learner-card);
+.pinyin-guide {
+  width: 100%;
+  max-width: 1152px;
   margin: 0 auto;
+  padding: 24px 16px;
+  color: var(--learner-ink);
 }
-
-/* ── Basic chart ── */
-.pinyin-guide .pinyin-basic-table {
-  border: 1px solid #000;
-  border-radius: 1.25rem;
-  overflow: hidden;
-}
-.pinyin-guide .pinyin-basic-table th,
-.pinyin-guide .pinyin-basic-table td {
-  border: 1px solid #000;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  vertical-align: middle;
-  padding: 10px 5px;
-  min-width: 72px;
-}
-.pinyin-guide .pinyin-basic-table thead th,
-.pinyin-guide .pinyin-section-head {
-  background-color: #e0efe9;
+.pinyin-guide .pinyin-heading {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
   font-weight: 700;
-  font-size: 22px;
+  color: var(--learner-text);
 }
-.pinyin-guide .pinyin-basic-table td { font-size: 18px; }
 
-/* ── Advanced matrix ── */
-.pinyin-guide .pinyin-advanced-table { border: 1px solid #999; }
-.pinyin-guide .pinyin-advanced-table th,
-.pinyin-guide .pinyin-advanced-table td {
-  border: 1px solid #e5e5e5;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  height: 34px;
-  min-width: 46px;
-  font-size: 15px;
+/* ── Basic: three cards ── */
+.pinyin-guide .pinyin-basic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
-.pinyin-guide .pinyin-advanced-table thead th,
-.pinyin-guide .pinyin-final-head {
-  background: #e0efe9;
-  font-weight: 600;
+.pinyin-guide .pinyin-card {
+  padding: 16px;
+  background: var(--learner-card);
+  border: 1px solid var(--learner-border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--learner-shadow-card);
 }
-.pinyin-guide .pinyin-advanced-table .pinyin-corner { background: #fff4df; }
-.pinyin-guide .pinyin-advanced .pinyin-table-wrap { margin-bottom: 2rem; }
-
-/* Clickable cells (basic direct-play + advanced popover trigger). */
-.pinyin-guide .pinyin-cell-clickable,
-.pinyin-guide .btn-pinyin {
+.pinyin-guide .pinyin-card-title {
+  margin: 0 0 12px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--learner-emerald-deep);
+}
+.pinyin-guide .pinyin-sounds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.pinyin-guide .pinyin-sound {
+  min-height: 44px;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--learner-ink);
+  background: var(--learner-surface-low);
+  border: 1px solid var(--learner-border-subtle);
+  border-radius: 10px;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
 }
-.pinyin-guide .pinyin-cell-clickable:hover {
-  background-color: #eee;
+.pinyin-guide .pinyin-sound:hover {
+  color: var(--learner-emerald-deep);
+  background: var(--learner-mint-soft);
+  border-color: var(--learner-mint-border);
+}
+
+/* Finals is twice as long as the other two, so it takes the second column alone. */
+@media (min-width: 1024px) {
+  .pinyin-guide .pinyin-basic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "initials finals" "tones finals";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .pinyin-guide .is-initials { grid-area: initials; }
+  .pinyin-guide .is-finals { grid-area: finals; }
+  .pinyin-guide .is-tones { grid-area: tones; }
+}
+
+/* ── Hover hint (basic) ── */
+.pinyin-guide .pinyin-tooltip {
+  position: fixed;
+  z-index: 1000;
+  margin-left: 10px;
+  padding: 5px 10px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: var(--learner-card);
+  background: var(--learner-ink-deep);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.pinyin-guide .pinyin-tooltip.is-left {
+  margin-left: -10px;
+  transform: translateX(-100%);
+}
+
+/* ── Advanced: one scroll area, so the initials and finals can both stay in view.
+   Tagged data-overflow-ok for the responsive guard (docs/responsive-conventions.md). ── */
+.pinyin-guide .pinyin-chart {
+  width: fit-content;
+  max-width: 100%;
+  /* Fills the screen under the heading and tabs (and the phone menu button). */
+  max-height: max(320px, calc(100dvh - 170px - var(--hamburger-safe)));
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  background: var(--learner-card);
+  border: 1px solid var(--learner-border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--learner-shadow-card);
+}
+/* Collapsed borders scroll away from sticky cells, so each cell draws its own. */
+.pinyin-guide .pinyin-chart table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.pinyin-guide .pinyin-chart th,
+.pinyin-guide .pinyin-chart td {
+  height: 38px;
+  min-width: 48px;
+  padding: 0;
+  font-size: 0.9375rem;
+  text-align: center;
+  border-right: 1px solid var(--learner-border-subtle);
+  border-bottom: 1px solid var(--learner-border-subtle);
+}
+.pinyin-guide .pinyin-chart th {
+  position: sticky;
+  z-index: 1;
   font-weight: 700;
+  color: var(--learner-emerald-deep);
+  background: var(--learner-mint-soft);
+}
+.pinyin-guide .pinyin-chart thead th { top: 0; }
+.pinyin-guide .pinyin-chart tbody th { left: 0; }
+.pinyin-guide .pinyin-chart thead th:first-child {
+  left: 0;
+  z-index: 2;
 }
 .pinyin-guide .btn-pinyin {
   display: block;
   width: 100%;
-  height: 100%;
-  padding: 4px 0;
-  border-radius: 4px;
+  height: 37px;
+  padding: 0 4px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
-.pinyin-guide .btn-pinyin:hover { background-color: #e9ecef; }
-
-/* ── Hover tooltip (basic) ── */
-.pinyin-guide .pinyin-tooltip {
-  position: absolute;
-  background: #333;
-  color: #fff;
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 14px;
-  pointer-events: none;
-  z-index: 1000;
-  white-space: nowrap;
+.pinyin-guide .btn-pinyin:hover,
+.pinyin-guide .btn-pinyin[aria-expanded="true"] {
+  font-weight: 700;
+  color: var(--learner-emerald-deep);
+  background: var(--learner-mint-soft);
 }
 
-/* ── Tone popover (advanced) ── */
+/* ── Tone dropdown (advanced) ── */
 .pinyin-guide .pinyin-popover {
   position: fixed;
   z-index: 1050;
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  padding: 0.25rem;
+  width: 88px;
+  padding: 4px;
+  background: var(--learner-card);
+  border: 1px solid var(--learner-border-input);
+  border-radius: 10px;
+  box-shadow: var(--learner-shadow-lift);
 }
-.pinyin-guide .pinyin-popover .tone-button {
-  cursor: pointer;
-  padding: 8px 16px;
-  font-size: 1rem;
+.pinyin-guide .tone-button {
+  height: 40px;
+  font: inherit;
   text-align: center;
+  color: var(--learner-ink);
+  background: none;
   border: none;
-  background: transparent;
-  border-radius: 4px;
-  color: #111;
+  border-radius: 6px;
+  cursor: pointer;
 }
-.pinyin-guide .pinyin-popover .tone-button:hover { background-color: #f0f0f0; }
+.pinyin-guide .tone-button:hover { background: var(--learner-mint-soft); }
 
-@media (max-width: 700px) {
-  .pinyin-guide .pinyin-basic-table th,
-  .pinyin-guide .pinyin-basic-table td { min-width: 52px; padding: 8px 3px; font-size: 16px; }
+@media (min-width: 768px) {
+  .pinyin-guide { padding: 24px; }
+  .pinyin-guide .pinyin-chart { max-height: max(320px, calc(100dvh - 170px)); }
 }

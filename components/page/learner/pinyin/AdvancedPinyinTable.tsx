@@ -1,12 +1,17 @@
 "use client";
 
 // components/page/learner/pinyin/AdvancedPinyinTable.tsx
-// The advanced pinyin chart: the full initial×final matrix (3 tables). Click any
-// syllable to open a popover of its four tones; click a tone to hear it. Ported
-// from Learning/web_app/templates/lesson/advanced_pinyin.html + pinyin.js.
+// The advanced pinyin chart: the full initial×final matrix, whose initials and finals
+// stay in view while it scrolls. Click any syllable to open a popover of its four tones;
+// click a tone to hear it.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ADVANCED_PINYIN, getTones, playTone } from "@/lib/lessons/pinyin";
+
+const ROWS = ADVANCED_PINYIN.tables.flat();
+
+// The popover's size in pinyin-guide.css: four 40px tones plus its padding and border.
+const POPOVER = { width: 88, height: 170 };
 
 interface PopoverState {
   syllable: string;
@@ -16,7 +21,6 @@ interface PopoverState {
 
 export function AdvancedPinyinTable() {
   const [popover, setPopover] = useState<PopoverState | null>(null);
-  const popoverRef = useRef<HTMLDivElement | null>(null);
 
   const close = useCallback(() => setPopover(null), []);
 
@@ -25,13 +29,20 @@ export function AdvancedPinyinTable() {
       setPopover((prev) => {
         if (prev?.syllable === syllable) return null; // toggle off
         const rect = el.getBoundingClientRect();
-        return { syllable, top: rect.bottom, left: rect.left };
+        // Opens upward near the bottom of the screen, and never past its right edge.
+        const fitsBelow = rect.bottom + POPOVER.height <= window.innerHeight;
+        return {
+          syllable,
+          top: fitsBelow ? rect.bottom : Math.max(0, rect.top - POPOVER.height),
+          left: Math.max(0, Math.min(rect.left, window.innerWidth - POPOVER.width)),
+        };
       });
     },
     []
   );
 
-  // Close when clicking anywhere outside the popover or a trigger, or on Escape.
+  // Close when clicking anywhere outside the popover or a trigger, on Escape, or when
+  // the chart scrolls away from under it.
   useEffect(() => {
     if (!popover) return;
     const onClick = (e: MouseEvent) => {
@@ -41,68 +52,56 @@ export function AdvancedPinyinTable() {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
+    document.addEventListener("scroll", close, true);
     return () => {
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("scroll", close, true);
     };
   }, [popover, close]);
 
-  const { initials, tables } = ADVANCED_PINYIN;
-
   return (
-    <div className="pinyin-advanced">
-      {tables.map((rows, ti) => (
-        <div className="pinyin-table-wrap" data-overflow-ok key={ti}>
-          <table className="pinyin-advanced-table">
-            <thead>
-              <tr>
-                <th className="pinyin-corner" aria-hidden="true">
-                  &nbsp;
+    <div>
+      <div className="pinyin-chart" data-overflow-ok>
+        <table>
+          <thead>
+            <tr>
+              <th aria-hidden />
+              {/* The finals standing alone, with no initial. */}
+              <th aria-hidden />
+              {ADVANCED_PINYIN.initials.map((initial) => (
+                <th scope="col" key={initial}>
+                  {initial}
                 </th>
-                <th className="pinyin-corner" aria-hidden="true">
-                  &nbsp;
-                </th>
-                {initials.map((ini) => (
-                  <th key={ini}>{ini}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map((row) => (
+              <tr key={row.final}>
+                <th scope="row">{row.final}</th>
+                {row.cells.map((syllable, i) => (
+                  <td key={i}>
+                    {syllable && (
+                      <button
+                        type="button"
+                        className="btn-pinyin"
+                        aria-expanded={popover?.syllable === syllable}
+                        onClick={(e) => openFor(syllable, e.currentTarget)}
+                      >
+                        {syllable}
+                      </button>
+                    )}
+                  </td>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.final}>
-                  <td className="pinyin-final-head">{row.final}</td>
-                  {row.cells.map((syl, ci) =>
-                    syl ? (
-                      <td className="pinyin-cell" key={ci}>
-                        <span
-                          className="btn-pinyin"
-                          role="button"
-                          tabIndex={0}
-                          onClick={(e) => openFor(syl, e.currentTarget)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              openFor(syl, e.currentTarget);
-                            }
-                          }}
-                        >
-                          {syl}
-                        </span>
-                      </td>
-                    ) : (
-                      <td className="pinyin-cell" key={ci} aria-hidden="true" />
-                    )
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ))}
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {popover && (
         <div
-          ref={popoverRef}
           className="pinyin-popover"
           style={{ top: popover.top, left: popover.left }}
         >
