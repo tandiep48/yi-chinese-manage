@@ -58,16 +58,13 @@ describe("AdvancedPinyinTable", () => {
     expect(syllable("bào")).toBeInTheDocument();
   });
 
-  it("speaks the toned syllable and closes the popover when a tone is chosen", () => {
+  it("plays the picked tone's recording and closes the popover", () => {
+    const play = vi.spyOn(window.HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
     renderTable();
     fireEvent.click(syllable("bao"));
     fireEvent.click(syllable("bǎo"));
-    // Advanced syllables have no bucket recording, so they are spoken directly
-    // (no failing .mp3 request).
-    expect(window.speechSynthesis.speak).toHaveBeenCalled();
-    const utterance = (window.speechSynthesis.speak as unknown as ReturnType<typeof vi.fn>).mock
-      .calls[0][0];
-    expect(utterance.text).toBe("bǎo");
+    expect((play.mock.contexts[0] as HTMLAudioElement).src).toMatch(/\/vocab_audio\/bao_\d+\.mp3$/);
+    expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
     expect(screen.queryByText("bǎo")).not.toBeInTheDocument();
   });
 

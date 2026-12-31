@@ -6,7 +6,7 @@ import { I18nProvider } from "@/components/i18n/I18nProvider";
 beforeEach(() => {
   vi.spyOn(window.HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
   // @ts-expect-error minimal speechSynthesis stub
-  window.speechSynthesis = { speak: vi.fn() };
+  window.speechSynthesis = { speak: vi.fn(), cancel: vi.fn() };
 });
 
 function renderTable() {

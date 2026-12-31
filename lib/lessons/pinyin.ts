@@ -4,7 +4,8 @@
 // and static/lesson/pinyin.js. The advanced initial×final matrix is extracted
 // into advanced_pinyin_data.json (401 syllables) so it renders from data.
 import advancedData from "./advanced_pinyin_data.json";
-import { pinyinAudioUrl } from "@/lib/audio";
+import toneAudio from "./pinyin_tone_audio.json";
+import { pinyinAudioUrl, vocabAudioUrl } from "@/lib/audio";
 
 // ── Basic guide: the fixed 8-column grid (Initials | Finals, plus Tones) ──────
 // Each sub-array is one row of four cells; null = an intentionally empty cell.
@@ -121,40 +122,65 @@ export function getTones(syllable: string): string[] {
 // ── Audio playback (client only) ──────────────────────────────────────────────
 let currentAudio: HTMLAudioElement | null = null;
 
-// Speak a syllable with the browser's Chinese voice. Used as the fallback for
-// missing clips, and directly for the advanced chart (see playTone).
+// Speak a syllable with the browser's Chinese voice, for sounds with no recording.
 function speakSyllable(text: string): void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  if (!("speechSynthesis" in window)) return;
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "zh-CN";
-  window.speechSynthesis.cancel();
   window.speechSynthesis.speak(utterance);
 }
 
-// Basic chart: initials, finals and single toned vowels DO have recordings in
-// the bucket, so play the clip and fall back to speech only if it's missing.
-export function playPinyin(syllable: string): void {
-  if (typeof window === "undefined") return;
+function stopSound(): void {
   currentAudio?.pause();
-  const audio = new Audio(pinyinAudioUrl(syllable));
+  currentAudio = null;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+// Plays a recording, or speaks `fallback` when it can't be played.
+function playClip(url: string, fallback: string): void {
+  stopSound();
+  const audio = new Audio(url);
   currentAudio = audio;
   audio.play().catch(() => {
-    const ttsText = syllable
-      .replace(/[āáǎà]/g, "a")
-      .replace(/[ōóǒò]/g, "o")
-      .replace(/[ēéěè]/g, "e")
-      .replace(/[īíǐì]/g, "i")
-      .replace(/[ūúǔù]/g, "u")
-      .replace(/[ǖǘǚǜü]/g, "v");
-    speakSyllable(ttsText);
+    // A newer click interrupted this one: that is not a missing recording.
+    if (currentAudio === audio) speakSyllable(fallback);
   });
 }
 
-// Advanced chart: the bucket has NO recordings for full initial+final syllables
-// (audio_pinyin only holds bare initials/finals), so requesting e.g. "tā.mp3"
-// always 404s. Speak the toned syllable directly instead of firing that dead
-// request — same audible result the legacy got from its TTS fallback.
-export function playTone(tonedSyllable: string): void {
-  currentAudio?.pause();
-  speakSyllable(tonedSyllable);
+// Basic chart: every initial, final and single toned vowel is in audio_pinyin.
+export function playPinyin(syllable: string): void {
+  const ttsText = syllable
+    .replace(/[āáǎà]/g, "a")
+    .replace(/[ōóǒò]/g, "o")
+    .replace(/[ēéěè]/g, "e")
+    .replace(/[īíǐì]/g, "i")
+    .replace(/[ūúǔù]/g, "u")
+    .replace(/[ǖǘǚǜü]/g, "v");
+  playClip(pinyinAudioUrl(syllable), ttsText);
+}
+
+// The recording of a toned syllable, or null when there is none. audio_pinyin only holds
+// toned vowels, so whole syllables use the recording of a one-character word that reads
+// that way (pinyin_tone_audio.json: "bǎ" → 把; each one's pitch was checked against its
+// tone, as some words were recorded with another of their readings).
+export function toneAudioUrl(toned: string): string | null {
+  // yi, wu and yu are the spellings of i, u and ü standing alone.
+  const vowel = toned
+    .replace(/^y([ūúǔù])$/, (_, u: string) => TONE_MARKS["ü"][TONE_MARKS.u.indexOf(u)])
+    .replace(/^y([īíǐì])$/, "$1")
+    .replace(/^w([ūúǔù])$/, "$1");
+  if (vowel.length === 1) return pinyinAudioUrl(vowel);
+  const key = (toneAudio as Record<string, string>)[toned];
+  return key ? vocabAudioUrl(key) : null;
+}
+
+// Advanced chart: play the tone picked in the dropdown.
+export function playTone(toned: string): void {
+  const url = toneAudioUrl(toned);
+  if (url) {
+    playClip(url, toned);
+    return;
+  }
+  stopSound();
+  speakSyllable(toned);
 }
