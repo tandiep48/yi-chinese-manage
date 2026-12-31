@@ -5,7 +5,7 @@
 // into advanced_pinyin_data.json (401 syllables) so it renders from data.
 import advancedData from "./advanced_pinyin_data.json";
 import toneAudio from "./pinyin_tone_audio.json";
-import { pinyinAudioUrl, vocabAudioUrl } from "@/lib/audio";
+import { pinyinAudioUrl } from "@/lib/audio";
 
 // ── Basic guide: the fixed 8-column grid (Initials | Finals, plus Tones) ──────
 // Each sub-array is one row of four cells; null = an intentionally empty cell.
@@ -159,28 +159,20 @@ export function playPinyin(syllable: string): void {
   playClip(pinyinAudioUrl(syllable), ttsText);
 }
 
-// The recording of a toned syllable, or null when there is none. audio_pinyin only holds
-// toned vowels, so whole syllables use the recording of a one-character word that reads
-// that way (pinyin_tone_audio.json: "bǎ" → 把; each one's pitch was checked against its
-// tone, as some words were recorded with another of their readings).
-export function toneAudioUrl(toned: string): string | null {
+// Where audio_pinyin keeps the recording of a toned syllable. Files are named by the
+// sound ("bǎo.mp3"); the ones named after a word instead ("ba_51720.mp3" is bā) are
+// listed in pinyin_tone_audio.json.
+export function toneAudioUrl(toned: string): string {
   // yi, wu and yu are the spellings of i, u and ü standing alone.
-  const vowel = toned
+  const sound = toned
     .replace(/^y([ūúǔù])$/, (_, u: string) => TONE_MARKS["ü"][TONE_MARKS.u.indexOf(u)])
     .replace(/^y([īíǐì])$/, "$1")
     .replace(/^w([ūúǔù])$/, "$1");
-  if (vowel.length === 1) return pinyinAudioUrl(vowel);
-  const key = (toneAudio as Record<string, string>)[toned];
-  return key ? vocabAudioUrl(key) : null;
+  return pinyinAudioUrl((toneAudio as Record<string, string>)[sound] ?? sound);
 }
 
-// Advanced chart: play the tone picked in the dropdown.
+// Advanced chart: play the tone picked in the dropdown. One the folder has no file for
+// yet is spoken by the browser.
 export function playTone(toned: string): void {
-  const url = toneAudioUrl(toned);
-  if (url) {
-    playClip(url, toned);
-    return;
-  }
-  stopSound();
-  speakSyllable(toned);
+  playClip(toneAudioUrl(toned), toned);
 }
