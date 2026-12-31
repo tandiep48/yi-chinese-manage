@@ -5,7 +5,6 @@
 // (+ profile.js / profile.css) and the embedded review panel (review.js). Root
 // carries `.profile-page` so the ported CSS in globals.css is scoped to it.
 
-import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -32,12 +31,6 @@ export function ProfilePage() {
 
   return (
     <main className="profile-page">
-      <div className="profile-topbar">
-        <Link href="/learner" className="profile-link">
-          &larr; {t("profile.dashboard")}
-        </Link>
-      </div>
-
       <section className="profile-header">
         <div className="profile-header-main">
           <button

@@ -44,13 +44,6 @@
 .profile-page .btn.primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* ── Header ── */
-.profile-page .profile-topbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-.profile-page .profile-link { color: var(--primary); text-decoration: none; font-weight: 700; }
 .profile-page .profile-header {
   display: grid;
   grid-template-columns: 1fr auto;
