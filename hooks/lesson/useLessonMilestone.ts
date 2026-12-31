@@ -7,7 +7,8 @@
 // The step the learner is *viewing* is deliberately separate from the milestone's
 // own `current_step`. Gating is soft (§10.1): any completed step can be replayed,
 // so viewing step 2 again must not rewind progress. `current_step` only seeds the
-// initial view and is where "resume" returns to.
+// initial view and is where "resume" returns to. A finished part has nothing to resume,
+// so visiting it again starts over at step 1.
 //
 // Advancing a passive step (1, 2, 4, 5) moves the view on at once and POSTs in the
 // background, taking the server's recomputed milestone when it lands. The advance is
@@ -81,10 +82,13 @@ export function useLessonMilestone(
       .then((data) => {
         if (cancelled) return;
         setMilestone(data);
+        const finished = data.current_step > data.total_steps;
         if (!seeded) {
-          // Resume where the learner left off, clamped for a finished part.
-          setStep(Math.min(data.current_step, data.total_steps));
+          setStep(finished ? 1 : data.current_step);
           setSeeded(true);
+        } else if (finished) {
+          // ?step= still names the last step after the part was finished there.
+          setStep((s) => (s === data.total_steps ? 1 : s));
         }
       })
       .catch((e) => {

@@ -181,6 +181,13 @@ describe("useLearnerHome — a panel's cleanup must not undo a tab switch", () =
     expect(new URLSearchParams(lastUrl().split("?")[1]).get("tab")).toBe("review");
   });
 
+  it("switching tabs drops the lesson step, so coming back resumes from saved progress", () => {
+    setSearch("tab=lesson&step=6");
+    const { result } = renderHook(() => useLearnerHome());
+    act(() => result.current.requestTab("review"));
+    expect(lastUrl()).toBe("/learner?tab=review");
+  });
+
   it("setRun never writes the tab at all", () => {
     setSearch("tab=recommend");
     const { result } = renderHook(() => useLearnerHome());

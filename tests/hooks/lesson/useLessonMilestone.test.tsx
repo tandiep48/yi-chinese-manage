@@ -50,13 +50,21 @@ describe("useLessonMilestone — loading", () => {
     expect(result.current.step).toBe(4);
   });
 
-  it("clamps a finished part to the last step rather than step 7", async () => {
+  it("starts a finished part over at step 1", async () => {
     mockGet.mockResolvedValue(milestone([1, 2, 3, 4, 5, 6]));
     const { result } = renderHook(() => useLessonMilestone(PASSAGE));
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.milestone?.current_step).toBe(7);
-    expect(result.current.step).toBe(6);
+    expect(result.current.step).toBe(1);
+  });
+
+  it("starts over even when the URL still names a finished part's last step", async () => {
+    mockGet.mockResolvedValue(milestone([1, 2, 3, 4, 5, 6]));
+    const { result } = renderHook(() => useLessonMilestone(PASSAGE, 6));
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.step).toBe(1);
   });
 
   it("honours an initial step from the URL over resume", async () => {

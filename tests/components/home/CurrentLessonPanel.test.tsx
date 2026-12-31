@@ -78,6 +78,14 @@ describe("CurrentLessonPanel", () => {
     expect(screen.getByRole("link", { name: "Browse lessons" })).toHaveAttribute("href", "/learner/hsk");
   });
 
+  it("shows a finished lesson at its last step, though a visit opens on step 1", () => {
+    mockLesson.mockReturnValue({ loading: false, lesson: DASH_LESSON, error: null });
+    const finished = milestone(7, [1, 2, 3, 4, 5, 6]) as { step: number };
+    mockMilestone.mockReturnValue({ ...finished, step: 1 } as never);
+    renderPanel();
+    expect(screen.getByText(/Step 6 of 6/)).toBeInTheDocument();
+  });
+
   it("shows the lesson context and milestone progress, with no Continue button", () => {
     mockLesson.mockReturnValue({ loading: false, lesson: DASH_LESSON, error: null });
     mockMilestone.mockReturnValue(milestone(3, [1, 2]));

@@ -90,12 +90,14 @@ export function useLearnerHome(): UseLearnerHome {
     [liveParams, push]
   );
 
-  // Owns `tab`, and clears `run` because the panel that owned it is going away.
+  // Owns `tab`, and clears what the outgoing panel wrote: its `run`, and the lesson
+  // `step`, so coming back to the Lesson tab resumes from the saved progress.
   const writeTab = useCallback(
     (nextTab: HomeTab) => {
       const params = liveParams();
       params.set("tab", nextTab);
       params.delete("run");
+      params.delete("step");
       push(params);
     },
     [liveParams, push]

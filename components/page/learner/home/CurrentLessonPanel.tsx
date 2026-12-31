@@ -49,6 +49,8 @@ export function CurrentLessonPanel() {
 
   const context = `${lesson.hsk_level} · ${t("picker.lesson_prefix")} ${lesson.lesson} · ${t("picker.part_prefix")} ${lesson.part}`;
   const total = milestone.totalSteps;
+  // The learner's progress, not the step a visit opens on (1 again once finished).
+  const reached = Math.min(milestone.milestone?.current_step ?? 1, total);
   const done = milestone.milestone?.steps.filter((s) => s.completed).length ?? 0;
   const pct = total ? Math.round((done / total) * 100) : 0;
 
@@ -60,9 +62,9 @@ export function CurrentLessonPanel() {
       {milestone.milestone && (
         <>
           <p className="learner-home-lesson-step">
-            {t("milestone.step_counter", { n: milestone.step, total })}
+            {t("milestone.step_counter", { n: reached, total })}
             {" · "}
-            {t(STEP_TITLE_KEYS[milestone.step] ?? "")}
+            {t(STEP_TITLE_KEYS[reached] ?? "")}
           </p>
           <div
             className="learner-home-lesson-progress"
