@@ -61,7 +61,7 @@ interface LessonFlowProps {
   initialExam?: ExamRequest;
   // Mirrors the milestone step back to the host (URL ?step= on the standalone page).
   onStepChange?: (step: number) => void;
-  // True while a graded trainer step runs, for a host with a mid-session guard.
+  // True while a graded trainer step or an exam runs, for a host with a mid-session guard.
   onRunningChange?: (running: boolean) => void;
 }
 
@@ -143,6 +143,12 @@ export function LessonFlow({
     setConfirmNextLesson(false);
   }, []);
 
+  // Grammar / Translation from the sidebar also leaves a running exam.
+  const onSelectDomain = useCallback((target: StudyDomain) => {
+    setMasterPhase(null);
+    setDomain(target);
+  }, []);
+
   // The sidebar's Master Vocab / Master Lesson entry: open that master trainer's
   // confirm now. It then chains exactly like the end-of-milestone sequence — skip
   // or finish Master Vocab offers Master Lesson, and that ends into Grammar.
@@ -184,7 +190,7 @@ export function LessonFlow({
     }
   }, [activePart, guest]);
 
-  // Arms the quit popup for every way out while a graded trainer step runs.
+  // Arms the quit popup for every way out while a graded trainer step or an exam runs.
   const { setActive } = useLearnerSession();
   const reportRunning = useCallback(
     (isRunning: boolean) => {
@@ -211,7 +217,7 @@ export function LessonFlow({
       exam={!!running}
       lesson={lesson}
       onSelectPart={onSelectPart}
-      onSelectDomain={setDomain}
+      onSelectDomain={onSelectDomain}
       onStartMaster={startMaster}
     >
       {running ? (
@@ -238,6 +244,7 @@ export function LessonFlow({
               : { label: t("grammar.page_title"), onClick: finishMasters }
           }
           nextLesson={nextLesson}
+          onRunningChange={reportRunning}
         />
       ) : domain === "grammar" ? (
         <GrammarView

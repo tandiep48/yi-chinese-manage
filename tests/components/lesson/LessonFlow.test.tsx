@@ -72,7 +72,18 @@ vi.mock("@/components/page/learner/translation/TranslationPanel", () => ({
   TranslationPanel: () => <div data-testid="translation-panel" />,
 }));
 vi.mock("@/components/page/learner/lesson/LessonStudyShell", () => ({
-  LessonStudyShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  LessonStudyShell: ({
+    children,
+    onSelectDomain,
+  }: {
+    children: React.ReactNode;
+    onSelectDomain: (d: string) => void;
+  }) => (
+    <div>
+      <button onClick={() => onSelectDomain("grammar")}>sidebar-grammar</button>
+      {children}
+    </div>
+  ),
 }));
 
 const mockResolveNext = vi.mocked(resolveNextLessonFirstPart);
@@ -192,6 +203,13 @@ describe("LessonFlow — opened as an exam", () => {
 
     fireEvent.click(screen.getByText("picker.lesson_trainer_btn"));
     expect(screen.getByTestId("master-lesson")).not.toHaveAttribute("data-types");
+  });
+
+  it("leaves the exam for Grammar from the sidebar", () => {
+    render(<LessonFlow passageId="H2_1_1" initialExam={{ engine: "vocab", types: ["listen"] }} />);
+    fireEvent.click(screen.getByText("sidebar-grammar"));
+    expect(screen.getByTestId("grammar-panel")).toBeInTheDocument();
+    expect(screen.queryByTestId("master-vocab")).not.toBeInTheDocument();
   });
 
   it("asks first when no skills were picked", () => {

@@ -9,7 +9,7 @@
 // chrome matches the per-part steps. The nav's left button skips the trainer; on the
 // results the bar offers the next lesson and the next stage of this one.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faForward } from "@fortawesome/free-solid-svg-icons";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -41,6 +41,8 @@ interface MasterTrainerStageProps {
   onSkip: () => void;
   next: NavAction;
   nextLesson: NavAction;
+  // True while the exam is being answered, so leaving it asks first.
+  onRunningChange?: (running: boolean) => void;
 }
 
 export function MasterTrainerStage({
@@ -51,6 +53,7 @@ export function MasterTrainerStage({
   onSkip,
   next,
   nextLesson,
+  onRunningChange,
 }: MasterTrainerStageProps) {
   const { t } = useT();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -73,6 +76,19 @@ export function MasterTrainerStage({
       cancelled = true;
     };
   }, [engine, passageIds, ready]);
+
+  // Held in a ref: the host's callback changes identity on every URL write, and
+  // reporting is itself a URL write on the dashboard.
+  const reportRef = useRef(onRunningChange);
+  useEffect(() => {
+    reportRef.current = onRunningChange;
+  }, [onRunningChange]);
+
+  const training = screen === "training";
+  useEffect(() => {
+    reportRef.current?.(training);
+    return () => reportRef.current?.(false);
+  }, [training]);
 
   const emptyVocab = engine === "vocab" && words !== null && words.length === 0;
   // The recap (or an empty vocab set) is the end of the stage: swap the skip +

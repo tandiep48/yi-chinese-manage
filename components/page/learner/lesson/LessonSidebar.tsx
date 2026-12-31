@@ -89,7 +89,7 @@ export function LessonSidebar({
   const navigateToPart = (id: string) => {
     if (onSelectPart) {
       // The part already on screen keeps its session.
-      if (domain === "lesson" && id === passageId) onSelectPart(id);
+      if (!exam && domain === "lesson" && id === passageId) onSelectPart(id);
       else guard(() => onSelectPart(id));
       return;
     }

@@ -24,6 +24,7 @@ vi.mock("@/components/page/learner/vocab-training/VocabTrainerPage", () => ({
     vocabProps = p as Record<string, unknown>;
     return (
       <div data-testid="vocab-trainer">
+        <button onClick={() => p.onScreenChange?.("training")}>to-training</button>
         <button onClick={() => p.onScreenChange?.("complete")}>to-complete</button>
       </div>
     );
@@ -132,5 +133,30 @@ describe("MasterTrainerStage — lesson", () => {
     expect(mockResolve).not.toHaveBeenCalled();
     expect(lessonProps?.mode).toBe("master");
     expect(lessonProps?.passageIds).toEqual(["H2_2_1", "H2_2_2"]);
+  });
+});
+
+describe("MasterTrainerStage — running session", () => {
+  it("reports a run only while the questions are being answered, and Skip needs no consent", async () => {
+    mockResolve.mockResolvedValue([{ word: "好" }] as never);
+    const onRunningChange = vi.fn();
+    const props = nav();
+    const { unmount } = render(
+      <MasterTrainerStage engine="vocab" passageIds={["H2_2_1"]} onRunningChange={onRunningChange} {...props} />
+    );
+    await screen.findByTestId("vocab-trainer");
+    expect(onRunningChange).not.toHaveBeenCalledWith(true);
+
+    fireEvent.click(screen.getByText("to-training"));
+    expect(onRunningChange).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByText("milestone.skip_training"));
+    expect(props.onSkip).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByText("to-complete"));
+    expect(onRunningChange).toHaveBeenLastCalledWith(false);
+
+    fireEvent.click(screen.getByText("next-stage"));
+    unmount();
+    expect(onRunningChange).toHaveBeenLastCalledWith(false);
   });
 });

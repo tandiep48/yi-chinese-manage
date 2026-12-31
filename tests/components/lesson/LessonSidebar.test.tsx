@@ -11,6 +11,8 @@ import type {
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/hooks/lesson/useLessonParts");
+const guard = vi.hoisted(() => vi.fn());
+vi.mock("@/components/layout/LearnerSessionContext", () => ({ useLearnerSession: () => ({ guard }) }));
 
 const HEADER: LessonPartsHeader = {
   badge: "HSK2",
@@ -57,6 +59,7 @@ function renderSidebar(
 describe("LessonSidebar", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    guard.mockImplementation((action: () => void) => action());
     vi.mocked(partsHook.useLessonParts).mockReturnValue({
       loading: false,
       error: null,
@@ -74,6 +77,21 @@ describe("LessonSidebar", () => {
     expect(screen.getByText("Lesson Parts")).toBeInTheDocument();
     expect(screen.getByText("Grammar")).toBeInTheDocument();
     expect(screen.getByText("Translation")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["asks before the current part ends an exam", true, 1],
+    ["does not ask for the part already on screen", false, 0],
+  ])("%s", (_name, exam, asked) => {
+    const onSelectPart = vi.fn();
+    render(
+      <I18nProvider>
+        <LessonSidebar passageId="H2_2_2" exam={exam} open onOpenChange={vi.fn()} onSelectPart={onSelectPart} />
+      </I18nProvider>,
+    );
+    fireEvent.click(screen.getByText("Too busy."));
+    expect(guard).toHaveBeenCalledTimes(asked);
+    expect(onSelectPart).toHaveBeenCalledWith("H2_2_2");
   });
 
   it("has no outline progress block above the accordion", () => {
