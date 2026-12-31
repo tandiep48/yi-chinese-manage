@@ -54,6 +54,10 @@ function partNumberOf(passageId: string): string {
   return seg.length > 2 ? seg[2] : "1";
 }
 
+function sameLesson(a: string | undefined, b: string): boolean {
+  return a?.split("_").slice(0, 2).join("_") === b.split("_").slice(0, 2).join("_");
+}
+
 export function useLessonParts(passageId: string): UseLessonPartsReturn {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +81,8 @@ export function useLessonParts(passageId: string): UseLessonPartsReturn {
     const book = isBookPassageId(passageId);
     setLoading(true);
     setError(null);
+    // Moving within the lesson keeps its list on screen while the progress refreshes.
+    setParts((prev) => (sameLesson(prev[0]?.passageId, passageId) ? prev : []));
     setHeader({
       badge: book ? prefix : hskLevelFromPassageId(passageId),
       lessonNum,

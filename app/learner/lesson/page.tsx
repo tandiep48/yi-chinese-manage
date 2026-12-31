@@ -23,6 +23,7 @@ import {
 } from "@/components/page/learner/trainer/TrainTypePicker";
 import { useT } from "@/components/i18n/I18nProvider";
 import { readExam } from "@/lib/lessons/exam";
+import { isBookPassageId } from "@/lib/lessons/lessons";
 
 type Domain = "vocab" | "lesson";
 
@@ -34,27 +35,23 @@ export default function LessonPage() {
   );
 }
 
+// HSK parts run the lesson flow (docs/plans/dashboard-tabs.md §10); book parts keep the
+// tabbed page, because books have no curated vocab and so have no steps 1-3. The id alone
+// tells them apart, so the flow opens at once and is the only one to load the part.
 function LessonPageContent() {
-  const { t } = useT();
+  const passageId = useSearchParams().get("lesson_id") ?? "";
+  return passageId && !isBookPassageId(passageId) ? (
+    <HskLesson passageId={passageId} />
+  ) : (
+    <BookLesson passageId={passageId} />
+  );
+}
+
+// The milestone across every part, then Grammar, Translation and on to the next lesson —
+// the same component the dashboard Lesson tab mounts.
+function HskLesson({ passageId }: { passageId: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const passageId = searchParams.get("lesson_id") ?? "";
-
-  // HSK parts open on the vocab (Word Summary) domain in the legacy flow; book
-  // parts pass ?view=lesson to land on Lesson Summary, matching learning.js.
-  const initialDomain: Domain =
-    searchParams.get("view") === "lesson" ? "lesson" : "vocab";
-  const [domain, setDomain] = useState<Domain>(initialDomain);
-  const [trainEngine, setTrainEngine] = useState<TrainerEngine | null>(null);
-  const { loading, error, passage, vocab, vocabError } =
-    useLessonOverview(passageId);
-
-  // HSK parts run the six-step milestone (docs/plans/dashboard-tabs.md §10); book
-  // parts keep this tabbed page, because books have no curated vocab and so have
-  // no steps 1-3. Two modes in one route is the deliberate cost of not inventing
-  // a three-step variant.
-  const isBookPart = !!passage?.book_code;
-  const showMilestone = !!passageId && !loading && !error && !isBookPart;
 
   const stepParam = Number(searchParams.get("step"));
   const initialStep = stepParam >= 1 && stepParam <= 6 ? stepParam : undefined;
@@ -78,36 +75,28 @@ function LessonPageContent() {
     [router, searchParams],
   );
 
-  if (showMilestone) {
-    // The full lesson flow: the milestone across every part, then Grammar,
-    // Translation and on to the next lesson — the same component the dashboard
-    // Lesson tab mounts.
-    return (
-      <LessonFlow
-        passageId={passageId}
-        initialStep={initialStep}
-        initialExam={initialExam}
-        onStepChange={onStepChange}
-      />
-    );
-  }
+  return (
+    <LessonFlow
+      passageId={passageId}
+      initialStep={initialStep}
+      initialExam={initialExam}
+      onStepChange={onStepChange}
+    />
+  );
+}
 
-  // HSK parts show the milestone once loaded; they must never fall back to the old
-  // tabbed Word/Lesson Summary layout — not even during load, before isBookPart is
-  // known (passage is still null, so showMilestone is false). Without this guard the
-  // legacy summary tabs + Learn/Train footer flash in while the overview loads. The
-  // tabbed layout below is kept only for book parts, which have no vocab milestone.
-  if (passageId && !isBookPart && (loading || error)) {
-    return (
-      <LessonStudyShell passageId={passageId} domain="lesson">
-        <div className="lesson-learner-empty">
-          {error
-            ? t("reading.failed_load_passage")
-            : t("reading.loading_passage")}
-        </div>
-      </LessonStudyShell>
-    );
-  }
+function BookLesson({ passageId }: { passageId: string }) {
+  const { t } = useT();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Book parts pass ?view=lesson to land on Lesson Summary, matching learning.js.
+  const initialDomain: Domain =
+    searchParams.get("view") === "lesson" ? "lesson" : "vocab";
+  const [domain, setDomain] = useState<Domain>(initialDomain);
+  const [trainEngine, setTrainEngine] = useState<TrainerEngine | null>(null);
+  const { loading, error, passage, vocab, vocabError } =
+    useLessonOverview(passageId);
 
   // Launch a trainer for this part: stash the chosen skills and open the route.
   function launchTraining(engine: TrainerEngine, types: string[]) {

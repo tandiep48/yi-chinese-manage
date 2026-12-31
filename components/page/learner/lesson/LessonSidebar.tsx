@@ -151,7 +151,7 @@ export function LessonSidebar({
             onToggle={() => toggleSection("parts")}
           >
             <nav className="sidebar-nav">
-              {loading ? (
+              {loading && parts.length === 0 ? (
                 <div className="sidebar-loader">{t("widgets.loading")}</div>
               ) : error ? (
                 <div className="sidebar-loader">

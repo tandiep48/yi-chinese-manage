@@ -149,6 +149,7 @@ beforeEach(() => {
     error: null,
     passage: { lesson_id: PASSAGE, hsk_level: "HSK1", lines: [] } as never,
     vocab: [],
+    vocabLoading: false,
     vocabError: null,
   });
 });
@@ -417,6 +418,20 @@ describe("MilestoneRunner — host wiring", () => {
     }
 
     expect(calls.length).toBe(before);
+  });
+
+  it("loads only the opened part, once, when the part list arrives later", async () => {
+    const ui = (passageIds: string[]) => (
+      <I18nProvider>
+        <MilestoneRunner passageId="H1_2_2" passageIds={passageIds} />
+      </I18nProvider>
+    );
+    const { rerender } = render(ui([]));
+    await waitFor(() => expect(body()).toContain("word-summary"));
+    rerender(ui(["H1_2_1", "H1_2_2"]));
+    await waitFor(() => expect(body()).toContain("word-summary"));
+    expect(mockGet.mock.calls).toEqual([["H1_2_2"]]);
+    expect(mockOverview.mock.calls.every(([id]) => id === "H1_2_2")).toBe(true);
   });
 
   it("reports no run on a passive step", async () => {

@@ -33,7 +33,7 @@
 // Gating is soft: the bar's segments jump anywhere, and the lesson sidebar still
 // reaches other parts. The milestone guides; it does not lock.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
@@ -110,52 +110,40 @@ export function MilestoneRunner({
   onPartChange,
   paused,
 }: MilestoneRunnerProps) {
-  // The parts to run through. With no list this is the single given part, so the
-  // standalone page behaves exactly as before.
-  const parts = useMemo(
-    () => (passageIds && passageIds.length ? passageIds : [passageId]),
-    [passageIds, passageId]
-  );
-  const initialIndex = Math.max(0, parts.indexOf(passageId));
-  const [activeIndex, setActiveIndex] = useState(initialIndex);
-
-  // A different lesson can arrive under the same mount (a host can swap the part
-  // without unmounting), so re-seed the active part when the inputs really change.
-  // Keyed on the content, not array identity, so a re-fetch of the same list does
-  // not rewind an in-session advance.
-  const seedKey = `${parts.join("|")}@${passageId}`;
-  const seedRef = useRef(seedKey);
-  useEffect(() => {
-    if (seedRef.current === seedKey) return;
-    seedRef.current = seedKey;
-    setActiveIndex(initialIndex);
-  }, [seedKey, initialIndex]);
-
-  const activePassageId = parts[activeIndex] ?? passageId;
+  // The part on screen, held by id: the lesson's part list loads after the first part is
+  // already showing, and its arrival must not move or remount that part.
+  const [opened, setOpened] = useState(passageId);
+  const [activeId, setActiveId] = useState(passageId);
+  // The host opened another part under the same mount.
+  if (opened !== passageId) {
+    setOpened(passageId);
+    setActiveId(passageId);
+  }
 
   const onPartComplete = useCallback(() => {
     playSfx("nextPart");
-    if (activeIndex + 1 < parts.length) {
-      const nextIndex = activeIndex + 1;
-      setActiveIndex(nextIndex);
+    const index = passageIds?.indexOf(activeId) ?? -1;
+    const nextId = index >= 0 ? passageIds?.[index + 1] : undefined;
+    if (nextId) {
+      setActiveId(nextId);
       // Report the new part up so the host's sidebar highlight follows the advance.
-      onPartChange?.(parts[nextIndex]);
+      onPartChange?.(nextId);
     } else {
       // No next part: the lesson's parts are all done. Hand off to the host, which
       // continues the flow (Grammar → Translation → next lesson). A single-part run
       // (the standalone page) lands here directly instead of dead-ending on step 6.
       onLessonComplete?.();
     }
-  }, [activeIndex, parts, onLessonComplete, onPartChange]);
+  }, [activeId, passageIds, onLessonComplete, onPartChange]);
 
   return (
     <MilestonePart
       // Remount per part so the milestone hook re-seeds to the new part's own
       // resume step instead of carrying the last part's step across.
-      key={activePassageId}
-      passageId={activePassageId}
+      key={activeId}
+      passageId={activeId}
       // The ?step= deep link only seeds the part the learner opened on.
-      initialStep={activeIndex === initialIndex ? initialStep : undefined}
+      initialStep={activeId === passageId ? initialStep : undefined}
       onStepChange={onStepChange}
       onRunningChange={onRunningChange}
       onPartComplete={onPartComplete}
@@ -233,9 +221,11 @@ function MilestonePart({
     hostRef.current = { onStepChange, onRunningChange };
   }, [onStepChange, onRunningChange]);
 
+  // Until the milestone loads, `step` is a placeholder rather than where the learner is.
+  const settled = !milestone.loading;
   useEffect(() => {
-    hostRef.current.onStepChange?.(step);
-  }, [step]);
+    if (settled) hostRef.current.onStepChange?.(step);
+  }, [settled, step]);
 
   const running = launch.started;
   useEffect(() => {
@@ -280,6 +270,19 @@ function MilestonePart({
     return <p className="milestone-state">{milestone.error}</p>;
   }
 
+  // One wait for the whole part, rather than a loading line per request.
+  if (!settled || overview.loading || overview.vocabLoading) {
+    return (
+      <div className="milestone">
+        <MilestoneHeader passageId={passageId} />
+        <p className="milestone-state">{t("reading.loading_passage")}</p>
+      </div>
+    );
+  }
+  if (overview.error) {
+    return <p className="milestone-state">{t("reading.failed_load_passage")}</p>;
+  }
+
   const passage = overview.passage;
 
   // `.lesson-study` is the scope the four study steps are styled under:
@@ -315,7 +318,7 @@ function MilestonePart({
         {step === 1 && (
           <WordSummary
             vocab={overview.vocab}
-            loading={overview.loading}
+            loading={overview.vocabLoading}
             error={overview.vocabError}
             hideActions
             onOpenStroke={(word, pinyin) => setStroke({ mode: "word", word, pinyin })}
@@ -325,7 +328,7 @@ function MilestonePart({
         {step === 2 && (
           <FlashcardStudy
             words={overview.vocab}
-            loading={overview.loading}
+            loading={overview.vocabLoading}
             error={overview.vocabError}
             passageId={passageId}
             shell={false}
@@ -373,7 +376,7 @@ function MilestonePart({
               variant="milestone"
             />
           ) : (
-            <p className="milestone-state">{t("reading.loading")}</p>
+            <p className="milestone-state">{t("reading.loading_passage")}</p>
           ))}
 
         {step === LESSON_TRAINER_STEP && launch.started && (

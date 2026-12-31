@@ -12,13 +12,14 @@ import { useMediaQuery } from "@/hooks/shared/useMediaQuery";
 import { LessonSidebar, type StudyDomain } from "./LessonSidebar";
 import { useLessonSidebarDock } from "./LessonSidebarDock";
 import { LessonOutlineContext } from "./LessonOutlineContext";
-import { useLessonParts } from "@/hooks/lesson/useLessonParts";
+import { useLessonParts, type UseLessonPartsReturn } from "@/hooks/lesson/useLessonParts";
 import "./lesson-study.css";
 
 export function LessonStudyShell({
   passageId,
   domain,
   exam,
+  lesson: hostLesson,
   children,
   onSelectPart,
   onSelectDomain,
@@ -28,6 +29,8 @@ export function LessonStudyShell({
   domain: StudyDomain;
   // A whole-lesson exam is on screen: the sidebar marks Exam instead of a part.
   exam?: boolean;
+  // The lesson's parts, when the host has already loaded them.
+  lesson?: UseLessonPartsReturn;
   children: React.ReactNode;
   // Forwarded to the sidebar: when set, part clicks switch in place instead of
   // navigating to /learner/lesson (used by the dashboard's embedded milestone).
@@ -55,7 +58,9 @@ export function LessonStudyShell({
 
   // The sidebar and the milestone header read the same parts load — see
   // LessonOutlineContext.
-  const lesson = useLessonParts(passageId);
+  // An empty id makes the hook a no-op when the host supplied them.
+  const own = useLessonParts(hostLesson ? "" : passageId);
+  const lesson = hostLesson ?? own;
   const outline = useMemo(() => ({ parts: lesson.parts }), [lesson.parts]);
 
   if (dockEl && passageId) {

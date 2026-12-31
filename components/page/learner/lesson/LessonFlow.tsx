@@ -116,9 +116,10 @@ export function LessonFlow({
   const activePart = selectedPart ?? passageId;
 
   // The active lesson's ordered parts, so the milestone advances across them and
-  // knows when the lesson is finished. Derived from the same sidebar parts fetch,
+  // knows when the lesson is finished. Shared with the shell's sidebar (one fetch),
   // and re-derived for the next lesson once the flow rolls on.
-  const { parts } = useLessonParts(activePart);
+  const lesson = useLessonParts(activePart);
+  const { parts } = lesson;
   const passageIds = useMemo(() => parts.map((p) => p.passageId), [parts]);
 
   // The lesson-wide selections the two master trainers drill (same filtering the
@@ -197,6 +198,7 @@ export function LessonFlow({
       passageId={activePart}
       domain={domain}
       exam={!!running}
+      lesson={lesson}
       onSelectPart={onSelectPart}
       onSelectDomain={setDomain}
       onStartMaster={startMaster}

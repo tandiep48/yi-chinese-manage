@@ -15,6 +15,7 @@ interface UseLessonOverviewReturn {
   error: string | null;
   passage: LessonPassageDetail | null;
   vocab: LessonVocabRow[];
+  vocabLoading: boolean;
   vocabError: string | null;
 }
 
@@ -23,17 +24,20 @@ export function useLessonOverview(passageId: string): UseLessonOverviewReturn {
   const [error, setError] = useState<string | null>(null);
   const [passage, setPassage] = useState<LessonPassageDetail | null>(null);
   const [vocab, setVocab] = useState<LessonVocabRow[]>([]);
+  const [vocabLoading, setVocabLoading] = useState(true);
   const [vocabError, setVocabError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!passageId) {
       setLoading(false);
+      setVocabLoading(false);
       setError("No passage selected.");
       return;
     }
 
     let cancelled = false;
     setLoading(true);
+    setVocabLoading(true);
     setError(null);
     setVocabError(null);
 
@@ -53,6 +57,9 @@ export function useLessonOverview(passageId: string): UseLessonOverviewReturn {
         if (cancelled) return;
         setVocab([]);
         setVocabError(e instanceof Error ? e.message : "Failed to load vocabulary.");
+      })
+      .finally(() => {
+        if (!cancelled) setVocabLoading(false);
       });
 
     return () => {
@@ -60,5 +67,5 @@ export function useLessonOverview(passageId: string): UseLessonOverviewReturn {
     };
   }, [passageId]);
 
-  return { loading, error, passage, vocab, vocabError };
+  return { loading, error, passage, vocab, vocabLoading, vocabError };
 }
