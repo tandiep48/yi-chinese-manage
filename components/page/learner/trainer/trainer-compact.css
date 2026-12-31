@@ -35,7 +35,21 @@
   .trainer-shell.compact .bt-type-row .bt-hanzi,
   .trainer-shell.compact .bt-type-row .bt-type-input { font-size: 22px; }
   .trainer-shell.compact .bt-type-row .bt-type-input { padding: 6px 8px; }
-  .trainer-shell.compact .bt-match-board-rows { gap: 10px; }
+  .trainer-shell.compact .bt-match-board-rows { --bt-pair-height: 56px; gap: 8px 10px; }
   .trainer-shell.compact .bt-match-col { --bt-match-slot: 72px; --bt-match-height: 72px; --bt-word-size: 22px; --bt-word-pad: 54px; gap: 8px; }
   .trainer-shell.compact .bt-match-item { padding: 6px 10px; font-size: 1rem; }
+  /* The number sits in the card's corner, leaving the width to the meanings. */
+  .trainer-shell.compact .bt-match-pairs .bt-match-item.bt-has-key { padding-inline: 24px 10px; }
+  .trainer-shell.compact .bt-match-pairs .bt-key-hint {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    transform: none;
+    min-width: 1.1rem;
+    height: auto;
+    padding: 0 4px;
+    font-size: 0.7rem;
+  }
+  .trainer-shell.compact .bt-match-item.bt-match-meaning { font-size: 1.15rem; }
+  .trainer-shell.compact .bt-match-item.bt-match-meaning.bt-long { font-size: 1rem; }
 }

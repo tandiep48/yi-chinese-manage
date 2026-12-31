@@ -8,7 +8,8 @@
 // first pairing attempt per left item is recorded once, on solve, with the mistake
 // count; wrong pairs flash and reset, and the board must be fully matched to continue.
 // A solved meaning turns green with its source card and slides into the slot under
-// it, so a finished board reads as pairs, one column each (both rows share a grid).
+// it, so a finished board reads as pairs. The solo board lays its pairs out side by
+// side when it is narrow and as two rows when it is wide (.bt-match-pairs).
 //
 // Two modes, like the legacy core:
 //   - solo (default): a fully-matched board auto-advances after a short pause; the
@@ -39,6 +40,8 @@ import { useSlideReorder } from "@/hooks/shared/useSlideReorder";
 // Source (left) cards are picked with 1-5, by their position in the column. The legacy
 // core badges only the left column, so the port does too.
 const LEFT_KEYS = ["1", "2", "3", "4", "5"];
+// A meaning longer than this drops to smaller type, so it does not stretch every card.
+const LONG_MEANING_CHARS = 40;
 
 export function MatchActivity({
   activity,
@@ -273,9 +276,9 @@ export function MatchActivity({
       <div className="bt-match">
         <div className="instruction">{t(`vocab_trainer.${matchCfg.instruction}`)}</div>
         <div
-          className="bt-match-board bt-match-board-rows"
-          // Slots are as wide as the longest word, so no word breaks across lines.
-          style={{ "--bt-word-chars": wordChars } as CSSProperties}
+          className={`bt-match-board bt-match-board-rows${boardLabels ? "" : " bt-match-pairs"}`}
+          // Slots are sized for the longest word, so no word breaks across lines.
+          style={{ "--bt-word-chars": wordChars, "--bt-count": total } as CSSProperties}
         >
           {boardLabels && (
             <div className="bt-board-label">
@@ -288,6 +291,8 @@ export function MatchActivity({
               return (
                 <button
                   key={`left-${row.word}`}
+                  // A row takes its new meaning's height, so the sources glide along.
+                  ref={slide.register(`left:${row.word}`)}
                   type="button"
                   className={itemClass(
                     "left",
@@ -320,17 +325,21 @@ export function MatchActivity({
             </div>
           )}
           <div className="bt-match-col">
-            {rightWords.map((row) => (
-              <button
-                key={`right-${row.word}`}
-                ref={slide.register(row.word)}
-                type="button"
-                className={itemClass("right", row.word)}
-                onClick={() => selectRight(row.word)}
-              >
-                {pickMeaning(row, lang)}
-              </button>
-            ))}
+            {rightWords.map((row) => {
+              const meaning = pickMeaning(row, lang);
+              const long = meaning.length > LONG_MEANING_CHARS;
+              return (
+                <button
+                  key={`right-${row.word}`}
+                  ref={slide.register(row.word)}
+                  type="button"
+                  className={itemClass("right", row.word, `bt-match-meaning${long ? " bt-long" : ""}`)}
+                  onClick={() => selectRight(row.word)}
+                >
+                  {meaning}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

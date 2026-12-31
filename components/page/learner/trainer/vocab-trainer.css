@@ -92,7 +92,7 @@
   opacity: 0.85;
 }
 .vocab-trainer .bt-type-result {
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   text-align: center;
   max-height: 0;
   opacity: 0;
@@ -101,7 +101,7 @@
 }
 .vocab-trainer .bt-type-row.correct .bt-type-result,
 .vocab-trainer .bt-type-row.incorrect .bt-type-result {
-  max-height: 90px;
+  max-height: 160px;
   opacity: 1;
 }
 .vocab-trainer .bt-ok { color: var(--success); font-weight: 600; }
@@ -166,6 +166,51 @@
 .vocab-trainer .bt-match-item.bt-match-audio {
   font-size: 1.4rem;
   color: var(--primary);
+}
+.vocab-trainer .bt-match-item.bt-match-meaning {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.vocab-trainer .bt-match-item.bt-match-meaning.bt-long {
+  font-size: 1rem;
+}
+
+/* ── Solo board (.bt-match-pairs) ──
+   Narrow: sources on the left, meanings on the right with the rest of the width, so a
+   long meaning wraps over a few lines instead of squeezing into a tall thin card. The
+   two sides share their row tracks (subgrid): a long meaning makes its own pair taller,
+   not all five.
+   Wide: two rows with exactly one column per word, so a fifth card never wraps onto a
+   row of its own; the word shrinks to its slot. */
+.vocab-trainer .bt-match {
+  container: bt-match / inline-size;
+}
+.vocab-trainer .bt-match-pairs {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  grid-template-rows: repeat(var(--bt-count), minmax(var(--bt-pair-height, 64px), auto));
+  max-width: 640px;
+  gap: 10px 12px;
+}
+.vocab-trainer .bt-match-pairs .bt-match-col {
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 10px;
+}
+@container bt-match (min-width: 760px) {
+  .vocab-trainer .bt-match-pairs {
+    display: flex;
+    max-width: min(1040px, calc(var(--bt-count) * 212px));
+    gap: 16px;
+  }
+  .vocab-trainer .bt-match-pairs .bt-match-col {
+    --bt-slot-width: calc((min(100cqi, 1040px) - (var(--bt-count) - 1) * 12px) / var(--bt-count));
+    --bt-word-size: clamp(18px, calc((var(--bt-slot-width) - var(--bt-word-pad) - 2px) / var(--bt-word-chars, 1)), 30px);
+    grid-template-rows: none;
+    grid-template-columns: repeat(var(--bt-count), minmax(0, 1fr));
+  }
 }
 /* The 1-5 badge on the listening board's audio cards: a small green keycap sitting
    to the LEFT of the speaker (order:-1), white number. Learn Together re-skins it to
