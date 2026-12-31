@@ -233,9 +233,14 @@
   box-shadow: 0 8px 24px rgba(87, 104, 86, 0.13);
 }
 .lesson-picker .lesson-card-img-wrap {
-  /* Flexible so the body keeps room for the title + progress on narrow cards. */
+  /* Square, like the pictures themselves, so none is cropped at its edges. Flexible so
+     the body keeps room for the title + progress on narrow cards. */
   width: clamp(96px, 34%, 140px);
+  aspect-ratio: 1 / 1;
+  align-self: center;
   flex-shrink: 0;
+  margin-left: 10px;
+  border-radius: 10px;
   background: rgba(87, 104, 86, 0.05);
   display: flex;
   align-items: center;
