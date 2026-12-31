@@ -28,6 +28,8 @@
 // passes a single part and so never advances — its URL owns which part is shown. This
 // only crosses a part boundary; within a part the per-step gating below is unchanged.
 //
+// A trainer step mounts its trainer only once skills are picked (useTrainerLaunch).
+//
 // Gating is soft: the bar's segments jump anywhere, and the lesson sidebar still
 // reaches other parts. The milestone guides; it does not lock.
 
@@ -41,6 +43,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useLessonOverview } from "@/hooks/lesson/useLessonOverview";
+import { useTrainerLaunch } from "@/hooks/lesson/useTrainerLaunch";
 import {
   useLessonMilestone,
   isPassiveStep,
@@ -58,7 +61,7 @@ import { FlashcardStudy } from "@/components/page/learner/vocab-learning/Flashca
 import { VocabTrainerPage } from "@/components/page/learner/vocab-training/VocabTrainerPage";
 import { LessonTrainerPage } from "@/components/page/learner/lesson-training/LessonTrainerPage";
 import type { TrainerScreen } from "@/components/page/learner/trainer/TrainerShell";
-import { TrainTypePicker, type TrainerEngine } from "@/components/page/learner/trainer/TrainTypePicker";
+import { TrainTypePicker } from "@/components/page/learner/trainer/TrainTypePicker";
 import { resolveTrainerWords } from "@/lib/api/learner/vocabTrainer";
 import { invalidateCurrentLesson } from "@/hooks/lesson/useCurrentLesson";
 import { invalidateVocabReview } from "@/hooks/vocab/useVocabReview";
@@ -93,6 +96,8 @@ interface MilestoneRunnerProps {
   // renders its own part UI (the lesson sidebar) off the opened part, so it needs this
   // to follow the advance — otherwise its highlight stays on the part last opened.
   onPartChange?: (passageId: string) => void;
+  // The host has a dialog open over the milestone: hold back the skill picker.
+  paused?: boolean;
 }
 
 export function MilestoneRunner({
@@ -103,6 +108,7 @@ export function MilestoneRunner({
   onRunningChange,
   onLessonComplete,
   onPartChange,
+  paused,
 }: MilestoneRunnerProps) {
   // The parts to run through. With no list this is the single given part, so the
   // standalone page behaves exactly as before.
@@ -153,6 +159,7 @@ export function MilestoneRunner({
       onStepChange={onStepChange}
       onRunningChange={onRunningChange}
       onPartComplete={onPartComplete}
+      paused={paused}
     />
   );
 }
@@ -164,6 +171,7 @@ interface MilestonePartProps {
   onRunningChange?: (running: boolean) => void;
   // The final step of this part was finished and counted by the server.
   onPartComplete?: () => void;
+  paused?: boolean;
 }
 
 function MilestonePart({
@@ -172,6 +180,7 @@ function MilestonePart({
   onStepChange,
   onRunningChange,
   onPartComplete,
+  paused,
 }: MilestonePartProps) {
   const { t } = useT();
   const overview = useLessonOverview(passageId);
@@ -195,13 +204,13 @@ function MilestonePart({
     };
   }, [step, trainerWords, passageId]);
 
-  // Continuing out of a learner step into its trainer (step 2 → vocab trainer,
-  // step 5 → lesson trainer) first asks which skills to drill, mirroring the
-  // standalone trainers' launch. The chosen ids are passed to the trainer step as
-  // its `types` filter; the other passive steps (1, 4) just advance.
-  const [pickerEngine, setPickerEngine] = useState<TrainerEngine | null>(null);
-  const [vocabTypes, setVocabTypes] = useState<VocabActivityType[] | undefined>(undefined);
-  const [lessonTypes, setLessonTypes] = useState<LessonTaskType[] | undefined>(undefined);
+  const launch = useTrainerLaunch({
+    step,
+    goToStep,
+    completeAndAdvance,
+    ready: !milestone.loading && (step !== VOCAB_TRAINER_STEP || !!trainerWords?.length),
+    paused,
+  });
 
   // The trainer steps (3, 6) hand their Check/Next action to the nav bar's right
   // slot and report their screen, so the bar shows Quit + that action while
@@ -212,28 +221,6 @@ function MilestonePart({
   // Step 1's word cards open the shared stroke-order modal on a hanzi tap (the
   // desktop card's paintbrush and the phone detail sheet's stroke button).
   const [stroke, setStroke] = useState<StrokeModalState>(null);
-
-  const handleContinue = useCallback(() => {
-    if (step + 1 === VOCAB_TRAINER_STEP) {
-      setPickerEngine("vocab");
-    } else if (step + 1 === LESSON_TRAINER_STEP) {
-      setPickerEngine("lesson");
-    } else {
-      playSfx("nextMilestone");
-      void completeAndAdvance();
-    }
-  }, [step, completeAndAdvance]);
-
-  const startTrainerWithSkills = useCallback(
-    (ids: string[]) => {
-      if (pickerEngine === "vocab") setVocabTypes(ids as VocabActivityType[]);
-      else if (pickerEngine === "lesson") setLessonTypes(ids as LessonTaskType[]);
-      setPickerEngine(null);
-      playSfx("nextMilestone");
-      void completeAndAdvance();
-    },
-    [pickerEngine, completeAndAdvance]
-  );
 
   // The host callbacks are held in a ref so the effects below can depend on the
   // *value* they report and nothing else. Both hosts build theirs from
@@ -250,7 +237,7 @@ function MilestonePart({
     hostRef.current.onStepChange?.(step);
   }, [step]);
 
-  const running = step === VOCAB_TRAINER_STEP || step === LESSON_TRAINER_STEP;
+  const running = launch.started;
   useEffect(() => {
     hostRef.current.onRunningChange?.(running);
     return () => hostRef.current.onRunningChange?.(false);
@@ -279,11 +266,12 @@ function MilestonePart({
   // continues a passive step, or on a graded trainer step re-reads the milestone
   // and advances only if the server counted the run (`onTrainerExit`) -- the
   // pass-gating the trainers' own recap buttons used to carry.
+  const { continueStep } = launch;
   const onTrainerStep = step === VOCAB_TRAINER_STEP || step === LESSON_TRAINER_STEP;
   const handleNext = useCallback(() => {
     if (onTrainerStep) void onTrainerExit();
-    else handleContinue();
-  }, [onTrainerStep, onTrainerExit, handleContinue]);
+    else continueStep();
+  }, [onTrainerStep, onTrainerExit, continueStep]);
 
   if (!passageId) {
     return <p className="milestone-state">{t("reading.failed_load_passage")}</p>;
@@ -311,7 +299,7 @@ function MilestonePart({
   // While a trainer step is actively training, the nav bar carries the trainer's
   // own Quit + Check/Next (the trainer's bottom bar is suppressed). On its recap,
   // and on every passive step, it is the plain Previous / Next pair.
-  const trainerActive = onTrainerStep && trainerScreen === "training";
+  const trainerActive = launch.started && trainerScreen === "training";
 
   return (
     <div className="milestone">
@@ -320,7 +308,7 @@ function MilestonePart({
         step={step}
         totalSteps={milestone.totalSteps}
         isCompleted={milestone.isCompleted}
-        onSelect={goToStep}
+        onSelect={launch.selectStep}
       />
 
       <div className={`milestone-step${studyScoped ? " lesson-study" : ""}`}>
@@ -352,10 +340,10 @@ function MilestonePart({
             <p className="milestone-state">{t("trainer.loading")}</p>
           ) : trainerWords.length === 0 ? (
             <p className="milestone-state">{t("milestone.no_vocab")}</p>
-          ) : (
+          ) : !launch.started ? null : (
             <VocabTrainerPage
               words={trainerWords}
-              types={vocabTypes}
+              types={launch.types as VocabActivityType[]}
               contained
               compact
               onExit={onTrainerExit}
@@ -388,10 +376,10 @@ function MilestonePart({
             <p className="milestone-state">{t("reading.loading")}</p>
           ))}
 
-        {step === LESSON_TRAINER_STEP && (
+        {step === LESSON_TRAINER_STEP && launch.started && (
           <LessonTrainerPage
             passageIds={[passageId]}
-            types={lessonTypes}
+            types={launch.types as LessonTaskType[]}
             contained
             compact
             onExit={onTrainerExit}
@@ -418,7 +406,7 @@ function MilestonePart({
           <button
             type="button"
             className="milestone-nav-btn milestone-nav-prev"
-            onClick={() => goToStep(step - 1)}
+            onClick={() => launch.viewStep(step - 1)}
             disabled={step <= 1}
           >
             <FontAwesomeIcon icon={faArrowLeft} aria-hidden />
@@ -472,7 +460,7 @@ function MilestonePart({
                 className="milestone-quit-confirm"
                 onClick={() => {
                   setQuitOpen(false);
-                  goToStep(step - 1);
+                  launch.viewStep(step - 1);
                 }}
               >
                 {t("trainer.yes_quit")}
@@ -482,11 +470,12 @@ function MilestonePart({
         </div>
       )}
 
-      {pickerEngine && (
+      {launch.pickerEngine && (
         <TrainTypePicker
-          engine={pickerEngine}
-          onStart={startTrainerWithSkills}
-          onCancel={() => setPickerEngine(null)}
+          key={launch.pickerEngine}
+          engine={launch.pickerEngine}
+          onStart={launch.start}
+          onCancel={launch.cancel}
         />
       )}
 

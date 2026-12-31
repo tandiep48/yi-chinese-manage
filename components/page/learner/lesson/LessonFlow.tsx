@@ -261,6 +261,8 @@ export function LessonFlow({
           onPartChange={onSelectPart}
           // Lesson finished → offer the two master trainers, then Grammar.
           onLessonComplete={() => setMasterPhase("vocab-confirm")}
+          // An exam's confirm is open: nothing may start behind it.
+          paused={masterPhase !== null}
         />
       )}
 

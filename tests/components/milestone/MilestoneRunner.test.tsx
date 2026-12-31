@@ -129,6 +129,11 @@ function renderRunner(props: Partial<Parameters<typeof MilestoneRunner>[0]> = {}
   );
 }
 
+// A trainer step asks for its skills before it starts; this accepts them all.
+const startTrainer = async () => {
+  await userEvent.setup().click(await screen.findByRole("button", { name: "Start" }));
+};
+
 const body = () => screen.getByTestId("body").textContent;
 
 beforeEach(() => {
@@ -189,6 +194,7 @@ describe("MilestoneRunner — graded steps", () => {
       { word: "学习", cn: "学习", pinyin: "x", meaning_en: "s", meaning_vn: "h", audio_key: "a", level: "HSK1" },
     ]);
     renderRunner({ initialStep: 3 });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("vocab-trainer"));
 
     // A graded step re-reads the milestone rather than POSTing a completion, then
@@ -206,6 +212,7 @@ describe("MilestoneRunner — graded steps", () => {
       { word: "学习", cn: "学习", pinyin: "x", meaning_en: "s", meaning_vn: "h", audio_key: "a", level: "HSK1" },
     ]);
     renderRunner({ initialStep: 3 });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("vocab-trainer"));
 
     // The server still reports step 3 incomplete; soft gating moves on anyway.
@@ -219,6 +226,7 @@ describe("MilestoneRunner — graded steps", () => {
 
   it("advances when the server counted the run", async () => {
     renderRunner({ initialStep: 6 });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("lesson-trainer"));
 
     mockGet.mockResolvedValue(milestone([1, 2, 3, 4, 5, 6]));
@@ -303,6 +311,60 @@ describe("MilestoneRunner — train-type picker", () => {
   });
 });
 
+describe("MilestoneRunner — no trainer before its skills are picked", () => {
+  const current = (n: number) =>
+    screen.getByRole("button", { name: new RegExp(`Step ${n} of 6`), current: "step" });
+
+  it("asks when the step bar is tapped, and stays put on Cancel", async () => {
+    const user = userEvent.setup();
+    renderRunner();
+    await waitFor(() => expect(body()).toContain("word-summary"));
+
+    await user.click(screen.getByRole("button", { name: /Step 6 of 6/ }));
+    expect(screen.getByRole("checkbox", { name: "Reorder" })).toBeInTheDocument();
+    expect(body()).toContain("word-summary");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(current(1)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Step 6 of 6/ }));
+    await startTrainer();
+    await waitFor(() => expect(body()).toContain("lesson-trainer"));
+    // Jumping ahead does not claim the step it left.
+    expect(mockMark).not.toHaveBeenCalled();
+  });
+
+  it("asks when a lesson resumes on a trainer step, and steps back on Cancel", async () => {
+    const onRunningChange = vi.fn();
+    mockGet.mockResolvedValue(milestone([1, 2, 3, 4, 5]));
+    renderRunner({ onRunningChange });
+
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Cancel" }));
+    expect(onRunningChange).not.toHaveBeenCalledWith(true);
+    expect(body()).toContain("lesson-cards");
+  });
+
+  it("neither asks nor starts while the host has a dialog open", async () => {
+    mockGet.mockResolvedValue(milestone([1, 2, 3, 4, 5]));
+    renderRunner({ paused: true });
+    await waitFor(() => expect(current(6)).toBeInTheDocument());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("body")).not.toBeInTheDocument();
+  });
+
+  it("asks again when Previous returns to a trainer", async () => {
+    const user = userEvent.setup();
+    mockResolve.mockResolvedValue([
+      { word: "学习", cn: "学习", pinyin: "x", meaning_en: "s", meaning_vn: "h", audio_key: "a", level: "HSK1" },
+    ]);
+    renderRunner({ initialStep: 4 });
+    await waitFor(() => expect(body()).toContain("lesson-summary"));
+    await user.click(screen.getByRole("button", { name: /Prev/ }));
+    expect(await screen.findByRole("button", { name: "Start" })).toBeInTheDocument();
+    expect(screen.queryByTestId("body")).not.toBeInTheDocument();
+  });
+});
+
 describe("MilestoneRunner — host wiring", () => {
   it("reports the step so the host can mirror it to the URL", async () => {
     const onStepChange = vi.fn();
@@ -317,7 +379,8 @@ describe("MilestoneRunner — host wiring", () => {
 
   it("reports a running trainer so the host can arm its guard", async () => {
     const onRunningChange = vi.fn();
-    renderRunner({ initialStep: 3, onRunningChange });
+    renderRunner({ initialStep: 6, onRunningChange });
+    await startTrainer();
 
     await waitFor(() => expect(onRunningChange).toHaveBeenCalledWith(true));
   });
@@ -332,11 +395,12 @@ describe("MilestoneRunner — host wiring", () => {
       <I18nProvider>
         <MilestoneRunner
           passageId={PASSAGE}
-          initialStep={3}
+          initialStep={6}
           onRunningChange={(r) => calls.push(r)}
         />
       </I18nProvider>
     );
+    await startTrainer();
     await waitFor(() => expect(calls).toContain(true));
 
     const before = calls.length;
@@ -345,7 +409,7 @@ describe("MilestoneRunner — host wiring", () => {
         <I18nProvider>
           <MilestoneRunner
             passageId={PASSAGE}
-            initialStep={3}
+            initialStep={6}
             onRunningChange={(r) => calls.push(r)}
           />
         </I18nProvider>
@@ -373,6 +437,7 @@ describe("MilestoneRunner — trainer step nav bar", () => {
   it("shows Quit + the trainer's action slot while training", async () => {
     withVocab();
     renderRunner({ initialStep: 3 });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("vocab-trainer"));
 
     act(() => vocabTrainerScreen("training"));
@@ -388,6 +453,7 @@ describe("MilestoneRunner — trainer step nav bar", () => {
     const user = userEvent.setup();
     withVocab();
     renderRunner({ initialStep: 3 });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("vocab-trainer"));
     act(() => vocabTrainerScreen("training"));
 
@@ -403,6 +469,7 @@ describe("MilestoneRunner — trainer step nav bar", () => {
   it("returns to Previous + Next on the trainer's recap screen", async () => {
     withVocab();
     renderRunner({ initialStep: 3 });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("vocab-trainer"));
     act(() => vocabTrainerScreen("training"));
     expect(screen.getByRole("button", { name: /Quit Session/ })).toBeInTheDocument();
@@ -434,11 +501,12 @@ describe("MilestoneRunner — auto-advance across parts", () => {
   }
 
   it("moves to the next part when the final step is counted", async () => {
-    // Part 1 finishes fully; part 2 is fresh and opens on its own step 1.
+    // Part 1 is on its last step; part 2 is fresh and opens on its own step 1.
     mockGet.mockImplementation((pid: string) =>
-      Promise.resolve(pid === P2 ? mk(P2, []) : mk(P1, [1, 2, 3, 4, 5, 6]))
+      Promise.resolve(pid === P2 ? mk(P2, []) : mk(P1, [1, 2, 3, 4, 5]))
     );
     renderRunner({ passageId: P1, passageIds: [P1, P2], initialStep: 6 });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("lesson-trainer"));
 
     // The trainer reports a finished, counted round.
@@ -454,9 +522,10 @@ describe("MilestoneRunner — auto-advance across parts", () => {
   it("reports the auto-advanced part through onPartChange", async () => {
     const onPartChange = vi.fn();
     mockGet.mockImplementation((pid: string) =>
-      Promise.resolve(pid === P2 ? mk(P2, []) : mk(P1, [1, 2, 3, 4, 5, 6]))
+      Promise.resolve(pid === P2 ? mk(P2, []) : mk(P1, [1, 2, 3, 4, 5]))
     );
     renderRunner({ passageId: P1, passageIds: [P1, P2], initialStep: 6, onPartChange });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("lesson-trainer"));
 
     await act(async () => {
@@ -469,6 +538,7 @@ describe("MilestoneRunner — auto-advance across parts", () => {
 
   it("does not wire the lesson trainer's onComplete, so a finished round waits for Next", async () => {
     renderRunner({ passageId: P1, passageIds: [P1, P2], initialStep: 6 });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("lesson-trainer"));
 
     // onComplete would advance the part the moment the results popup is dismissed;
@@ -477,8 +547,9 @@ describe("MilestoneRunner — auto-advance across parts", () => {
   });
 
   it("stays on the last part after its final step when no host takes over", async () => {
-    mockGet.mockResolvedValue(mk(P2, [1, 2, 3, 4, 5, 6]));
+    mockGet.mockResolvedValue(mk(P2, [1, 2, 3, 4, 5]));
     renderRunner({ passageId: P2, passageIds: [P1, P2], initialStep: 6 });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("lesson-trainer"));
 
     await act(async () => {
@@ -491,8 +562,9 @@ describe("MilestoneRunner — auto-advance across parts", () => {
 
   it("calls onLessonComplete when the final part's final step is counted", async () => {
     const onLessonComplete = vi.fn();
-    mockGet.mockResolvedValue(mk(P2, [1, 2, 3, 4, 5, 6]));
+    mockGet.mockResolvedValue(mk(P2, [1, 2, 3, 4, 5]));
     renderRunner({ passageId: P2, passageIds: [P1, P2], initialStep: 6, onLessonComplete });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("lesson-trainer"));
 
     await act(async () => {
@@ -504,8 +576,9 @@ describe("MilestoneRunner — auto-advance across parts", () => {
 
   it("calls onLessonComplete for a single-part run's final step (no dead end)", async () => {
     const onLessonComplete = vi.fn();
-    mockGet.mockResolvedValue(mk(P1, [1, 2, 3, 4, 5, 6]));
+    mockGet.mockResolvedValue(mk(P1, [1, 2, 3, 4, 5]));
     renderRunner({ passageId: P1, initialStep: 6, onLessonComplete });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("lesson-trainer"));
 
     await act(async () => {
@@ -520,6 +593,7 @@ describe("MilestoneRunner — auto-advance across parts", () => {
     // the server counted the run.
     mockGet.mockImplementation((pid: string) => Promise.resolve(mk(pid, [1, 2, 3, 4, 5])));
     renderRunner({ passageId: P1, passageIds: [P1, P2], initialStep: 6 });
+    await startTrainer();
     await waitFor(() => expect(body()).toContain("lesson-trainer"));
 
     await act(async () => {
@@ -529,6 +603,7 @@ describe("MilestoneRunner — auto-advance across parts", () => {
     await waitFor(() => expect(mockGet).toHaveBeenCalledWith(P2));
     // Part 2 opens on its own resume step (6, its first incomplete step here).
     await waitFor(() => expect(screen.getByRole("button", { name: /Step 6 of 6/, current: "step" })).toBeInTheDocument());
+    await startTrainer();
     expect(body()).toContain("lesson-trainer");
   });
 });
