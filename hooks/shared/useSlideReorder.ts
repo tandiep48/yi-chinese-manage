@@ -10,7 +10,8 @@
 
 import { useCallback, useLayoutEffect, useRef } from "react";
 
-export const SLIDE_MS = 320;
+// Long enough to follow by eye, well inside the pause before a solved board moves on.
+export const SLIDE_MS = 600;
 
 export function useSlideReorder(order: readonly string[]) {
   const elements = useRef(new Map<string, HTMLElement>());
@@ -43,8 +44,12 @@ export function useSlideReorder(order: readonly string[]) {
       const dy = was.top - now.top;
       if (!dx && !dy) return;
       el.animate?.(
-        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }],
-        { duration: SLIDE_MS, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+        // Raised while it travels, so it passes over the cards that stay put.
+        [
+          { transform: `translate(${dx}px, ${dy}px)`, zIndex: 2 },
+          { transform: "translate(0, 0)", zIndex: 2 },
+        ],
+        { duration: SLIDE_MS, easing: "cubic-bezier(0.45, 0, 0.2, 1)" }
       );
     });
   }, [order]);
