@@ -261,6 +261,29 @@ describe("TypingActivity locks a solved word", () => {
   });
 });
 
+describe("TypingActivity after a jump", () => {
+  const field = (i: number) => document.querySelectorAll<HTMLTextAreaElement>(".bt-type-input")[i];
+
+  it.each([false, true])("drops the previous answer a phone keyboard repeats (autoAdvance %s)", (autoAdvance) => {
+    const onRecord = vi.fn();
+    render(<TypingActivity activity={activity("typing")} onRecord={onRecord} onAdvance={vi.fn()} autoAdvance={autoAdvance} />);
+    typeInto(0, "水");
+    typeInto(1, "水");
+    expect(field(1).value).toBe("");
+    // Still there under the learner's own typing: only the new character counts.
+    typeInto(1, "水火");
+    expect(field(1)).toHaveValue("火");
+    expect(field(1)).toBeDisabled();
+  });
+
+  it("empties a half-typed field it jumps to", () => {
+    render(<TypingActivity activity={activity("typing")} onRecord={vi.fn()} onAdvance={vi.fn()} />);
+    typeInto(1, "大");
+    typeInto(0, "水");
+    expect(field(1).value).toBe("");
+  });
+});
+
 describe("TypingActivity skips the reveal audio on demand", () => {
   function captureAudio() {
     const captured: HTMLAudioElement[] = [];

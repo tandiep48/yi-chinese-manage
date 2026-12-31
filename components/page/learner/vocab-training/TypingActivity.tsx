@@ -24,6 +24,7 @@ import { vocabAudioUrl } from "@/lib/audio";
 import { now } from "@/lib/clock";
 import { playSfx } from "@/lib/sfx";
 import { pickMeaning } from "@/lib/lessons/meaning";
+import { dropCarriedText, type CarriedText } from "@/lib/lessons/carriedText";
 import { typingCharClasses } from "@/lib/lessons/typingGlow";
 import { useTrainerActionSlot } from "@/components/page/learner/trainer/TrainerShell";
 import { AUTO_ADVANCE_DELAY_MS, type Activity, type TrainerWord } from "@/lib/lessons/vocabTrainer";
@@ -73,6 +74,8 @@ export function TypingActivity({
   // Set once the group has moved on, so the auto-advance and a Continue / Next click
   // can never both fire (that skipped the following group).
   const advancedRef = useRef(false);
+  // The answer just solved and the field the cursor jumped to; see carriedText.ts.
+  const carriedRef = useRef<(CarriedText & { idx: number }) | null>(null);
 
   function cancelPendingAdvance() {
     if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current);
@@ -141,11 +144,15 @@ export function TypingActivity({
   }
 
   // Move on to the next word still to be typed, wrapping back to any skipped earlier.
-  // Deferred so an IME finishes committing its text into the solved field first.
+  // The field starts empty, and the focus is deferred so an IME finishes committing its
+  // text into the solved field first.
   function focusNextUnsolved(idx: number) {
     const order = words.map((_, step) => (idx + 1 + step) % words.length);
     const next = order.find((i) => i !== idx && !locked[i] && values[i].trim() !== words[i].word);
-    if (next !== undefined) window.setTimeout(() => inputRefs.current[next]?.focus(), 0);
+    if (next === undefined) return;
+    carriedRef.current = { idx: next, text: words[idx].word, at: now() };
+    setValues((prev) => prev.map((v, i) => (i === next ? "" : v)));
+    window.setTimeout(() => inputRefs.current[next]?.focus(), 0);
   }
 
   // `override` carries the just-typed values when scoring is triggered straight from
@@ -177,9 +184,16 @@ export function TypingActivity({
     });
   }
 
-  function handleChange(idx: number, value: string) {
+  function handleChange(idx: number, typed: string) {
     // A solved word is final, even for a keystroke that lands before it re-renders.
     if (checked || locked[idx] || completedAtRef.current[idx] != null) return;
+    let value = typed;
+    const carried = carriedRef.current;
+    if (carried?.idx === idx) {
+      value = dropCarriedText(typed, carried, words[idx].word, now());
+      // The learner's own typing has started: nothing is left to drop.
+      if (value === typed) carriedRef.current = null;
+    }
     setValues((prev) => {
       const next = [...prev];
       next[idx] = value;
